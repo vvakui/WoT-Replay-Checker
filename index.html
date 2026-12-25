@@ -223,6 +223,21 @@
   thead th.r,tbody td.r{text-align:right;}
   thead th:hover,thead th.sorted{color:var(--brass);}
   thead th .arrow{opacity:.7;margin-left:3px;}
+  /* Column resizing: drag the divider at the right edge of a header */
+  .col-resize{
+    position:absolute;top:0;right:0;width:11px;height:100%;cursor:col-resize;
+    touch-action:none;z-index:1;
+  }
+  .col-resize::after{
+    content:'';position:absolute;right:0;top:22%;height:56%;width:2px;
+    background:var(--line);transition:background .12s;
+  }
+  .col-resize:hover::after,.col-resize.dragging::after{background:var(--brass);top:0;height:100%;}
+  body.col-dragging,body.col-dragging *{cursor:col-resize !important;user-select:none;}
+  table.sized{table-layout:fixed;}
+  table.sized th,table.sized tbody td{overflow:hidden;text-overflow:ellipsis;}
+  table.sized th.fill,table.sized tbody td.fill{padding:0;cursor:default;}
+  table.measuring{table-layout:auto !important;width:max-content !important;}
   tbody td{
     padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
     font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-variant-numeric:tabular-nums;
@@ -364,9 +379,11 @@
       <input class="search" id="medalSearchBox" placeholder="Filter by medal (e.g. Kolobanov, Ace Tanker)…" style="display:none;">
       <span class="chip" id="drillChip"><span id="drillChipText"></span><button id="drillChipClear" title="Remove filter">×</button></span>
       <span class="row-count" id="rowCount"></span>
+      <button class="btn ghost small" id="resetColsBtn" style="display:none;" title="Put this tab's columns back to automatic widths">Reset columns</button>
     </div>
     <div class="table-wrap" id="tableWrap">
-      <table>
+      <table id="dataTable">
+        <colgroup id="tableCols"></colgroup>
         <thead><tr id="tableHead"></tr></thead>
         <tbody id="tableBody"></tbody>
       </table>
@@ -895,8 +912,98 @@ function switchTab(tab){
   renderTable();
 }
 
+// ---- Column widths (drag a header divider; double-click it to fit) ----
+// Widths are kept per tab as { columnKey: px }. A tab with none uses automatic widths.
+const COL_WIDTHS_KEY = 'replayLedgerColWidths';
+const MIN_COL_WIDTH = 40;
+const dataTable = $('dataTable'), tableCols = $('tableCols');
+let colWidths = {};
+try { colWidths = JSON.parse(localStorage.getItem(COL_WIDTHS_KEY)) || {}; } catch (e) {}
+function saveColWidths(){ try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(colWidths)); } catch (e) {} }
+
+function applyColWidths(){
+  const w = colWidths[currentTab];
+  dataTable.classList.toggle('sized', !!w);
+  $('resetColsBtn').style.display = w ? '' : 'none';
+  if (!w) { tableCols.innerHTML = ''; dataTable.style.width = ''; return; }
+  const px = COLUMN_SETS[currentTab].map(c => w[c.key] || 120);
+  // The last, width-less column soaks up spare room so the others stay exactly as set.
+  tableCols.innerHTML = px.map(p => `<col style="width:${p}px">`).join('') + '<col>';
+  dataTable.style.width = `max(100%, ${px.reduce((a, b) => a + b, 0)}px)`;
+}
+function measureCols(){
+  const out = {};
+  tableHead.querySelectorAll('th[data-key]').forEach(th => { out[th.dataset.key] = th.getBoundingClientRect().width; });
+  return out;
+}
+// First resize on a tab: lock every column at its current width, then change only one.
+function lockColWidths(){
+  if (colWidths[currentTab]) return;
+  colWidths[currentTab] = measureCols();
+  renderTable();
+}
+
+tableHead.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !e.target.closest('.col-resize')) return;
+  e.preventDefault();
+  const key = e.target.closest('th').dataset.key;
+  const startX = e.clientX;
+  let startW = 0, moved = false, frame = 0, x = startX;
+  const tab = currentTab;
+  const update = () => {
+    frame = 0;
+    colWidths[tab][key] = Math.max(MIN_COL_WIDTH, startW + x - startX);
+    applyColWidths();
+  };
+  const move = (ev) => {
+    x = ev.clientX;
+    if (!moved) {
+      if (Math.abs(x - startX) < 3) return;
+      moved = true;
+      lockColWidths();
+      startW = colWidths[tab][key] || 120;
+      document.body.classList.add('col-dragging');
+      const h = tableHead.querySelector(`th[data-key="${key}"] .col-resize`);
+      if (h) h.classList.add('dragging');
+    }
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  const end = () => {
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', end);
+    document.removeEventListener('pointercancel', end);
+    if (!moved) return;
+    if (frame) { cancelAnimationFrame(frame); update(); }
+    document.body.classList.remove('col-dragging');
+    tableHead.querySelectorAll('.dragging').forEach(h => h.classList.remove('dragging'));
+    saveColWidths();
+    // Letting go over a header must not count as a click that sorts it.
+    suppressSort = true;
+    setTimeout(() => { suppressSort = false; }, 0);
+  };
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+});
+let suppressSort = false;
+
+tableHead.addEventListener('dblclick', (e) => {
+  if (!e.target.closest('.col-resize')) return;
+  const key = e.target.closest('th').dataset.key;
+  lockColWidths();
+  tableCols.innerHTML = '';
+  dataTable.classList.add('measuring');
+  const natural = measureCols()[key];
+  dataTable.classList.remove('measuring');
+  colWidths[currentTab][key] = Math.max(MIN_COL_WIDTH, Math.ceil(natural));
+  applyColWidths();
+  saveColWidths();
+});
+$('resetColsBtn').addEventListener('click', () => { delete colWidths[currentTab]; saveColWidths(); renderTable(); });
+
 // One listener for the whole table instead of one per row.
 tableHead.addEventListener('click', (e) => {
+  if (suppressSort || e.target.closest('.col-resize, .fill')) return;
   const th = e.target.closest('th'); if (!th) return;
   const sort = sortState[currentTab];
   const key = th.dataset.key;
@@ -1285,6 +1392,9 @@ function renderTable(keepScroll, keepPage){
   const cols = COLUMN_SETS[currentTab];
   const sort = sortState[currentTab];
   const isAll = currentTab === 'all';
+  const sized = !!colWidths[currentTab];
+  const fill = sized ? '<td class="fill"></td>' : '';
+  const span = cols.length + (sized ? 1 : 0);
   const data = sortData(getFilteredData());
 
   // Filter chip (from clicking a map/tank row)
@@ -1313,20 +1423,21 @@ function renderTable(keepScroll, keepPage){
     const sorted = c.key === sort.key;
     const arrow = sorted ? (sort.dir === 1 ? '▲' : '▼') : '';
     const cls = [sorted ? 'sorted' : '', RIGHT_TYPES.has(c.type) ? 'r' : ''].join(' ').trim();
-    return `<th data-key="${c.key}" data-type="${c.type}" class="${cls}">${c.label}<span class="arrow">${arrow}</span></th>`;
-  }).join('');
+    return `<th data-key="${c.key}" data-type="${c.type}" class="${cls}">${c.label}<span class="arrow">${arrow}</span><span class="col-resize" title="Drag to resize · double-click to fit"></span></th>`;
+  }).join('') + (sized ? '<th class="fill"></th>' : '');
+  applyColWidths();
 
   const html = [];
   for (const row of rows) {
     if (isAll) {
       const key = row.cacheKey || (row.fileName + '|' + row.dateTimeSort);
-      html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show medals">` + cols.map(c => renderCell(row, c)).join('') + '</tr>');
-      if (expandedMedalRows.has(key)) html.push(`<tr class="medal-detail-row"><td colspan="${cols.length}">${renderMedalDetail(row)}</td></tr>`);
+      html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show medals">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
+      if (expandedMedalRows.has(key)) html.push(`<tr class="medal-detail-row"><td colspan="${span}">${renderMedalDetail(row)}</td></tr>`);
     } else {
-      html.push(`<tr class="agg-row clickable" data-label="${escapeHtml(row.label)}" title="Show these battles">` + cols.map(c => renderCell(row, c)).join('') + '</tr>');
+      html.push(`<tr class="agg-row clickable" data-label="${escapeHtml(row.label)}" title="Show these battles">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
     }
   }
-  tableBody.innerHTML = html.join('') || `<tr><td colspan="${cols.length}" class="muted" style="padding:24px 14px;">No rows match.</td></tr>`;
+  tableBody.innerHTML = html.join('') || `<tr><td colspan="${span}" class="muted" style="padding:24px 14px;">No rows match.</td></tr>`;
   if (keepScroll) $('tableWrap').scrollTop = 0;
 }
 
