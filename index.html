@@ -639,7 +639,10 @@ function resolveMasteryMedal(masteryValue) {
 /* ============================= PARSING ============================= */
 
 // Bump this whenever parsing logic changes, so saved results get re-parsed.
-const PARSER_VERSION = 3;
+const PARSER_VERSION = 4;
+// Version 4 only changed which tank is shown for Onslaught, so other saved results stay valid.
+const isOnslaught = (r) => r.modeRaw === 'comp7' || /onslaught/i.test(r.fileName || '');
+const isOutdated = (r) => r.parserVersion !== PARSER_VERSION && !(r.parserVersion === 3 && !isOnslaught(r));
 // Replays are: magic(4) + blockCount(4) + [len(4) + JSON]... followed by
 // megabytes of compressed battle packets we don't need. So only the start of
 // the file is read - this is the big speed-up over reading whole files.
@@ -770,8 +773,21 @@ async function parseReplayFile(file) {
   }
   if (!record.medals) record.medals = [];
 
+  // In Onslaught you can switch tanks during preparation, so the tank in the replay's
+  // header and file name may not be the one you played.
+  let picked = '';
+  if (isOnslaught(record)) {
+    const after = Array.isArray(resultRoot) && resultRoot[1];
+    if (after && result && result.vehicles) {
+      const mine = Object.keys(result.vehicles).find(id => [].concat(result.vehicles[id]).some(e => e && String(e.accountDBID) === String(start.playerID)));
+      if (mine && after[mine] && after[mine].vehicleType) record.vehicleRaw = after[mine].vehicleType.replace(':', '-');
+    } else if (!isWargaming(start, file.name)) {
+      try { picked = await findPickedTank(file, offset, start); } catch (e) {}
+    }
+  }
+
   record.mapDisplay = prettyMapName(record.mapRaw);
-  record.vehicleDisplay = prettyVehicleName(record.vehicleRaw);
+  record.vehicleDisplay = picked || prettyVehicleName(record.vehicleRaw);
   record.modeDisplay = prettyModeName(record.modeRaw);
 
   // Onslaught and Arcade are identified by file name.
@@ -876,7 +892,7 @@ async function loadSaved(){
     const recReq = tx.objectStore('records').getAll();
     const metaReq = tx.objectStore('meta').get('info');
     await txDone(tx);
-    const entries = (recReq.result || []).filter(r => r.parserVersion === PARSER_VERSION);
+    const entries = (recReq.result || []).filter(r => r.parserVersion === PARSER_VERSION || r.parserVersion === 3);
     return { entries, meta: metaReq.result || null };
   } catch (e) { return { entries: [], meta: null }; }
 }
@@ -1182,7 +1198,7 @@ async function handleFiles(rawFiles){
   files.forEach((f, i) => {
     const key = fileCacheKey(f);
     const hit = savedEntries.get(key);
-    if (hit) { out[i] = hit; reused++; } else todo.push(i);
+    if (hit && !isOutdated(hit)) { out[i] = hit; reused++; } else todo.push(i);
   });
 
   progressLabel.textContent = reused ? `Reading ${todo.length} new replay(s) · ${reused} already known` : 'Reading replays…';
@@ -1275,7 +1291,8 @@ function hideBanner(){ cacheBanner.classList.remove('show'); }
   setRecords(records);
   const when = meta && meta.savedAt ? new Date(meta.savedAt).toLocaleString() : 'an earlier visit';
   cacheBanner.innerHTML = `Showing <b>${records.length.toLocaleString()}</b> replays saved from your last scan (${escapeHtml(when)}). ` +
-    `Select your folder again to add new battles; only new files are read.`;
+    `Select your folder again to add new battles; only new files are read.` +
+    (records.some(isOutdated) ? ' This also corrects the tanks in your Onslaught battles.' : '');
   cacheBanner.classList.add('show');
   fileStatus.textContent = 'Loaded from saved results';
 })();
@@ -1759,6 +1776,29 @@ function tankFromDescr(s){
   return name ? name.replace(/_/g, ' ') : '';
 }
 
+// For a battle without results: the tank you really started with. Only the beginning of
+// the recording is unpacked, up to the end of the preparation countdown.
+async function findPickedTank(file, bodyAt, start){
+  for (const amount of [512 * 1024, Infinity]) {
+    const body = new Uint8Array(await file.slice(bodyAt + 8, Math.min(file.size, bodyAt + 8 + amount)).arrayBuffer());
+    const data = await inflate(decryptReplay(body), 'deflate');
+    const dv = new DataView(data.buffer); let startAt = Infinity;
+    for (let p = 0; p + 16 <= data.length; p += 12 + dv.getUint32(p, true)) {
+      if (dv.getUint32(p + 4, true) === 0x16 && dv.getUint32(p + 12, true) === 3) { startAt = dv.getFloat32(p + 8, true); break; }
+    }
+    if (startAt === Infinity && bodyAt + 8 + amount < file.size) continue;
+    const mine = Object.keys(start.vehicles || {}).find(id => start.vehicles[id].name === start.playerName);
+    let tank = '';
+    for (const m of readAnnouncements(data)) {
+      if (m.kind !== 11 || m.t > startAt) continue;
+      const e = unpickle(m.body[0] === 0x78 ? await inflate(m.body, 'deflate') : m.body);
+      if (Array.isArray(e) && String(e[0]) === mine) tank = tankFromDescr(e[1]) || tank;
+    }
+    return tank;
+  }
+  return '';
+}
+
 async function decodeBattle(file){
   const raw = new Uint8Array(await file.arrayBuffer());
   const rdv = new DataView(raw.buffer);
@@ -1796,6 +1836,8 @@ function listTanks(blocks, news, wg){
     v.name = v.name || i.name || ''; v.tank = v.tank || i.tank || ''; v.team = v.team || i.team || 0; v.max = v.max || i.max || 0;
     return v;
   };
+  // During Onslaught preparation players can still switch tanks: the latest news counts
+  const pick = (id, i) => { const v = add(id, i); if (i.tank) v.tank = i.tank; if (i.max) v.max = i.max; return v; };
   const fromJson = (i) => ({ name: i.name, team: i.team, max: i.maxHealth, tank: i.vehicleType ? prettyVehicleName(String(i.vehicleType).replace(':', '-')) : '' });
   for (const id in known) add(Number(id), fromJson(known[id])).since = -Infinity;
   // Full lists and single tanks announced during the battle
@@ -1807,13 +1849,13 @@ function listTanks(blocks, news, wg){
       if (!Array.isArray(e) || typeof e[0] !== 'number') continue;
       if (m.kind === 31) { if (V.has(e[0])) add(e[0], { tank: wg ? '' : tankFromDescr(e[1]), max: e[2] }); continue; }
       if (typeof e[2] !== 'string' || !(e[3] >= 1 && e[3] <= 30)) continue;
-      const v = add(e[0], { name: e[2], team: e[3], tank: wg ? '' : tankFromDescr(e[1]), max: typeof e[24] === 'number' ? e[24] : 0 });
+      const v = pick(e[0], { name: e[2], team: e[3], tank: wg ? '' : tankFromDescr(e[1]), max: typeof e[24] === 'number' ? e[24] : 0 });
       if (m.kind !== 11 && v.since > m.t) v.since = m.t;
     }
   }
   // After the battle the results list everyone
   const after = Array.isArray(blocks[1]) && blocks[1][1];
-  if (after && typeof after === 'object') for (const id in after) if (after[id] && after[id].vehicleType) add(Number(id), fromJson(after[id]));
+  if (after && typeof after === 'object') for (const id in after) if (after[id] && after[id].vehicleType) pick(Number(id), fromJson(after[id]));
   for (const [id, v] of V) { if (!v.team) V.delete(id); else v.tank = v.tank || v.name || 'Unknown tank'; }
   return V;
 }
@@ -2244,6 +2286,7 @@ async function playFile(file){
   const info = mapInfo(b), gp = info && info.g && info.g[b.gameplay];
   rp.bases = gp || null;
   rp.box = (gp && gp.b) || (info && info.b) || guessBox(b);
+  $('rpTitle').textContent = `${b.V.get(b.own).tank} · ${rp.rec.mapDisplay}`;
   rpMessage('');
   $('rpSeek').max = b.end; 
   const winner = b.winner === null ? '' : b.winner === 0 ? 'draw' : b.winner === b.myTeam ? 'win' : 'loss';
@@ -2363,9 +2406,11 @@ function drawReplay(){
   for (let i = 0; i < 10; i++) { g.fillText('1234567890'[i], gx + (i + .5) * cw, gy + 9); g.fillText('ABCDEFGHJK'[i], gx + 9, gy + (i + .5) * ch); }
 
   const label = (s, x, y, color, align) => { g.textAlign = align || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
-  // Bases, with capture progress
+  // Bases, with capture progress. Mir Tankov's Onslaught is attack/defence, so its bases
+  // belong to the defending team; Wargaming's has a neutral one.
+  const neutral = b.wg && b.gameplay === 'comp7';
   if (rp.bases) for (const key of ['1', '2', 'c']) (rp.bases[key] || []).forEach((p, i) => {
-    const color = key === 'c' || b.gameplay === 'comp7' ? '#fff' : Number(key) === b.myTeam ? col.ally : col.enemy;
+    const color = key === 'c' || neutral ? '#fff' : Number(key) === b.myTeam ? col.ally : col.enemy;
     g.strokeStyle = color; g.globalAlpha = .75; g.lineWidth = 1.5; g.setLineDash([5, 4]);
     g.beginPath(); g.arc(PX(p[0]), PY(p[1]), 50 * k, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
   });
@@ -2433,7 +2478,7 @@ function drawReplay(){
   const latest = new Map();
   for (let i = countAt(b.caps, t) - 1; i >= 0 && b.caps[i].t > t - 5; i--) { const c = b.caps[i], id = c.team + ':' + c.base; if (!latest.has(id)) latest.set(id, c); }
   let line = 0;
-  for (const c of latest.values()) if (c.pts > 0) label(`${b.gameplay === 'comp7' ? 'Base capture' : c.team === b.myTeam ? 'Enemies are capturing' : 'Your team is capturing'}: ${Math.min(100, c.pts)}%`, size / 2, 28 + 18 * line++, c.team === b.myTeam ? col.enemy : col.ally, 'center');
+  for (const c of latest.values()) if (c.pts > 0) label(`${neutral ? 'Base capture' : c.team === b.myTeam ? 'Enemies are capturing' : 'Your team is capturing'}: ${Math.min(100, c.pts)}%`, size / 2, 28 + 18 * line++, neutral ? '#fff' : c.team === b.myTeam ? col.enemy : col.ally, 'center');
   g.restore();
 
   drawHud(); drawPlayhead();
