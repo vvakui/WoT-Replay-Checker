@@ -3152,7 +3152,7 @@ async function loadTerrain(pk, space, step){
     chunks.push({ x: c.x, z: c.z, lo, hi });
   }
   const T = { H, W, D, res, x0: x0 * 100, z0: z0 * 100, nx, nz, chunks, layers: new Map(cells.filter(c => c.g).map(c => [(c.x - x0) + ',' + (c.z - z0), c.g])) };
-  for (const c of cells) { c.ox = c.x - x0; c.oz = c.z - z0; } T.overview = joinOverview(cells, nx, nz);
+  for (const c of cells) { c.ox = c.x - x0; c.oz = c.z - z0; } T.overview = joinOverview(cells, nx, nz); T.old = !!T.overview;
   T.at = (x, z) => {
     const u = Math.min(W - 1.001, Math.max(0, (x - T.x0) * res / 100)), v = Math.min(D - 1.001, Math.max(0, (z - T.z0) * res / 100)), i = u | 0, j = v | 0, f = u - i, g = v - j, o = j * W + i;
     return (H[o] * (1 - f) + H[o + 1] * f) * (1 - g) + (H[o + W] * (1 - f) + H[o + W + 1] * f) * g;
@@ -3161,7 +3161,7 @@ async function loadTerrain(pk, space, step){
 }
 
 // space.bin: a table of sections, each holding vectors (item size, count, items)
-function readSpaceBin(b, files){
+function readSpaceBin(b, files, welded){
   const dv = new DataView(b.buffer, b.byteOffset, b.length), sec = {}, u = (o) => dv.getUint32(o, true);
   for (let i = 0, n = u(20); i < n; i++) { const o = 24 + i * 24; sec[String.fromCharCode(...b.subarray(o, o + 4))] = [u(o + 8), u(o + 16)]; }
   const vecs = (o, end, max) => { const r = []; while (o + 8 <= end && r.length < max) { const size = u(o), n = u(o + 4); if (o + 8 + size * n > end) break; r.push({ size, n, o: o + 8 }); o += 8 + size * n; } r.end = o; return r; };
@@ -3201,10 +3201,11 @@ function readSpaceBin(b, files){
       const q = models.o + i * 20, p = pos.o + u(q + 4) * 20, name = names.get(u(q)) || '', stride = u(p + 4), n = u(p + 8) / stride, at = base[u(p + 12)] + u(p + 16), cut = name.lastIndexOf('/'), stream = name.slice(cut + 1), key = pair.get(u(q)); if (!key || stride < 24) continue;
       geo.set(u(q), { buf: 0, stride, at, part: (stream.match(/^(.+)\.vertices$/) || [])[1] }); const f = files.get(name.slice(0, cut)), v = f && f.v.get(stream), ix = f && f.i.get(stream.replace('vertices', 'indices')); let list = null, g = null;
       if (v && ix && v.n === n) { list = ix.list; g = ix.groups.map(([a, c]) => [a + indexTotal, c]); }
-      else { const P = new Float32Array(n * 3), N = new Float32Array(n * 3), T = new Float32Array(n * 2); for (let k = 0; k < n; k++) { const o = at + k * stride; for (let c = 0; c < 3; c++) { P[k * 3 + c] = dd.getFloat32(o + c * 4, true); N[k * 3 + c] = data[o + 12 + c] / 127.5 - 1; } T[k * 2] = dd.getFloat32(o + 16, true); T[k * 2 + 1] = dd.getFloat32(o + 20, true); } list = new Uint32Array(weldVertices(n, P, N, T)); g = [[indexTotal, list.length]]; g.whole = true; rebuilt++; }
+      else { const P = new Float32Array(n * 3), N = new Float32Array(n * 3), T = new Float32Array(n * 2); for (let k = 0; k < n; k++) { const o = at + k * stride; for (let c = 0; c < 3; c++) { P[k * 3 + c] = dd.getFloat32(o + c * 4, true); N[k * 3 + c] = data[o + 12 + c] / 127.5 - 1; } T[k * 2] = dd.getFloat32(o + 16, true); T[k * 2 + 1] = dd.getFloat32(o + 20, true); } if (!welded) { files.wait.push({ k: i, n, P, N, T }); continue; } list = welded.get(i) || new Uint32Array(0); g = [[indexTotal, list.length]]; geo.get(u(q)).rough = true; rebuilt++; }
       geo.set('i' + key, g); indexParts.push(list); indexTotal += list.length;
     }
   }
+  if (old && !welded && files.wait.length) return { weld: files.wait };
   const indices = new Uint32Array(indexTotal); { let o = 0; for (const p of indexParts) { indices.set(p, o); o += p.length; } }
 
   // Materials
@@ -3256,7 +3257,7 @@ function readSpaceBin(b, files){
       water = { pos, ix };
     }
   }
-  const space = { buffers, indices, instances, trees, water, rebuilt }; try { readMapExtras(b, sec, S, vecs, space, byIndex); } catch (e) { console.warn('Map extras', e); } return space;
+  const space = { buffers, indices, instances, trees, water, rebuilt, old }; try { readMapExtras(b, sec, S, vecs, space, byIndex); } catch (e) { console.warn('Map extras', e); } return space;
 }
 
 /* ============================= 3D: DRAWING ============================= */
@@ -3295,20 +3296,33 @@ const SHADERS = {
     `uniform sampler2D uTex; uniform vec4 uMap; uniform highp sampler2DArray uTile, uMix; uniform highp sampler2D uLay; uniform ivec2 uGrid; in vec3 vW; in vec3 vN; out vec4 o; ${GLSL_LIGHT}
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+    // Smooth enlargement of the overview: plain filtering shows its pixels as streaks up close
+    vec3 overview(vec2 uv){ vec2 s = vec2(textureSize(uTex, 0)), p = uv * s - .5, dx = dFdx(p), dy = dFdy(p); if (max(dot(dx, dx), dot(dy, dy)) > 1.) return texture(uTex, uv).rgb; vec2 i = floor(p), f = p - i;
+      vec2 b0 = (1. - f) * (1. - f) * (1. - f) / 6., b1 = (4. - 6. * f * f + 3. * f * f * f) / 6., b3 = f * f * f / 6., b2 = 1. - b0 - b1 - b3, g0 = b0 + b1, g1 = b2 + b3, h0 = (i - .5 + b1 / g0) / s, h1 = (i + 1.5 + b3 / g1) / s;
+      return (textureLod(uTex, vec2(h0.x, h0.y), 0.).rgb * g0.x + textureLod(uTex, vec2(h1.x, h0.y), 0.).rgb * g1.x) * g0.y + (textureLod(uTex, vec2(h0.x, h1.y), 0.).rgb * g0.x + textureLod(uTex, vec2(h1.x, h1.y), 0.).rgb * g1.x) * g1.y; }
     // The overview picture gives the colour, the close-up pictures the structure
     vec3 closeup(float show){
       vec2 q = (vW.xz - uMap.xy) / 100.; ivec2 c = clamp(ivec2(floor(q)), ivec2(0), uGrid - 1); vec2 f = clamp((q - vec2(c)) * 128., .5, 127.5), a = (vec2(c) * 128. + f) / vec2(uGrid * 128); int row = c.y * uGrid.x + c.x;
       vec2 gx = dFdx(vW.xz), gy = dFdy(vW.xz); float w[8]; float sum = 0.; for (int i = 0; i < 4; i++) { vec4 m = textureLod(uMix, vec3(a, float(i)), 0.); w[i * 2] = m.a; w[i * 2 + 1] = m.g; sum += m.a + m.g; } if (sum < .01) return vec3(1.);
-      vec3 r = vec3(0.); for (int i = 0; i < 8; i++) { if (w[i] < .015) continue; vec4 U = texelFetch(uLay, ivec2(i * 3, row), 0); if (U.w < 0.) { r += w[i]; continue; } vec4 V = texelFetch(uLay, ivec2(i * 3 + 1, row), 0); vec3 av = texelFetch(uLay, ivec2(i * 3 + 2, row), 0).rgb;
-        vec3 t = textureGrad(uTile, vec3(dot(U.xy, vW.xz) + U.z, dot(V.xy, vW.xz) + V.z, U.w), vec2(dot(U.xy, gx), dot(V.xy, gx)), vec2(dot(U.xy, gy), dot(V.xy, gy))).rgb; r += w[i] * clamp(t / max(av, vec3(.05)), .25, 2.6); }
-      return mix(vec3(1.), r / sum, show); }
-    void main(){ vec2 uv = (vW.xz - uMap.xy) / uMap.zw; vec3 c = texture(uTex, vec2(uv.x, 1. - uv.y)).rgb; float far = length(fwidth(vW.xz)), near = clamp(1. - length(vW - uEye) / 160., 0., 1.), show = 1. - smoothstep(.12, .5, far);
+      vec3 r = vec3(0.); float tw = 0., grain = mix(1., .72 + .28 * noise(vW.xz * 2.3) + .3 * noise(vW.xz * 9.), clamp(1. - length(fwidth(vW.xz)) * 6., 0., 1.)); for (int i = 0; i < 8; i++) { if (w[i] < .015) continue; vec4 U = texelFetch(uLay, ivec2(i * 3, row), 0); if (U.w < -1.5) continue; tw += w[i]; if (U.w < 0.) { r += w[i] * grain; continue; } vec4 V = texelFetch(uLay, ivec2(i * 3 + 1, row), 0); vec4 av = texelFetch(uLay, ivec2(i * 3 + 2, row), 0);
+        vec3 t = textureGrad(uTile, vec3(dot(U.xy, vW.xz) + U.z, dot(V.xy, vW.xz) + V.z, U.w), vec2(dot(U.xy, gx), dot(V.xy, gx)), vec2(dot(U.xy, gy), dot(V.xy, gy))).rgb; r += w[i] * mix(clamp(t / max(av.rgb, vec3(.05)), .25, 2.6), vec3(1.), av.w); }
+      // Where only the map-wide picture shows, borrow the structure of whatever else lies there
+      return mix(vec3(1.), tw > .02 ? r / tw : vec3(grain), show * max(tw / sum, .65)); }
+    void main(){ vec2 uv = (vW.xz - uMap.xy) / uMap.zw; vec3 c = overview(vec2(uv.x, 1. - uv.y)); float far = length(fwidth(vW.xz)), near = clamp(1. - length(vW - uEye) / 160., 0., 1.), show = 1. - smoothstep(1.2, 4., far);
       if (uGrid.x > 0) { if (show > 0.) c *= closeup(show); } else c *= 1. + near * (noise(vW.xz * 1.7) * .5 + noise(vW.xz * 7.) * .5 - .5) * .32; o = vec4(shade(c, normalize(vN), vW), 1.); }`],
   model: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aUV; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec2 vUV;
     void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * (aN.xyz * 2. - 1.); vUV = aUV; gl_Position = uVP * w; }`,
-    `uniform sampler2D uTex, uDet; uniform vec4 uTint; uniform float uHas, uCut, uDetS; in vec3 vW; in vec3 vN; in vec2 vUV; out vec4 o; ${GLSL_LIGHT}
+    `uniform sampler2D uTex, uDet; uniform vec4 uTint; uniform float uHas, uCut, uDetS, uBoth, uKind; in vec3 vW; in vec3 vN; in vec2 vUV; out vec4 o; ${GLSL_LIGHT}
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+    // Where a picture is missing: bricks, boards or plaster, drawn from the position
+    float plain(vec3 w, vec3 n){ vec3 a = abs(n); vec2 p = a.y > .7 ? w.xz : a.x > a.z ? w.zy : w.xy; float far = length(fwidth(p)), s = .72 + .3 * noise(p * .6) + .16 * noise(p * 5.);
+      if (uKind > .5 && uKind < 1.5 && a.y < .7) { vec2 q = p / vec2(.5, .17); q.x += .5 * mod(floor(q.y), 2.); vec2 f = fract(q); float gap = max(smoothstep(.1, .02, min(f.y, 1. - f.y)), smoothstep(.05, .01, min(f.x, 1. - f.x))); s *= mix(1. + (hash(floor(q)) - .5) * .35, .62, gap * .8) * 1.; s = mix(s, .86, smoothstep(.04, .16, far)); }
+      else if (uKind > 1.5) { float q = p.x / .19; s *= mix(1. + (hash(vec2(floor(q), 3.)) - .5) * .4, .5, smoothstep(.09, .02, min(fract(q), 1. - fract(q)))) * (.85 + .3 * noise(p * vec2(22., 1.5))); s = mix(s, .82, smoothstep(.04, .16, far)); }
+      return s; }
     void main(){ vec4 t = texture(uTex, vUV); if (uHas > .5 && t.a < uCut) discard;
-      if (uDetS > 0.) t.rgb *= mix(vec3(1.), texture(uDet, vUV * uDetS).rgb * 2.3, .55); o = vec4(shade(uHas > .5 ? t.rgb * uTint.rgb : uTint.rgb, normalize(vN), vW), 1.); }`],
+      if (uDetS > 0.) t.rgb *= mix(vec3(1.), texture(uDet, vUV * uDetS).rgb * 2.3, .55); vec3 n = normalize(vN); bool back = uBoth > .5 && dot(n, uEye - vW) < 0.; if (back) n = -n;
+      vec3 c = uHas > .5 ? t.rgb * uTint.rgb : uTint.rgb * plain(vW, n); o = vec4(shade(c, n, vW), 1.); }`],
   prop: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in vec4 aT; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec3 vC;
     void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * aN; vC = mix(aC, aC * aT.rgb * 1.9, aT.a); gl_Position = uVP * w; }`,
     `in vec3 vW; in vec3 vN; in vec3 vC; out vec4 o; ${GLSL_LIGHT} void main(){ vec3 n = normalize(vN); o = vec4(shade(vC, gl_FrontFacing ? n : n, vW), 1.); }`],
@@ -3480,7 +3494,7 @@ class Scene3D {
   }
   // Swap the stand-ins of one kind of tree for its real model
   addTree(g){
-    const gl = this.gl; this.real = this.real || []; g.inst = g.list.map(m => ({ m, c: [m[12], m[13] + 3 * Math.hypot(m[4], m[5], m[6]), m[14]], r: 9 * Math.hypot(m[4], m[5], m[6]) })); g.buf = gl.createBuffer(); this.real.push(g);
+    const gl = this.gl; this.real = this.real || []; g.inst = g.list.map(m0 => { const m = g.scale ? m0.map((x, i) => i < 12 ? x * g.scale : x) : m0; return { m, k: m0, c: [m[12], m[13] + 3 * Math.hypot(m[4], m[5], m[6]), m[14]], r: 9 * Math.hypot(m[4], m[5], m[6]) }; }); g.buf = gl.createBuffer(); this.real.push(g);
     const k = treeKind(g.kind), s = k && this.trees.get(k.kind); if (!s) return; const gone = new Set(g.list.map(m => m[12] + ',' + m[13] + ',' + m[14])); s.m = s.m.filter(m => !gone.has(m[12] + ',' + m[13] + ',' + m[14]));
     const d = new Float32Array(s.m.length * 20); s.m.forEach((m, i) => { d.set(m, i * 20); }); s.n = s.m.length; gl.bindBuffer(gl.ARRAY_BUFFER, s.b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
   }
@@ -3488,10 +3502,10 @@ class Scene3D {
     if (!this.real) return; const gl = this.gl, { cam } = this, zoom = cam.fov * cam.fov, u = this.use('tree'); gl.uniform1i(u.uTex, 0); gl.uniform1f(u.uDepth, depth ? 1 : 0); this.off(3);
     // Leaves of old trees always turn towards whoever looks at them
     const m0 = this.vp, side = V3.norm([m0[0], m0[4], m0[8]]), above = V3.norm([m0[1], m0[5], m0[9]]); gl.uniform3fv(u.uCR, side); gl.uniform3fv(u.uCU, above); if (!depth) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, false); }
-    const F = (m) => { const f = this.falls && this.falls.get(m); return f && f.t < this.now ? fallenMatrix(m, f, this.now) : m; };
+    const F = ({ m, k }) => { const f = this.falls && this.falls.get(k); return f && f.t < this.now ? fallenMatrix(m, f, this.now) : m; };
     for (const g of this.real) {
       // As in the game, bushes right next to you don't block the sniper sight
-      const near = [], far = [], clear = !depth && this.scope && /bush|shrub|hawthorn|juniper|lycium/i.test(g.kind); for (const i of g.inst) { if (!sees(i.c, i.r) || (clear && Math.hypot(i.m[12] - cam.pos[0], i.m[14] - cam.pos[2]) < 15)) continue; const d = ((i.c[0] - cam.pos[0]) ** 2 + (i.c[2] - cam.pos[2]) ** 2 + (i.c[1] - cam.pos[1]) ** 2) * zoom; if (d < 50 * 50 && !depth) near.push(F(i.m)); else if (d < 700 * 700) far.push(F(i.m)); }
+      const near = [], far = [], clear = !depth && this.scope && /bush|shrub|hawthorn|juniper|lycium|azal|rododen/i.test(g.kind); for (const i of g.inst) { if (!sees(i.c, i.r) || (clear && Math.hypot(i.m[12] - cam.pos[0], i.m[14] - cam.pos[2]) < 15)) continue; const d = ((i.c[0] - cam.pos[0]) ** 2 + (i.c[2] - cam.pos[2]) ** 2 + (i.c[1] - cam.pos[1]) ** 2) * zoom; if (d < 50 * 50 && !depth) near.push(F(i)); else if (d < 700 * 700) far.push(F(i)); }
       const all = [...near, ...far]; if (!all.length) continue; const D = new Float32Array(all.length * 16); all.forEach((m, i) => D.set(m, i * 16)); gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STREAM_DRAW);
       for (const [l, from, n] of [[g.lods[0], 0, near.length], [g.lods[Math.min(1, g.lods.length - 1)], near.length, far.length]]) if (n) for (const c of l) {
         gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); for (let i = 0; i < 4; i++) this.attr(4 + i, 4, gl.FLOAT, false, 64, from * 64 + i * 16, 1);
@@ -3558,7 +3572,8 @@ class Scene3D {
       for (const s of lod.sets) {
         const L = s.m.look; if (!L || (depth && L.cut)) continue;
         if (depth) { gl.bindBuffer(gl.ARRAY_BUFFER, this.geo[s.g.buf]); this.attr(0, 3, gl.FLOAT, false, s.g.stride, s.g.at); gl.drawElementsInstanced(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, s.first * 4, list.length); continue; }
-        if (L !== last) { last = L; if (L.tex && L.det) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, L.det); gl.activeTexture(gl.TEXTURE0); } gl.uniform1f(u.uDetS, L.tex && L.det ? L.scale : 0); gl.bindTexture(gl.TEXTURE_2D, L.tex || this.white); gl.uniform1f(u.uHas, L.tex ? 1 : 0); gl.uniform4fv(u.uTint, L.tex ? L.tint : L.color); gl.uniform1f(u.uCut, L.cut); }
+        if (L !== last) { last = L; if (L.tex && L.det) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, L.det); gl.activeTexture(gl.TEXTURE0); } gl.uniform1f(u.uDetS, L.tex && L.det ? L.scale : 0); gl.bindTexture(gl.TEXTURE_2D, L.tex || this.white); gl.uniform1f(u.uHas, L.tex ? 1 : 0); gl.uniform4fv(u.uTint, L.tex ? L.tint : L.color); gl.uniform1f(u.uCut, L.cut); gl.uniform1f(u.uKind, L.kind); }
+        if (u.uBoth) gl.uniform1f(u.uBoth, s.g.rough ? 1 : 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.geo[s.g.buf]); this.attr(0, 3, gl.FLOAT, false, s.g.stride, s.g.at); this.attr(1, 4, gl.UNSIGNED_BYTE, true, s.g.stride, s.g.at + 12); this.attr(2, 2, gl.FLOAT, false, s.g.stride, s.g.at + 16);
         gl.drawElementsInstanced(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, s.first * 4, list.length);
       }
@@ -3595,9 +3610,10 @@ class Scene3D {
 function materialLook(m){
   // Big rocks have one colour picture for the whole shape, plus a small one repeated as detail
   const p = m.p, whole = /tiled_global/.test(m.fx) && p.colorTex, tile = whole ? '' : p.albedoHeightTile0, dds = (s) => (s || '').replace(/\.(png|tga|bmp)$/i, '.dds'), name = dds(p.diffuseMap || whole || tile || p.dirtAlbedoMap), n = (name + m.id).toLowerCase(), scale = Array.isArray(p.g_tileUVScale) ? p.g_tileUVScale[0] : 1;
-  const color = /clay|sand|desert|plaster/.test(n) ? [.66, .55, .41] : /wood|plank|board/.test(n) ? [.42, .32, .22] : /metal|steel|iron|rust/.test(n) ? [.38, .36, .34] : /brick|roof_tile/.test(n) ? [.52, .32, .25] : /stone|rock|cliff|mount/.test(n) ? [.55, .5, .43] : /concrete|asphalt/.test(n) ? [.55, .54, .51] : /fabric|tent|cloth/.test(n) ? [.55, .47, .38] : /glass/.test(n) ? [.2, .25, .27] : [.52, .47, .4];
+  const color = /fence|factory|border|base/.test(n) && !/wood|iron|metal|forged/.test(n) ? [.47, .44, .4] : /clay|sand|desert|plaster/.test(n) ? [.66, .55, .41] : /wood|plank|board/.test(n) ? [.42, .32, .22] : /metal|steel|iron|rust/.test(n) ? [.38, .36, .34] : /brick|roof_tile/.test(n) ? [.52, .32, .25] : /stone|rock|cliff|mount/.test(n) ? [.55, .5, .43] : /concrete|asphalt/.test(n) ? [.55, .54, .51] : /fabric|tent|cloth/.test(n) ? [.55, .47, .38] : /glass/.test(n) ? [.2, .25, .27] : [.52, .47, .4];
   const t = tile && Array.isArray(p.g_tile0Tint) ? p.g_tile0Tint : [1, 1, 1, 1], k = whole ? 1.65 : tile ? 1.25 : 1.05, tint = t[0] + t[1] + t[2] > .05 ? [t[0] * k, t[1] * k, t[2] * k, 1] : [k, k, k, 1];
-  return { name, detail: whole ? [dds(p.albedoHeightTile0), dds(p.albedoHeightTile1)] : [], det: null, scale, tint, color: [...color, 1], cut: p.alphaTestEnable && !tile ? (typeof p.alphaReference === 'number' && p.alphaReference > 0 ? Math.min(.9, p.alphaReference / 255) : .4) : 0, tex: null };
+  const kind = /brick/.test(n) || /wall|bld|blr/.test(n) && !/wood|plank|stone|concret|plaster/.test(n) ? 1 : /wood|plank|board|table|chair|box|barrel|crate|shed/.test(n) ? 2 : 0;
+  return { name, kind, detail: whole ? [dds(p.albedoHeightTile0), dds(p.albedoHeightTile1)] : [], det: null, scale, tint, color: [...color, 1], cut: p.alphaTestEnable && !tile ? (typeof p.alphaReference === 'number' && p.alphaReference > 0 ? Math.min(.9, p.alphaReference / 255) : .4) : 0, tex: null };
 }
 
 /* ============================= 3D: TANKS AND TREES ============================= */
@@ -3750,6 +3766,7 @@ async function loadTrees(pk, scene, space, token){
   } catch (e) { console.warn('Tree', k, e); } }
     for (const g of ready) if (!g.on && [...g.need].every(n => pics.has(n) || pk.has(n))) { for (const n of g.need) if (!pics.has(n)) { try { const d = await pk.read(n); if (!here()) return; pics.set(n, scene.texture(d, 1024)); } catch (e) { pics.set(n, null); } } for (const l of g.lods) for (const c of l) c.tex = pics.get(c.pic); g.on = true; scene.addTree(g); wakeEmu(); } };
   await attempt(); for (const n of sharedPackages(pk)) { if (!here() || (!want.length && ready.every(g => g.on))) return; await pk.open(n); await attempt(); }
+  if (space.old && here()) await loadSimilarTrees(pk, scene, want, kinds, token, emu.b.map);
 }
 
 /* ============================= 3D: CLOSE-UP GROUND ============================= */
@@ -3790,10 +3807,10 @@ Scene3D.prototype.setGround = function(T, tiles){
   });
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (this.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   const mix = gl.createTexture(), W = T.nx * 128, H = T.nz * 128; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D_ARRAY, mix); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, fmt, W, H, 4);
-  const none = new Uint8Array(16384), info = new Float32Array(24 * T.nx * T.nz * 4), id = new Map(tiles.map((t, i) => [t.n, i])); for (let i = 3; i < info.length; i += 12) info[i] = -1;
+  const none = new Uint8Array(16384), info = new Float32Array(24 * T.nx * T.nz * 4), id = new Map(tiles.map((t, i) => [t.n, i])); for (let i = 3; i < info.length; i += 12) info[i] = -2;
   for (let z = 0; z < T.nz; z++) for (let x = 0; x < T.nx; x++) {
     const g = T.layers.get(x + ',' + z); for (let k = 0; k < 4; k++) gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x * 128, z * 128, k, 128, 128, 1, fmt, (g && g.maps[k]) || none); if (!g) continue;
-    g.use.forEach((l, k) => { const i = id.get(l.name), o = ((z * T.nx + x) * 24 + k * 3) * 4; if (i === undefined || !rep[i]) return; info.set([...l.u.map(q => q * rep[i]), i, ...l.v.map(q => q * rep[i]), 0, ...tiles[i].avg, 0], o); });
+    g.use.forEach((l, k) => { const i = id.get(l.name), o = ((z * T.nx + x) * 24 + k * 3) * 4; if (i === undefined || !rep[i]) { info[o + 3] = -1; return; } info.set([...l.u.map(q => q * rep[i]), i, ...l.v.map(q => q * rep[i]), 0, ...tiles[i].avg, tiles[i].like ? .55 : 0], o); });
   }
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
   const tab = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tab); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 24, T.nx * T.nz, 0, gl.RGBA, gl.FLOAT, info); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -3805,6 +3822,9 @@ async function loadGround(pk, scene, token){
   const tiles = [], limit = scene.gl.getParameter(scene.gl.MAX_ARRAY_TEXTURE_LAYERS); let want = [...names].slice(0, limit);
   const take = async () => { for (const n of want.slice()) { if (!pk.has(n)) continue; want = want.filter(x => x !== n); const d = await pk.read(n); if (!here()) return; if (d && d.length > 300) tiles.push({ n, d, avg: averageColor(d) }); } };
   await take(); for (const n of sharedPackages(pk)) { if (!want.length || !here()) break; await pk.open(n); await take(); }
+  // Ground of an old map that is gone: the most similar one still around. Only its structure shows, the colour stays the map's own.
+  if (T.old && want.length && here()) { const pool = [...pk.index.keys()].filter(k => /^maps\/landscape\/.*\.dds$/.test(k) && !/(_nm|_fwd|_hd|_gmm|_anm|_sm|_mg|_ngm|_hm)\.dds$|macro|color_tex|colour|border|normal|global|blend|noise/.test(k)), sort = (n) => ['pav', 'snow', 'asphalt|road', 'concret', 'cliff|rock|stone', 'grass|moss|flora', 'sand|coast', 'gravel|trash', 'ground|soil|dirt|mud|farm'].findIndex(r => new RegExp(r).test(n.slice(n.lastIndexOf('/') + 1)));
+    for (const n of want.slice()) { const s = sort(n), like = pool.filter(k => s >= 0 && (sort(k) === s || (s === 1 && sort(k) === 6))).sort((a, b) => ((sort(a) !== s) - (sort(b) !== s)) || (/_am\.dds$/.test(b) - /_am\.dds$/.test(a)) || a.localeCompare(b)).slice(0, 6); for (const k of like) { const d = await pk.read(k).catch(() => null); if (!here()) return; if (!d || d.length < 300 || !/^DXT[135]$/.test(String.fromCharCode(...d.subarray(84, 88))) || new DataView(d.buffer, d.byteOffset).getUint32(16, true) < 256) continue; tiles.push({ n, d, avg: averageColor(d), like: true }); want = want.filter(x => x !== n); break; } } }
   if (here()) { scene.setGround(T, tiles); emu.groundTiles = [tiles.length, want.length]; wakeEmu(); }
 }
 
@@ -3869,32 +3889,71 @@ function joinOverview(cells, nx, nz){
   const avg = [0, 0, 0]; for (const c of has) averageColor(c.far).forEach((x, i) => { avg[i] += x / has.length; }); const c = Math.round(avg[0] * 31) << 11 | Math.round(avg[1] * 63) << 5 | Math.round(avg[2] * 31); h.setUint16(total + 8, c, true); h.setUint16(total + 10, c, true); return out;
 }
 
-// Joins a cloud of vertices back into surfaces. The old exporter wrote vertices in the order
-// their triangles first use them, so nearly every triangle is made of the next vertices and
-// an edge of one just before it; direction and picture coordinates tell which.
-function weldVertices(n, P, N, T){
-  const out = [], open = [], sub = (a, b) => [P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  // How well a triangle faces the way its corners say, -1 to 1; and its double area
-  const face = (a, b, c) => { const g = cr(sub(b, a), sub(c, a)), l = Math.hypot(g[0], g[1], g[2]); if (l < 1e-7) return [0, 0, g]; let m = 1; for (const k of [a, b, c]) m = Math.min(m, (g[0] * N[k * 3] + g[1] * N[k * 3 + 1] + g[2] * N[k * 3 + 2]) / l); return [m, l, [g[0] / l, g[1] / l, g[2] / l]]; };
-  // Picture coordinates continue evenly across a shared edge: how far off is corner d?
+// Joins a cloud of vertices back into surfaces. The old exporter numbered vertices in the order
+// its triangles first use them, so each next triangle is one of a few: the next vertex on an open
+// edge, three new vertices, two new ones on an old corner, or a gap closing. A small scoring
+// function, tuned on shapes whose real triangles are known, picks between them.
+const WELD_F = 30, WELD_H = 16;
+function weldVertices(n, P, N, T, W, teach){
+  const out = [], X = new Float64Array(WELD_F), nx = new Float64Array(3), open = [], tri = []; let step = 0, sinceF = 0, lastSlot = -1, lastKind = 0, lastNew = 0, gx = 0, gy = 0, gz = 0, len = 0, long2 = 0;
+  const dn = (a, b) => N[a * 3] * N[b * 3] + N[a * 3 + 1] * N[b * 3 + 1] + N[a * 3 + 2] * N[b * 3 + 2];
+  const face = (a, b, c) => { a *= 3; b *= 3; c *= 3; const x1 = P[b] - P[a], y1 = P[b + 1] - P[a + 1], z1 = P[b + 2] - P[a + 2], x2 = P[c] - P[a], y2 = P[c + 1] - P[a + 1], z2 = P[c + 2] - P[a + 2], x3 = x2 - x1, y3 = y2 - y1, z3 = z2 - z1; gx = y1 * z2 - z1 * y2; gy = z1 * x2 - x1 * z2; gz = x1 * y2 - y1 * x2; len = Math.sqrt(gx * gx + gy * gy + gz * gz); long2 = Math.max(x1 * x1 + y1 * y1 + z1 * z1, x2 * x2 + y2 * y2 + z2 * z2, x3 * x3 + y3 * y3 + z3 * z3); if (len > 0) { gx /= len; gy /= len; gz /= len; } return Math.min(gx * N[a] + gy * N[a + 1] + gz * N[a + 2], gx * N[b] + gy * N[b + 1] + gz * N[b + 2], gx * N[c] + gy * N[c + 1] + gz * N[c + 2]); };
+  const uvArea = (a, b, c) => (T[b * 2] - T[a * 2]) * (T[c * 2 + 1] - T[a * 2 + 1]) - (T[b * 2 + 1] - T[a * 2 + 1]) * (T[c * 2] - T[a * 2]);
+  // How far picture coordinates of corner d are from continuing those of triangle a, b, c
   const slip = (a, b, c, d) => {
-    const e = sub(b, a), f = sub(c, a), g = sub(d, a), ee = dt(e, e), ef = dt(e, f), ff = dt(f, f), eg = dt(e, g), fg = dt(f, g), D = ee * ff - ef * ef; if (D < 1e-12) return 9; const s = (eg * ff - fg * ef) / D, t = (fg * ee - eg * ef) / D; let r = 0, w = 0;
-    for (const k of [0, 1]) { const o = T[a * 2 + k], x = T[b * 2 + k] - o, y = T[c * 2 + k] - o, z = T[d * 2 + k] - o; r += (s * x + t * y - z) ** 2; w += x * x + y * y + z * z; } return Math.sqrt(r / (w + 1e-9));
+    const A = a * 3, B = b * 3, C = c * 3, D = d * 3, ex = P[B] - P[A], ey = P[B + 1] - P[A + 1], ez = P[B + 2] - P[A + 2], fx = P[C] - P[A], fy = P[C + 1] - P[A + 1], fz = P[C + 2] - P[A + 2], hx = P[D] - P[A], hy = P[D + 1] - P[A + 1], hz = P[D + 2] - P[A + 2], ee = ex * ex + ey * ey + ez * ez, ef = ex * fx + ey * fy + ez * fz, ff = fx * fx + fy * fy + fz * fz, eg = ex * hx + ey * hy + ez * hz, fg = fx * hx + fy * hy + fz * hz, q = ee * ff - ef * ef; if (q < 1e-14) return 1;
+    const s = (eg * ff - fg * ef) / q, t = (fg * ee - eg * ef) / q; let r = 0, w = 1e-9; for (let k = 0; k < 2; k++) { const o = T[a * 2 + k], x = T[b * 2 + k] - o, y = T[c * 2 + k] - o, z = T[d * 2 + k] - o; r += (s * x + t * y - z) ** 2; w += x * x + y * y + z * z; } return Math.min(1, Math.sqrt(r / w));
   };
-  const add = (a, b, c) => { out.push(a, b, c); for (const [x, y, z] of [[a, b, c], [b, c, a], [c, a, b]]) { const i = open.findIndex(o => o[0] === y && o[1] === x); if (i >= 0) open.splice(i, 1); else open.push([x, y, z]); } while (open.length > 60) open.shift(); };
-  for (let i = 0; i < n;) {
-    let best = null, score = .15;
-    for (let k = open.length - 1; k >= 0; k--) {
-      const [x, y, z] = open[k], f = face(y, x, i); if (f[0] < .6 || f[1] < 1e-6) continue; const q = face(x, y, z), bend = 1 - dt(f[2], q[2]); if (bend > .7) continue;
-      const far = Math.sqrt(f[1] / (q[1] + 1e-9)), e = slip(x, y, z, i) * (1 + bend) + bend * .25 + (open.length - 1 - k) * .004 + (far > 6 ? .1 : 0); if (e < score) { score = e; best = [y, x, i]; }
+  // What the coming vertices look like: same direction as their neighbours, or fit to form triangles of their own
+  const look = new Float64Array(9), peek = (i) => { for (let k = 0; k < 4; k++) { const a = i + k - 1, b = i + k; look[k] = a >= 0 && b < n ? Math.min(1, 1 - dn(a, b)) : 1; look[4 + k] = b + 2 < n ? Math.max(-1, face(b, b + 1, b + 2)) * (len > 1e-9 ? 1 : 0) : -1; } look[8] = i < n ? 0 : 1; };
+  // kind 0: next vertex on an edge, 1: three new, 2: two new, 3: closing a gap. e = the edge it joins
+  const score = (kind, a, b, c, e, fresh) => {
+    const f = face(a, b, c); if (len < 1e-9 || (f < -.2 && !teach)) return -1e9; const x = X, ua = uvArea(a, b, c); x.fill(0); if (kind < 4) x[kind] = 1; else x[3] = x[29] = 1; x[4] = f; x[5] = Math.min(1, 1 - Math.min(dn(a, b), dn(b, c), dn(a, c))); x[6] = Math.sqrt(len / long2);
+    const r = e || (tri.length ? { t: tri[tri.length - 1], s: 0, k: -1 } : null);
+    if (r) { const t = r.t; x[7] = 1 - (gx * t.g[0] + gy * t.g[1] + gz * t.g[2]); x[8] = ua * t.u > 0 ? 1 : ua * t.u < 0 ? -1 : 0; x[9] = Math.max(-3, Math.min(3, Math.log(len / t.l))) / 3; x[10] = Math.max(-3, Math.min(3, Math.log((Math.abs(ua) + 1e-9) / len / ((Math.abs(t.u) + 1e-9) / t.l)))) / 3; }
+    if (e) { x[11] = slip(e.x, e.y, e.z, fresh); const age = step - e.s; x[12] = Math.min(1, age / 16); x[13] = age === 1 ? 1 : 0; x[14] = e.k === lastSlot ? 1 : 0; x[15] = Math.min(1, 1 - Math.min(dn(fresh, e.x), dn(fresh, e.y))); }
+    else x[15] = tri.length ? Math.min(1, 1 - dn(a, tri[tri.length - 1].c[0])) : 0;
+    x[16] = lastKind === 1 ? 1 : 0; x[17] = sinceF === 2 ? 1 : 0; x[18] = lastKind === 3 ? 1 : 0; x[19] = lastNew === 1 ? 1 : 0; for (let k = 0; k < 9; k++) x[20 + k] = look[k];
+    if (teach) return 0; let y = 0, o = 0; const bias = WELD_F * WELD_H; for (let h = 0; h < WELD_H; h++) { let s = W[bias + h]; for (let k = 0; k < WELD_F; k++) s += W[o++] * x[k]; if (s > 0) y += s * W[bias + WELD_H + h]; } return y;
+  };
+  const add = (kind, a, b, c, slot) => {
+    face(a, b, c); out.push(a, b, c); used.add(a * 131072 + b); used.add(b * 131072 + c); used.add(c * 131072 + a); const t = { g: [gx, gy, gz], l: len || 1e-9, u: uvArea(a, b, c), c: [a, b, c] }; tri.push(t); if (tri.length > 12) tri.shift(); step++;
+    for (let k = 0; k < 3; k++) { const x = t.c[k], y = t.c[(k + 1) % 3]; let i = open.length - 1; while (i >= 0 && !(open[i].x === y && open[i].y === x)) i--; if (i >= 0) open.splice(i, 1); else open.push({ x, y, z: t.c[(k + 2) % 3], t, s: step - 1, k }); } if (open.length > 40) open.splice(0, open.length - 40);
+    if (kind === 1) sinceF = 1; else sinceF++; if (kind === 0) lastSlot = slot; lastKind = Math.min(3, kind); lastNew = kind === 0 ? 1 : 0;
+  };
+  let i = 0, truth = 0; const drop = []; const list = [], used = new Set(), free = (x, y) => !used.has(x * 131072 + y);
+  for (;;) {
+    list.length = 0; const M = open.length; peek(i);
+    if (i < n) for (let k = Math.max(0, M - 28); k < M; k++) { const e = open[k]; if (free(e.y, e.x)) list.push([0, e.y, e.x, i, e, i]); }
+    if (i + 2 < n) list.push([1, i, i + 1, i + 2, null, i]);
+    if (i + 1 < n && tri.length) { const seen = new Set(); for (let k = tri.length - 1; k >= Math.max(0, tri.length - 10); k--) for (const o of tri[k].c) if (!seen.has(o)) { seen.add(o); let a = o, b = i, c = i + 1; if (face(a, b, c) < 0) { b = i + 1; c = i; } list.push([2, a, b, c, null, i]); } }
+    for (let k = Math.max(0, M - 26); k < M; k++) for (let j = Math.max(0, M - 26); j < M; j++) { const e = open[k], f = open[j]; if (j !== k && e.y === f.x && e.x !== f.y && free(e.x, f.y) && face(f.y, e.y, e.x) > .2) list.push([3, f.y, e.y, e.x, k > j ? e : f, k > j ? f.y : e.x]); }
+    { const old = new Set(), had = new Set(); for (const l of list) if (l[0] === 3) had.add(l[1] + l[2] + l[3] + ',' + l[1] * l[2] * l[3]); for (let k = tri.length - 1; k >= Math.max(0, tri.length - 6); k--) for (const o of tri[k].c) old.add(o); for (let k = Math.max(0, M - 7); k < M; k++) { const e = open[k]; for (const o of old) if (free(e.x, o) && free(o, e.y) && o !== e.x && o !== e.y && o !== e.z && !had.has(o + e.x + e.y + ',' + o * e.x * e.y) && face(e.y, e.x, o) > .5) list.push([4, e.y, e.x, o, e, o]); } }
+    if (teach) {
+      if (truth * 3 >= teach.I.length) break; const a = teach.I[truth * 3], b = teach.I[truth * 3 + 1], c = teach.I[truth * 3 + 2]; truth++; const same = (l) => (l[1] === a && l[2] === b && l[3] === c) || (l[1] === b && l[2] === c && l[3] === a) || (l[1] === c && l[2] === a && l[3] === b), hit = list.findIndex(same), hi = Math.max(a, b, c), kind = hi < i ? 3 : hi - i; if (hit >= 0 && teach.take()) teach.save(list, hit, (l) => { score(...l); return X; }); else if (hit < 0) teach.lost[kind]++;
+      const k = hit >= 0 ? list[hit][0] : kind === 0 ? 0 : kind === 2 ? 1 : kind === 1 ? 2 : 3, s = hit >= 0 && list[hit][4] ? list[hit][4].k : -1; add(k, a, b, c, s); i = Math.max(i, hi + 1); continue;
     }
-    if (best) { add(...best); i++; continue; }
-    if (i + 2 < n) { const f = face(i, i + 1, i + 2); if (f[0] > .3 && f[1] > 1e-7) { add(i, i + 1, i + 2); i += 3; continue; } }
-    i++;
+    let best = null, top = -1e8; for (const l of list) { const s = score(l[0], l[1], l[2], l[3], l[4], l[5]); if (s > top) { top = s; best = l; } }
+    if (i >= n && (!best || top < W[W.length - 1])) break; if (!best) { i++; continue; }
+    if (face(best[1], best[2], best[3]) < .4) drop.push(out.length);
+    add(best[0], best[1], best[2], best[3], best[4] ? best[4].k : -1); if (best[0] < 3) i += best[0] === 0 ? 1 : best[0] === 1 ? 3 : 2; if (step > n * 3) break;
   }
-  return out;
+  let made = out; if (drop.length) { const gone = new Set(drop); made = []; for (let k = 0; k < out.length; k += 3) if (!gone.has(k)) made.push(out[k], out[k + 1], out[k + 2]); }
+  if (teach) return made;
+  return made;
 }
 
+const WELD_W = [0.212,-0.101,0.217,-0.057,0.161,0.115,1.491,0.078,-0.054,-0.196,-0.071,-0.211,-1.005,0.513,0.172,0.035,0.227,0.33,0.862,0.966,0.152,0.506,0.217,0.137,0.074,-0.213,0.202,-0.187,-0.079,-0.093,-0.013,0.012,-0.167,-0.131,0.299,0.006,0.432,-0.316,0.391,0.376,-0.222,0.222,0.037,0.546,0.35,-0.046,0.822,0.77,1.094,0.344,0.224,-0.079,0.253,0.513,-0.274,-0.42,-0.159,0.074,-0.317,-0.439,-0.62,-1.336,0.701,1.083,-0.174,-0.191,-0.563,0.481,-0.417,0.461,0.436,0.767,0.905,-0.347,0.298,-0.932,0.436,0.31,0.465,0.682,0.054,1.048,-0.289,0.036,0.189,-0.015,-0.192,-0.01,-0.412,0.687,-0.59,1.137,-0.592,-0.132,-0.462,-0.039,-1.093,-0.43,-0.423,0.469,0.609,-0.829,-1.13,0.782,0.731,0.344,-0.033,0.264,-0.524,-0.596,0.252,0.167,-0.204,-0.043,0.258,-0.224,-0.228,0.014,-0.581,-0.344,0.078,0.205,0.15,0.16,-0.153,-0.101,-0.926,0.338,-0.16,-0.236,-0.455,0.348,0.553,0.101,-0.139,0.286,0.251,0.484,0.084,0.148,0.664,0.288,0.513,0.621,-0.013,-0.048,-0.121,0.066,-0.231,0.571,0.091,-1.611,-0.818,0.856,0.037,0.037,0.025,0.39,-0.26,-2.004,0.139,-0.25,0.575,0.007,0.039,-0.17,0.561,0.273,-0.205,0.045,0.066,0.06,-0.064,-0.046,0.001,-0.051,-0.01,-0.012,-0.961,-0.685,-0.255,-0.565,0.558,0.436,-0.513,0.425,-0.45,0.307,0.134,0.082,-0.395,0.005,0.611,-0.904,0.843,0.245,-0.076,-0.032,-0.226,1.181,-0.639,0.123,-0.288,0.275,-0.142,-0.054,0.094,-0.028,0.085,0.234,-0.019,0.754,0.359,0.331,-0.191,0.768,-0.506,-0.172,-0.218,1.146,0.305,-0.802,0.58,-0.616,-0.322,0.394,1.025,0.333,-0.318,-0.214,-1.19,-0.666,-0.115,-0.37,-0.185,0.112,0.232,-0.073,-0.954,0.055,0.663,-0.032,0.126,-0.416,0.72,-0.044,0.523,0.531,0.0,-0.456,0.002,-0.241,-0.025,0.057,0.562,0.365,0.322,-0.732,0.145,0.709,0.014,-0.143,-0.152,-0.47,0.335,0.042,0.053,0.208,-0.667,-0.538,0.959,-0.245,0.741,0.039,-0.602,0.342,-0.268,-0.6,-0.547,1.109,2.825,0.66,-0.326,-0.156,0.659,-0.009,0.319,0.097,0.182,0.18,0.006,-0.09,-0.274,0.163,-0.104,-0.052,-0.099,-0.04,-0.397,0.315,-0.062,0.34,0.928,-1.904,-0.244,0.291,-0.734,-0.134,0.404,0.171,0.327,0.567,-0.219,-0.763,0.171,0.527,-0.736,-0.232,-0.338,-0.439,-0.101,-0.459,-0.364,-0.141,0.539,-0.174,-0.194,-0.002,0.154,0.146,0.535,-1.198,0.029,0.015,-0.804,0.459,0.365,-4.08,-0.216,-0.754,-0.131,-0.75,0.656,1.201,0.125,0.3,-0.348,-0.913,-0.67,-0.475,-0.06,0.501,0.097,0.155,0.009,0.102,-0.084,0.03,-0.245,-0.242,-0.439,0.952,0.39,-0.466,0.108,-1.265,-0.119,-0.166,-0.31,0.237,0.026,-1.045,-0.958,1.158,0.501,0.287,1.454,0.307,-0.315,-0.591,-0.041,-0.17,-0.236,-0.214,-0.19,0.015,0.003,0.068,-0.611,-0.48,0.655,-0.466,-0.005,-1.008,0.133,0.342,0.543,0.07,0.236,0.375,0.275,0.721,-0.422,0.907,-0.536,0.872,-0.725,0.237,-0.427,-0.552,-0.055,0.265,0.117,-0.496,0.109,-0.051,-0.021,0.135,0.598,1.131,-0.485,0.632,0.183,-0.288,1.426,-0.419,0.36,0.018,0.64,-0.088,0.378,-0.826,0.202,0.167,0.006,0.538,-0.409,0.392,0.296,-0.133,0.524,-0.096,-0.129,-0.192,0.395,0.276,0.279,0.218,-0.407,-0.19,0.269,-1.275,0.208,0.402,-0.178,-0.163,-0.114,0.082,-0.121,0.378,-2.361,-0.34,0.376,0.01,0.075,-0.18,0.361,0.209,0.16,0.171,0.005,0.062,0.063,-0.019,0.14,-0.059,0.004,0.027,-0.329,-0.285,0.499,0.216,-0.047,0.595,1.009,-0.635,0.268,1.094,0.458,0.548,0.831,0.273,0.414,-0.124,0.102,-0.257,0.506,0.769,-0.878,1.116,-0.539,-1.637,-0.661,-1.09,0.659,-0.894,-1.077,1.304,1.015,-0.973,0.801,-1.859,0.0];
+// That is a lot of arithmetic, so several background workers share it
+async function weldAll(jobs, step, going){
+  const out = new Map(), total = jobs.reduce((a, j) => a + j.n, 0) || 1; let next = 0, done = 0; jobs.sort((a, b) => b.n - a.n); const later = () => new Promise(r => setTimeout(r)), finish = (j, l) => { out.set(j.k, l); done += j.n; step(done / total); };
+  const url = URL.createObjectURL(new Blob([`const WELD_F = ${WELD_F}, WELD_H = ${WELD_H}, W = ${JSON.stringify(WELD_W)}; ${weldVertices}; onmessage = (e) => { const j = e.data, l = new Uint32Array(weldVertices(j.n, j.P, j.N, j.T, W)); postMessage(l, [l.buffer]); };`], { type: 'text/javascript' }));
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 2) - 1)) }, async () => {
+    let w = null; try { w = new Worker(url); } catch (e) {}
+    while (next < jobs.length && going()) { const j = jobs[next++]; let l = null; if (w) l = await new Promise(r => { w.onmessage = (e) => r(e.data); w.onerror = () => { w = null; r(null); }; w.postMessage(j); }); if (!l) { await later(); l = new Uint32Array(weldVertices(j.n, j.P, j.N, j.T, WELD_W)); } finish(j, l); }
+    if (w) w.terminate();
+  })); URL.revokeObjectURL(url); return out;
+}
 // One shape file: its vertex blocks (32 bytes each: place, direction, picture position…) and triangle lists
 function readShapes(b){
   const out = { v: new Map(), i: new Map() };
@@ -3954,7 +4013,7 @@ async function readChunkSpace(pk, map, token, step){
   };
   const instances = [], lost = new Set(); for (const { r, m } of put) { const o = model(r); if (o) instances.push(placeModel(o, m)); else lost.add(r); }
   const indices = new Uint32Array(lists.reduce((a, l) => a + l.length, 0)); let at = 0; for (const l of lists) { indices.set(l, at); at += l.length; }
-  return { buffers, indices, instances, trees, decals, breakable: new Map(), water: flatWater(water), lost: lost.size, placed: put.length, kinds: models.size };
+  return { buffers, indices, instances, trees, decals, breakable: new Map(), old: true, water: flatWater(water), lost: lost.size, placed: put.length, kinds: models.size };
 }
 const placeModel = (model, m) => { const [x, y, z] = model.c, s = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])); return { model, m, c: [0, 1, 2].map(k => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]), r: model.r * s }; };
 // Still water as flat pieces: centre and size of each
@@ -3974,6 +4033,31 @@ function readOldTree(b){
   }
   return near.length ? [near, far] : null;
 }
+// "gaf_wall.dds", "gaf_wall_AM.dds" and "gaf_wall_AM2.dds" show the same thing
+const pictureStem = (n) => { const s = n.slice(n.lastIndexOf('/') + 1).toLowerCase().replace(/\.\w+$/, ''); return /_(nm|anm|sm|gmm|mg|hd|ao|uv2|fwd|mask|m)$/.test(s) ? '' : s.replace(/_(am|al|d|diff|diffuse)$/, ''); };
+// Trees whose own model is lost: the nearest relative among all the trees at hand, at a natural height
+async function loadSimilarTrees(pk, scene, want, kinds, token, map){
+  const here = () => token === emu.token && emu.scene === scene, gl = scene.gl, cold = /winter|snow/i.test(map), word = /spruce|fir|pine|maple|oak|linden|birch|poplar|acacia|apple|willow|gum|beech|elm|cypress|cedar|palm|bamboo|reed|cane|cattail|sedge|azal|rododen|juniper|shrub|bush/, high = { bush: 1.8, dry: 1.5, reed: 2.2, pine: 11, palm: 8, tree: 8.5 }, cache = new Map(), stand = emu.treeStand = {};
+  const pool = [...pk.index.keys()].filter(k => /^(speedtree|.*vegetation).*\.(srt|ctree)$/.test(k) && !/hangar|fallen|stump|log|liana|ivy|debris/.test(k)), base = (n) => n.slice(n.lastIndexOf('/') + 1), bare = (n) => /dry|dead|burn|winter|snow|bare|leafless|autumn/.test(n);
+  for (const k of want) {
+    const kind = treeKind(k); if (!kind) continue;
+    const own = base(k), w = (own.match(word) || [])[0], low = (q) => q === 'dry' || q === 'bush', score = (n) => {
+      const b = base(n), q = treeKind(n); if (!q) return -9; let s = q.kind === kind.kind ? 3 : low(q.kind) && low(kind.kind) ? 1.5 : -9; if (w && b.includes(w)) s += 2; if (n.includes(map.toLowerCase())) s += 1.5;
+      if (cold || bare(own)) s += bare(b) ? 3 : kind.kind === 'pine' ? 0 : -1; else if (bare(b)) s -= 2; if (/_ex|cluster|patch|grass/.test(b)) s -= .4; return s; };
+    for (const n of pool.map(n => [score(n), n]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1].localeCompare(b[1])).slice(0, 4).map(x => x[1])) {
+      try {
+        if (!cache.has(n)) {
+          cache.set(n, null); const data = await pk.read(n), lods = /ctree$/.test(n) ? readOldTree(data) : readSpeedTree(data), dir = n.slice(0, n.lastIndexOf('/') + 1); if (!here()) return; if (!lods || !lods[0] || !lods[0].length) continue; let top = 0, ok = true; const pics = new Map();
+          for (const c of lods[0]) { const v = new DataView(c.v.buffer, c.v.byteOffset, c.v.length); for (let i = 0; i + c.stride <= c.v.length; i += c.stride) { const y = c.o ? v.getFloat32(i + c.p + 4, true) : halfFloat(v.getUint16(i + c.p + 2, true)); if (y > top && y < 60) top = y; } }
+          for (const l of lods) for (const c of l) { const p = (c.pic.includes('/') ? c.pic : dir + c.pic).toLowerCase(); if (!pics.has(p)) { const d = await pk.read(p); if (!here()) return; pics.set(p, d ? scene.texture(d, 1024) : null); } if (!pics.get(p) && c.leaf) ok = false; gl.bindVertexArray(null); Object.assign(c, { tex: pics.get(p), vbo: scene.buffer(gl.ARRAY_BUFFER, c.v), ibo: scene.buffer(gl.ELEMENT_ARRAY_BUFFER, c.ix), v: null, ix: null }); }
+          if (ok && top > .2) cache.set(n, { lods, top });
+        }
+        const m = cache.get(n); if (!m) continue; scene.addTree({ kind: k, list: kinds.get(k), lods: m.lods, on: true, scale: Math.min(4, Math.max(.2, high[kind.kind] / m.top)) }); stand[own] = base(n); wakeEmu(); break;
+      } catch (e) { console.warn('Tree', n, e); }
+    }
+  }
+}
+const halfFloat = (h) => { const e = h >> 10 & 31, m = h & 1023; return (h >> 15 ? -1 : 1) * (e ? (1 + m / 1024) * 2 ** (e - 15) : m / 1024 * 2 ** -14); };
 
 /* ============================= 3D: DECALS, SKY, BROKEN OBJECTS, PICKUPS ============================= */
 
@@ -4360,7 +4444,7 @@ async function startEmulator(){
     emuStep('Reading buildings and rocks…', .65);
     const ground = await pk.read(`spaces/${map}/global_am.dds`), bin = await pk.read(`spaces/${map}/space.bin`); if (token !== emu.token) return;
     await new Promise(r => setTimeout(r, 20));
-    let space = null; try { const quiet = (s) => { if (token === emu.token) emuStep('Reading buildings and rocks…', s); }; space = bin ? readSpaceBin(bin) : await readChunkSpace(pk, map, token, quiet); if (token !== emu.token) return; if (space && space.needs) { const files = await oldShapes(pk, space.needs, token); if (token !== emu.token) return; quiet(.82); await new Promise(r => setTimeout(r, 20)); space = readSpaceBin(bin, files); } } catch (e) { console.warn('Map objects could not be read', e); }
+    let space = null; try { const quiet = (s) => { if (token === emu.token) emuStep('Reading buildings and rocks…', s); }; space = bin ? readSpaceBin(bin) : await readChunkSpace(pk, map, token, quiet); if (token !== emu.token) return; if (space && space.needs) { const files = await oldShapes(pk, space.needs, token); if (token !== emu.token) return; quiet(.72); files.wait = []; space = readSpaceBin(bin, files); if (space.weld) { const w = await weldAll(space.weld, s => quiet(.72 + s * .15), () => token === emu.token); if (token !== emu.token) return; space = readSpaceBin(bin, files, w); } } } catch (e) { console.warn('Map objects could not be read', e); }
     emuStep('Preparing the picture…', .9); await new Promise(r => setTimeout(r, 20));
     if (emu.scene) emu.scene.dispose();
     // A fresh canvas each time: a closed one can't be drawn on again
@@ -4444,6 +4528,9 @@ async function loadLooks(pk, space, token){
   // The rest sits in packages that several maps share
   const shared = sharedPackages(pk);
   for (const n of shared) { if (!want.length || token !== emu.token) break; await pk.open(n); await take(); } if (token !== emu.token) return; const scene = emu.scene;
+  // Old maps: the same picture may live on under a newer name or in another folder
+  if (space.old && want.length) { const names = new Map(); for (const k of pk.index.keys()) if (/\.dds$/.test(k) && k.startsWith('content/')) { const s = pictureStem(k); if (s && !names.has(s)) names.set(s, k); }
+    for (const n of want.slice()) { const hit = names.get(pictureStem(n)); if (!hit) continue; const d = await pk.read(hit).catch(() => null); if (token !== emu.token) return; const t = d && scene.texture(d, 1024); if (!t) continue; for (const set of by.get(n)) set(t); got.push({ n: hit, t, set: by.get(n) }); want = want.filter(x => x !== n); wakeEmu(); } }
   emu.missing = want.length; scene.hdLater = got;
 }
 
