@@ -1732,9 +1732,9 @@ function battleSoFar(b){
   const mine = of(b.own); let dist = 0; for (let i = 1; i < me.T.length && me.T[i] <= end; i++) if (me.T[i] > 0 && me.T[i] - me.T[i - 1] < 3) dist += Math.hypot(me.X[i] - me.X[i - 1], me.Z[i] - me.Z[i - 1]);
   const radio = sum('radio'), track = sum('track'), stun = sum('stun'), blocked = sum('blocked'), spotted = b.ribbons.filter(r => r.kind === 'spotted').reduce((s, r) => s + r.n, 0), shots = b.shots.filter(s => s.by === b.own).length, killer = (b.kills.find(k => k.victim === b.own) || {}).killer || 0;
   const list = b.ids.map(id => { const v = b.V.get(id), p = of(id), dead = v.deadAt < Infinity ? 1 : 0, own = id === b.own;
-    return [id, v.name, v.clan || '', v.since < Infinity ? v.tank : '', 0, v.team, 0, p.dmg, p.kills, own ? radio + track + stun : null, own ? spotted : null, null, null, null, own ? blocked : null, Math.round(dead ? v.deadAt : b.end), null, dead, dead ? (b.kills.find(k => k.victim === id) || {}).killer || 0 : 0]; });
-  return { tank: me.tank, died, killer, damage: mine.dmg, assisted: radio + track + stun, blocked, kills: mine.kills, spotted, shots,
-    detail: { early: true, died, dur: Math.round(b.end), own: b.own, team: b.myTeam, list, me: { dmg: mine.dmg, kills: mine.kills, damaged: mine.hit.size, shots, spotted, radio, track, stun, blocked, taken: mine.taken, dist: Math.round(dist), life: Math.round(Math.max(0, end)) } } };
+    return [id, v.name, v.clan || '', v.since < Infinity ? v.tank : '', 0, v.team, 0, p.dmg, p.kills, own && !b.older ? radio + track + stun : null, own && !b.older ? spotted : null, null, null, null, own && !b.older ? blocked : null, Math.round(dead ? v.deadAt : b.end), null, dead, dead ? (b.kills.find(k => k.victim === id) || {}).killer || 0 : 0]; });
+  return { tank: me.tank, died, killer, damage: mine.dmg, assisted: b.older ? null : radio + track + stun, blocked: b.older ? null : blocked, kills: mine.kills, spotted: b.older ? null : spotted, shots,
+    detail: { early: true, died, dur: Math.round(b.end), own: b.own, team: b.myTeam, list, me: { dmg: mine.dmg, kills: mine.kills, damaged: mine.hit.size, shots, ...(b.older ? { spotted: null, radio: null, track: null, stun: null, blocked: null } : { spotted, radio, track, stun, blocked }), taken: mine.taken, dist: Math.round(dist), life: Math.round(Math.max(0, end)) } } };
 }
 function applyEarly(rec, s){
   Object.assign(rec, { early: 1, leftAlive: !s.died, damage: s.damage, damageAssisted: s.assisted, damageBlocked: s.blocked, kills: s.kills, spotted: s.spotted, shots: s.shots });
@@ -2184,7 +2184,7 @@ function listTanks(blocks, news, wg){
 // What happens on the map itself: pickup points, mines, smoke, and things that break.
 // Pickup points are named "poiComponent"; their progress and state follow under neighbouring numbers.
 const ABILITY = { 9401: 1, 9402: 2, 9403: 3, 9404: 4 }, ABILITY_NAMES = ['', 'Artillery Strike', 'Recon', 'Smoke Screen', 'Minefield'];
-function readField({ data, dv, T, V, things, makes, bits, notes, msgs }){
+function readField({ data, dv, T, V, older, things, makes, bits, notes, msgs }){
   const pois = [], mines = [], broken = [], uses = [], smoke = [], u32 = (o) => dv.getUint32(o, true), f32 = (o) => dv.getFloat32(o, true), W = [...'poiComponent'].map(c => c.charCodeAt(0));
   for (let i = 0; i < makes.length; i += 2) {
     const o = makes[i], end = o + makes[i + 1]; let j = -1; for (let q = o; q < end - 34; q++) if (data[q] === 112 && W.every((c, k) => data[q + k] === c)) { j = q + 15; break; }
@@ -2205,14 +2205,15 @@ function readField({ data, dv, T, V, things, makes, bits, notes, msgs }){
     else if (m.n === 34 && ABILITY[dv.getUint16(m.o, true)] === 3) smoke.push({ t: T(m.t), x: f32(m.o + 2), y: f32(m.o + 6), z: f32(m.o + 10) });
   }
   uses.sort((a, b) => a.t - b.t);
-  const area = new Map(), hit = (e, kind, q, t) => { const n = data[q] << 8 | data[q + 1], last = data[kind === 3 ? q + 4 : q + 2]; broken.push({ t, cx: Math.floor(e.x / 100), cz: Math.floor(e.z / 100), n, kind, mat: kind === 0 ? last >> 1 : 0, yaw: (last >> 2) / 63 * 2 * Math.PI - Math.PI, speed: last & 3 }); };
+  const area = new Map(), hit = (e, kind, q, t) => { const n = older ? data[q + (kind === 3 ? 3 : 1)] : data[q] << 8 | data[q + 1], last = data[older ? q : q + (kind === 3 ? 4 : 2)];   // older: details first, number last
+      broken.push({ t, cx: Math.floor(e.x / 100), cz: Math.floor(e.z / 100), n, kind, mat: kind === 0 ? last >> 1 : 0, yaw: (last >> 2) / 63 * 2 * Math.PI - Math.PI, speed: last & 3 }); };
   for (const e of things.values()) {
-    const q = e.o + 46, end = e.o + e.n;
+    const q = e.at, end = e.o + e.n;
     // A square of the map, with lists of what is already broken there: walls, fences, columns, trees
-    if (e.kind === 7 && data[q] === 4) { area.set(e.id, e); for (let i = q + 1; i + 1 < end;) { const kind = data[i], n = data[i + 1], s = kind === 3 ? 5 : 3; i += 2; if (kind > 3 || i + n * s > end) break; for (let k = 0; k < n; k++, i += s) hit(e, kind, i, T(e.t)); } continue; }
+    if ((e.kind === 7 || (older && e.kind === 3)) && data[q] === 4) { area.set(e.id, e); for (let i = q + 1; i + 1 < end;) { const kind = data[i], n = data[i + 1], s = (kind === 3 ? 5 : 3) - (older ? 1 : 0); i += older ? 5 : 2; if (kind > 3 || i + n * s > end) break; for (let k = 0; k < n; k++, i += s) hit(e, kind, i, T(e.t)); } continue; }
     for (let i = q; i + 10 <= end; i++) if (data[i] === 4 && data[i + 5] === 5 && ABILITY[u32(i + 1)] === 4 && V.has(u32(i + 6))) { mines.push({ id: e.id, t: T(e.t), on: T(e.t) + 2, gone: T(e.gone), by: u32(i + 6), x: e.x, y: e.y, z: e.z }); break; }
   }
-  for (let i = 0; i < bits.length; i += 3) { const o = bits[i + 1], e = area.get(u32(o)); if (!e) continue; const n = u32(o + 5), kind = data[o + 9] >> 5 & 3, s = kind === 3 ? 5 : 3; if (n > s && o + 9 + n <= o + bits[i + 2]) hit(e, kind, o + 9 + n - s, T(bits[i])); }
+  for (let i = 0; i < bits.length; i += 3) { const o = bits[i + 1], e = area.get(u32(o)); if (!e) continue; const n = u32(o + 5), kind = data[o + 9] >> 5 & 3, s = (kind === 3 ? 5 : 3) - (older ? 1 : 0); if (n > s && o + 9 + n <= o + bits[i + 2]) hit(e, kind, o + 9 + n - s, T(bits[i])); }
   broken.sort((a, b) => a.t - b.t); mines.sort((a, b) => a.t - b.t);
   return { pois, mines, broken, uses, smoke };
 }
@@ -2230,15 +2231,18 @@ function buildBattle(blocks, data, news, wg){
   const moves = [], areas = [], cams = [], notes = [], views = [], loads = [], things = new Map(), makes = [], bits = []; let length = 0;
   let t0 = null, tEnd = null, last = 0, clock = 0;
   const attached = new Map();
+  // Older games (2014, for example) number most messages lower. The battle phases 1, 2, 3, 4 give away by how much.
+  const older = (() => { const seen = new Map(); for (let p = 0; p + 12 <= data.length;) { const size = dv.getUint32(p, true), type = dv.getUint32(p + 4, true); if (type === 0xffffffff || p + 12 + size > data.length) break; if (type > 0x0e && type < 0x1a) { if (!seen.has(type)) seen.set(type, []); const l = seen.get(type); if (l.length < 12) l.push(size === 4 ? dv.getUint32(p + 12, true) : 99); } p += 12 + size; }
+    for (const [type, l] of seen) if (l.length < 9 && l.every((x, i) => x > 0 && x < 5 && (!i || x >= l[i - 1])) && l.some(x => x > 1)) return Math.max(0, 0x16 - type); return 0; })();
   for (let p = 0; p + 12 <= data.length;) {
-    const size = dv.getUint32(p, true), type = dv.getUint32(p + 4, true), t = dv.getFloat32(p + 8, true);
+    const size = dv.getUint32(p, true), t = dv.getFloat32(p + 8, true); let type = dv.getUint32(p + 4, true);
     const d = p + 12;
-    if (type === 0xffffffff || d + size > data.length) break;
+    if (type === 0xffffffff || d + size > data.length) break; if (older && type > 0x0e) type += older;
     clock = Math.max(clock, t); last = clock;
     if (type === 0x0a && size >= 44) {
-      const id = dv.getUint32(d, true);
-      if (V.has(id)) moves.push(d, t);
-      else { const on = dv.getUint32(d + 4, true); if (V.has(on)) { attached.set(on, (attached.get(on) || 0) + 1); if (!views.length || views[views.length - 1].id !== on) views.push({ t, id: on }); } }
+      const id = dv.getUint32(d, true), q = size === 49 ? d + 4 : d; if (q !== d) dv.setUint32(q, id, true);   // older: one more number up front
+      if (V.has(id)) moves.push(q, t);
+      else { const on = size === 49 ? dv.getUint32(d + 8, true) : dv.getUint32(d + 4, true); if (V.has(on)) { attached.set(on, (attached.get(on) || 0) + 1); if (!views.length || views[views.length - 1].id !== on) views.push({ t, id: on }); } }
     } else if ((type === 7 || type === 8) && size >= 12) {
       const id = dv.getUint32(d, true), tank = V.has(id);
       const len = Math.min(dv.getUint32(d + 8, true), size - 12);
@@ -2250,7 +2254,7 @@ function buildBattle(blocks, data, news, wg){
     } else if ((type === 4 || type === 5) && size >= 4) {
       const id = dv.getUint32(d, true);
       if (V.has(id)) areas.push({ t, id, enter: type === 5, o: d, n: size });
-      else if (type === 5 && size >= 46) { if (!things.has(id)) things.set(id, { id, kind: dv.getUint16(d + 4, true), t, o: d, n: size, x: dv.getFloat32(d + 18, true), y: dv.getFloat32(d + 22, true), z: dv.getFloat32(d + 26, true), gone: Infinity, on: Infinity }); }
+      else if (type === 5 && size >= 46) { if (!things.has(id)) { const e = older ? 14 : 18; things.set(id, { id, kind: dv.getUint16(d + 4, true), t, o: d, n: size, at: d + e + 28, x: dv.getFloat32(d + e, true), y: dv.getFloat32(d + e + 4, true), z: dv.getFloat32(d + e + 8, true), gone: Infinity, on: Infinity }); } }
       else if (type === 4 && things.has(id)) things.get(id).gone = t;
     } else if (type === 0x32 && size > 60 && size < 400) {
       makes.push(d, size);
@@ -2258,7 +2262,7 @@ function buildBattle(blocks, data, news, wg){
       bits.push(t, d, size);
     } else if (type === 0x37 && size >= 10) {
       notes.push(t, d, size);
-    } else if (type === 0x26 && size === 40) {
+    } else if ((type === 0x26 || (older && (type === 0x2a || type === 0x2b))) && size === 40) {
       cams.push(t, d);   // the player's own camera, relative to the tank
     } else if (type === 0x20 && size === 8) {
       loads.push({ t, from: dv.getFloat32(d, true), all: dv.getFloat32(d + 4, true) });   // your gun's reload
@@ -2289,7 +2293,11 @@ function buildBattle(blocks, data, news, wg){
     return best ? msgs.get(best) : [];
   };
   const u32 = (x) => dv.getUint32(x, true), u16 = (x) => dv.getUint16(x, true), i16 = (x) => dv.getInt16(x, true), f32 = (x) => dv.getFloat32(x, true);
-  const maxHp = Math.max(...ids.map(id => V.get(id).max), 1);
+  // Tanks were renamed over the years, their numbers were not: the results give the number, my list today's name
+  if (older && res && res.vehicles) for (const id of ids) { const x = res.vehicles[id], r = Array.isArray(x) ? x[0] : x, cd = r && r.typeCompDescr, e = cd ? tankById(cd >> 4 & 15, cd >> 8) : null; if (e) { const v = V.get(id); v.tank = e.name; v.cls = e.cls; } }
+  // Old replays leave out each tank's full hit points: what it had left plus what it lost, from the results
+  const unsure = new Set(ids.filter(id => !V.get(id).max)); if (unsure.size && res && res.vehicles) for (const id of unsure) { const x = res.vehicles[id], r = Array.isArray(x) ? x[0] : x; if (r && r.health >= 0 && r.damageReceived >= 0 && r.health + r.damageReceived > 0) V.get(id).max = r.health + r.damageReceived; }
+  const maxHp = ids.some(id => !V.get(id).max) || unsure.size ? 9000 : Math.max(...ids.map(id => V.get(id).max), 1);
 
   const health = recognise('M', .95, 1, m => {
     if (m.n !== 9 && m.n !== 7) return false;
@@ -2297,9 +2305,9 @@ function buildBattle(blocks, data, news, wg){
     return (by === 0 || V.has(by)) && hp > -50 && hp <= maxHp * 1.5;   // Onslaught tanks can also be repaired, so it may go up
   });
   const farPos = recognise('A', 1, 5, m => {
-    const n = data[m.o];
-    if (m.n !== 2 + 5 * n || data[m.o + 1 + n] !== 2 * n) return false;
-    for (let i = 0; i < n; i++) if (data[m.o + 1 + i] >= ids.length) return false;
+    const n = data[m.o], w = older ? 4 : 1;   // the counts take 4 bytes in older games
+    if (m.n !== 2 * w + 5 * n || data[m.o + w + n] !== 2 * n) return false;
+    for (let i = 0; i < n; i++) if (data[m.o + w + i] >= ids.length) return false;
     return true;
   });
   const okPoint = (o) => Math.abs(f32(o)) < 2500 && Math.abs(f32(o + 8)) < 2500;
@@ -2341,7 +2349,7 @@ function buildBattle(blocks, data, news, wg){
     if (v.hp.length && v.hp[v.hp.length - 1] === hp) return;
     v.hpT.push(t); v.hp.push(hp);
   };
-  const enterHp = [];
+  const enterHp = [], W = older ? 4 : 1;
   for (const e of stream) {
     const t = T(e.t);
     if (e.k === 0) {
@@ -2355,7 +2363,7 @@ function buildBattle(blocks, data, news, wg){
         near.add(id);
         // The "tank appeared" message carries its current hit points.
         if (healthProp > 2) for (let q = o + 37; q < Math.min(o + 72, o + n - 6); q++) {
-          if (data[q] === healthProp - 1 && data[q + 3] === healthProp && u16(q + 4) <= V.get(id).max && u16(q + 4) > 0) { enterHp.push({ t, id, hp: u16(q + 4) }); break; }
+          if (data[q] === healthProp - 1 && data[q + 3] === healthProp && u16(q + 4) <= (unsure.has(id) ? 9000 : V.get(id).max) && u16(q + 4) > 0) { enterHp.push({ t, id, hp: u16(q + 4) }); break; }
         }
       } else near.delete(id);
       setVis(id, t);
@@ -2363,11 +2371,11 @@ function buildBattle(blocks, data, news, wg){
       const m = e.m, n = data[m.o], was = [...far], list = listAt(m.t);
       far.clear();
       for (let i = 0; i < n; i++) {
-        const id = list[data[m.o + 1 + i]], v = V.get(id);
+        const id = list[data[m.o + W + i]], v = V.get(id);
         if (!v) continue;
         far.add(id);
         if (near.has(id)) continue;
-        const x = i16(m.o + 2 + n + i * 4), z = i16(m.o + 4 + n + i * 4), k = v.T.length - 1;
+        const x = i16(m.o + 2 * W + n + i * 4), z = i16(m.o + 2 * W + 2 + n + i * 4), k = v.T.length - 1;
         let yaw = k >= 0 ? v.Y[k] : 0;
         if (k >= 0 && Math.hypot(x - v.X[k], z - v.Z[k]) > 4) yaw = Math.atan2(x - v.X[k], z - v.Z[k]);
         v.T.push(t); v.X.push(x); v.Z.push(z); v.Y.push(yaw); v.H.push(NaN); v.P.push(0); v.R.push(0);
@@ -2398,6 +2406,7 @@ function buildBattle(blocks, data, news, wg){
   // Hit points and damage, merged in time order
   const hits = health.map(m => ({ t: T(m.t), id: m.id, hp: i16(m.o), old: m.n === 9 ? i16(m.o + 2) : null, by: u32(m.o + m.n - 5), reason: data[m.o + m.n - 1] }));
   const dmg = [];
+  for (const id of unsure) { const v = V.get(id); v.max = Math.max(v.max, ...enterHp.filter(h => h.id === id).map(h => h.hp), 0); }
   for (const id of ids) { const v = V.get(id); v.hpT.push(-1e9); v.hp.push(v.max); }
   [...hits, ...enterHp, ...kills.map(k => ({ t: k.t, id: k.victim, hp: 0 }))].sort((a, b) => a.t - b.t).forEach(h => {
     const v = V.get(h.id);
@@ -2456,9 +2465,11 @@ function buildBattle(blocks, data, news, wg){
     const cd = u32(q + 4), kind = cd & 15; if ((kind !== 10 && kind !== 11) || cd >= 1 << 24) continue;
     ammo.push({ t: T(notes[i]), cd, shell: kind === 10, slot: (data[q + 1] & 1) << 8 | data[q + 2], n: u16(q + 8), clip: data[q + 10], state: data[q + 10] });
   }
+  // Older games tell the ammunition in a message of its own
+  if (older && !ammo.length) { const slots = []; for (const m of recognise('A', .7, 3, m => m.n === 9 && [10, 11].includes(u32(m.o) & 15) && u32(m.o) < 1 << 24 && u16(m.o + 4) < 1000)) { const cd = u32(m.o); if (![10, 11].includes(cd & 15)) continue; if (!slots.includes(cd)) slots.push(cd); ammo.push({ t: T(m.t), cd, shell: (cd & 15) === 10, slot: slots.indexOf(cd), n: u16(m.o + 4), clip: data[m.o + 6], state: (cd & 15) === 11 && i16(m.o + 7) > 0 ? 6 : 3 }); } }
   // Switching tanks before the battle sends a whole new set: only the last set counts
   { let last = -1e9; for (const a of ammo) if (a.t < 5 && new Set(ammo.filter(b => Math.abs(b.t - a.t) < .15).map(b => b.cd)).size > 3) last = Math.max(last, a.t); const keep = ammo.filter(a => a.t > last - .15); ammo.length = 0; ammo.push(...keep); }
-  const field = readField({ data, dv, T, V, things, makes, bits, notes, msgs });
+  const field = readField({ data, dv, T, V, older, things, makes, bits, notes, msgs });
   const shots = tracers.map(m => {
     const s = { t: T(m.t), by: u32(m.o), kind: data[m.o + 9], mat: -1, x: f32(m.o + 10), y: f32(m.o + 14), z: f32(m.o + 18), v: [f32(m.o + 22), f32(m.o + 26), f32(m.o + 30)], acc: m.n >= 50 ? [f32(m.o + 34), f32(m.o + 38), f32(m.o + 42)] : [0, -Math.abs(f32(m.o + 34)), 0] }, e = ends.get(u32(m.o + 4));
     // Shells are pulled down; rockets are pushed along their own path instead and get faster
@@ -2479,7 +2490,7 @@ function buildBattle(blocks, data, news, wg){
   const cam = { T: new Float32Array(cams.length / 2), D: new Float32Array(cams.length / 2 * 8) };
   for (let i = 0; i < cams.length; i += 2) { cam.T[i / 2] = T(cams[i]); for (let k = 0; k < 8; k++) cam.D[i * 4 + k] = f32(cams[i + 1] + k * 4); }
   return { cam, ribbons, ...field, views: views.map(x => ({ t: T(x.t), id: x.id })), map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
-    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots: shots.filter(s => !s.strike), strikes: shots.filter(s => s.strike), ammo, loads: loads.map(l => ({ t: T(l.t), from: l.from, all: l.all })), length, server: start.serverName || '', player: start.playerName || '', lead, end, partial: !health.length || !news.length };
+    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots: shots.filter(s => !s.strike), strikes: shots.filter(s => s.strike), older: !!older, ammo, loads: loads.map(l => ({ t: T(l.t), from: l.from, all: l.all })), length, server: start.serverName || '', player: start.playerName || '', lead, end, partial: !health.length || !news.length };
 }
 
 /* ============================= MAP PICTURES ============================= */
@@ -2705,7 +2716,7 @@ async function playFile(file){
 }
 function guessBox(b){
   let m = 100; for (const v of b.V.values()) for (let i = 0; i < v.X.length; i += 10) m = Math.max(m, Math.abs(v.X[i]), Math.abs(v.Z[i]));
-  m = Math.ceil(m / 50) * 50; return [-m, -m, m, m];
+  m = m > 380 ? 500 : Math.ceil(m / 50) * 50; return [-m, -m, m, m];
 }
 // The map picture for a battle, and the part of the world it covers
 async function mapPictureFor(b, area, bases){
@@ -2949,7 +2960,7 @@ function drawHud(){
   for (let i = countAt(b.shots, t) - 1; i >= 0; i--) if (b.shots[i].by === b.own) shots++;
   const rb = { assist: 0, blocked: 0, spotted: 0 }; for (const r of b.ribbons) if (r.t <= t) { if (r.kind === 'blocked') rb.blocked += r.amt; else if (r.kind === 'spotted') rb.spotted += r.n; else if (/radio|track|stun/.test(r.kind)) rb.assist += r.amt; }
   const me = b.V.get(b.own), hp = me.hp[Math.max(0, lastAt(me.hpT, t))];
-  $('rpStats').innerHTML = [['Hit points', `${hp.toLocaleString()} <small>/ ${me.max.toLocaleString()}</small>`], ['Damage', dealt.toLocaleString()], ['Kills', by.get(b.own) || 0], ['Shots', shots], ['Taken', taken.toLocaleString()], ['Assist', rb.assist.toLocaleString()], ['Blocked', rb.blocked.toLocaleString()], ['Spotted', rb.spotted]]
+  $('rpStats').innerHTML = [['Hit points', `${hp.toLocaleString()} <small>/ ${me.max.toLocaleString()}</small>`], ['Damage', dealt.toLocaleString()], ['Kills', by.get(b.own) || 0], ['Shots', shots], ['Taken', taken.toLocaleString()], ['Assist', b.older ? '–' : rb.assist.toLocaleString()], ['Blocked', b.older ? '–' : rb.blocked.toLocaleString()], ['Spotted', b.older ? '–' : rb.spotted]]
     .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
   $('rpClock').textContent = `${mmss(t)} / ${mmss(b.end)}`;
   const n = countAt(rp.feed, t);
@@ -3096,27 +3107,27 @@ class GamePackages {
   async read(path){ const p = path.toLowerCase(), e = this.index.get(p); if (e) return zipRead(e); const f = this.loose.get(p); return f ? new Uint8Array(await (await f()).arrayBuffer()) : null; }
 }
 
-// 8-bit RGBA PNG, byte for byte. (A canvas would alter the values, and they are heights here.)
+// 8-bit PNG, byte for byte. (A canvas would alter the values, and they are heights here.)
 async function decodePng(b){
-  const v = new DataView(b.buffer, b.byteOffset, b.length); let w = 0, h = 0; const parts = [];
+  const v = new DataView(b.buffer, b.byteOffset, b.length); let w = 0, h = 0, bytes = 4; const parts = [];
   for (let p = 8; p + 12 <= b.length;) {
     const n = v.getUint32(p), type = v.getUint32(p + 4);
-    if (type === 0x49484452) { w = v.getUint32(p + 8); h = v.getUint32(p + 12); if (b[p + 16] !== 8 || b[p + 17] !== 6 || b[p + 20]) throw new Error('unexpected height picture'); }
+    if (type === 0x49484452) { w = v.getUint32(p + 8); h = v.getUint32(p + 12); bytes = { 0: 1, 2: 3, 4: 2, 6: 4 }[b[p + 17]]; if (b[p + 16] !== 8 || !bytes || b[p + 20]) throw new Error('unexpected height picture'); }
     else if (type === 0x49444154) parts.push(b.subarray(p + 8, p + 8 + n));
     p += 12 + n;
   }
   const z = new Uint8Array(parts.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of parts) { z.set(x, o); o += x.length; }
-  const raw = await inflate(z, 'deflate'), line = w * 4, out = new Uint8Array(line * h);
+  const raw = await inflate(z, 'deflate'), line = w * bytes, out = new Uint8Array(line * h);
   for (let y = 0; y < h; y++) {
     const f = raw[y * (line + 1)], s = y * (line + 1) + 1, d = y * line;
     for (let x = 0; x < line; x++) {
-      const a = x >= 4 ? out[d + x - 4] : 0, u = y ? out[d + x - line] : 0, c = x >= 4 && y ? out[d + x - line - 4] : 0; let p = 0;
+      const a = x >= bytes ? out[d + x - bytes] : 0, u = y ? out[d + x - line] : 0, c = x >= bytes && y ? out[d + x - line - bytes] : 0; let p = 0;
       if (f === 1) p = a; else if (f === 2) p = u; else if (f === 3) p = (a + u) >> 1;
       else if (f === 4) { const q = a + u - c, pa = Math.abs(q - a), pb = Math.abs(q - u), pc = Math.abs(q - c); p = pa <= pb && pa <= pc ? a : pb <= pc ? u : c; }
       out[d + x] = raw[s + x] + p;
     }
   }
-  return { w, h, data: out };
+  return { w, h, bytes, data: out };
 }
 
 // Ground heights: one small zip per 100 m square, heights stored in millimetres
@@ -3128,7 +3139,7 @@ async function loadTerrain(pk, space, step){
   const work = async () => { while (next < list.length) {
     const c = list[next++], b = await pk.read(c.k), inner = await zipIndex(new File([b], c.k)), e = inner.get('terrain2/heights');
     if (e) { const r = await zipRead(e), png = await decodePng(r.subarray(36)); c.n = png.w; c.h = new Int32Array(png.data.buffer); }
-    try { const m = inner.get('terrain2/blend_textures'), l = inner.get('terrain2/layers'); if (m && l) c.g = readGroundLayers(await zipRead(m), await zipRead(l)); } catch (err) {}
+    try { const m = inner.get('terrain2/blend_textures'), l = inner.get('terrain2/layers'); if (m && l) c.g = readGroundLayers(await zipRead(m), await zipRead(l)); else Object.assign(c, await readOldGround(inner)); } catch (err) {}
     if (++done % 14 === 0) step(done / list.length);
   } };
   await Promise.all(Array.from({ length: 8 }, work));
@@ -3141,6 +3152,7 @@ async function loadTerrain(pk, space, step){
     chunks.push({ x: c.x, z: c.z, lo, hi });
   }
   const T = { H, W, D, res, x0: x0 * 100, z0: z0 * 100, nx, nz, chunks, layers: new Map(cells.filter(c => c.g).map(c => [(c.x - x0) + ',' + (c.z - z0), c.g])) };
+  for (const c of cells) { c.ox = c.x - x0; c.oz = c.z - z0; } T.overview = joinOverview(cells, nx, nz);
   T.at = (x, z) => {
     const u = Math.min(W - 1.001, Math.max(0, (x - T.x0) * res / 100)), v = Math.min(D - 1.001, Math.max(0, (z - T.z0) * res / 100)), i = u | 0, j = v | 0, f = u - i, g = v - j, o = j * W + i;
     return (H[o] * (1 - f) + H[o + 1] * f) * (1 - g) + (H[o + W] * (1 - f) + H[o + W + 1] * f) * g;
@@ -3149,7 +3161,7 @@ async function loadTerrain(pk, space, step){
 }
 
 // space.bin: a table of sections, each holding vectors (item size, count, items)
-function readSpaceBin(b){
+function readSpaceBin(b, files){
   const dv = new DataView(b.buffer, b.byteOffset, b.length), sec = {}, u = (o) => dv.getUint32(o, true);
   for (let i = 0, n = u(20); i < n; i++) { const o = 24 + i * 24; sec[String.fromCharCode(...b.subarray(o, o + 4))] = [u(o + 8), u(o + 16)]; }
   const vecs = (o, end, max) => { const r = []; while (o + 8 <= end && r.length < max) { const size = u(o), n = u(o + 4); if (o + 8 + size * n > end) break; r.push({ size, n, o: o + 8 }); o += 8 + size * n; } r.end = o; return r; };
@@ -3161,6 +3173,9 @@ function readSpaceBin(b){
   const S = strings(sec.BWST[0], sec.BWST[0] + sec.BWST[1]);
   const all = (name, max = 99) => sec[name] ? vecs(sec[name][0], sec[name][0] + sec[name][1], max) : [];
 
+  // Before 1.0 the triangle lists were not in here but in every object's own file (`files`)
+  const old = !sec.BSID && !sec.BSI2, streams = new Map(); let rebuilt = 0;
+  if (old && !files) { const names = new Set(), end = sec.BWSG[0] + sec.BWSG[1]; for (const n of strings(sec.BWSG[0], end).values()) names.add(n.slice(0, n.lastIndexOf('/'))); return { needs: [...names] }; }
   // Shapes: vertex blocks by name, index lists by name
   const geo = new Map(), buffers = []; let indexTotal = 0; const indexParts = [];
   for (const [info, idx, vtx] of [['BWSG', 'BSID', 'BSGD'], ['BWS2', 'BSI2', 'BSG2']]) {
@@ -3179,12 +3194,23 @@ function readSpaceBin(b){
       geo.set('i' + key, g); indexParts.push(list); indexTotal += count; o = d + len;
     }
   }
+  if (old) {
+    const end = sec.BWSG[0] + sec.BWSG[1], names = strings(sec.BWSG[0], end), [models, pos, sizes] = vecs(names.end, end, 3), base = [0]; for (let i = 0; i < sizes.n; i++) base.push(base[i] + u(sizes.o + i * 4)); buffers.push(b.subarray(sec.BSGD[0], sec.BSGD[0] + sec.BSGD[1])); const data = buffers[0], dd = new DataView(data.buffer, data.byteOffset, data.length);
+    const mo = vecs(sec.BSMO[0], sec.BSMO[0] + sec.BSMO[1], 9), pair = new Map(); for (let i = 0; i < mo[8].n; i++) pair.set(u(mo[8].o + i * 28 + 16), u(mo[8].o + i * 28 + 20));
+    for (let i = 0; i < models.n; i++) {
+      const q = models.o + i * 20, p = pos.o + u(q + 4) * 20, name = names.get(u(q)) || '', stride = u(p + 4), n = u(p + 8) / stride, at = base[u(p + 12)] + u(p + 16), cut = name.lastIndexOf('/'), stream = name.slice(cut + 1), key = pair.get(u(q)); if (!key || stride < 24) continue;
+      geo.set(u(q), { buf: 0, stride, at, part: (stream.match(/^(.+)\.vertices$/) || [])[1] }); const f = files.get(name.slice(0, cut)), v = f && f.v.get(stream), ix = f && f.i.get(stream.replace('vertices', 'indices')); let list = null, g = null;
+      if (v && ix && v.n === n) { list = ix.list; g = ix.groups.map(([a, c]) => [a + indexTotal, c]); }
+      else { const P = new Float32Array(n * 3), N = new Float32Array(n * 3), T = new Float32Array(n * 2); for (let k = 0; k < n; k++) { const o = at + k * stride; for (let c = 0; c < 3; c++) { P[k * 3 + c] = dd.getFloat32(o + c * 4, true); N[k * 3 + c] = data[o + 12 + c] / 127.5 - 1; } T[k * 2] = dd.getFloat32(o + 16, true); T[k * 2 + 1] = dd.getFloat32(o + 20, true); } list = new Uint32Array(weldVertices(n, P, N, T)); g = [[indexTotal, list.length]]; g.whole = true; rebuilt++; }
+      geo.set('i' + key, g); indexParts.push(list); indexTotal += list.length;
+    }
+  }
   const indices = new Uint32Array(indexTotal); { let o = 0; for (const p of indexParts) { indices.set(p, o); o += p.length; } }
 
   // Materials
   const [mat, fx, prop, , vec4] = all('BSMA', 5), materials = [];
   for (let i = 0; i < mat.n; i++) {
-    const o = mat.o + i * 20, m = { id: S.get(u(o + 12)) || '', fx: '', p: {} };
+    const o = mat.o + i * mat.size, m = { id: old ? '' : S.get(u(o + 12)) || '', fx: '', p: {} };
     if (u(o) < fx.n) { m.fx = S.get(u(fx.o + u(o) * 4)) || ''; for (let k = u(o + 4); k <= u(o + 8) && k < prop.n; k++) {
       const q = prop.o + k * 12, type = u(q + 4), v = u(q + 8), name = S.get(u(q));
       if (name) m.p[name] = type === 6 ? S.get(v) || '' : type === 5 && vec4 && v < vec4.n ? [0, 4, 8, 12].map(w => dv.getFloat32(vec4.o + v * 16 + w, true)) : v;
@@ -3192,7 +3218,7 @@ function readSpaceBin(b){
     materials.push(m);
   }
   // Models with their levels of detail, and where they stand
-  const mo = all('BSMO'), models = [];
+  const mo = all('BSMO'), models = []; if (old) mo.splice(1, 0, null);   // one list was added later
   const f = (o) => dv.getFloat32(o, true);
   for (let i = 0; i < mo[2].n; i++) {
     const bo = mo[2].o + i * 36, lods = [];
@@ -3201,6 +3227,7 @@ function readSpaceBin(b){
       for (let r = u(mo[8].o + l * 8); r <= u(mo[8].o + l * 8 + 4) && r < mo[9].n; r++) {
         const q = mo[9].o + r * 28, m = materials[u(q + 8)], g = geo.get(u(q + 16)), ix = geo.get('i' + u(q + 20));
         if (!m || !m.fx || !g || !ix || !ix[u(q + 12)]) continue;
+        if (g.part) m.id = g.part;
         sets.push({ g, first: ix[u(q + 12)][0], count: ix[u(q + 12)][1], m });
       }
       lods.push({ d2: f(mo[7].o + l * 4), sets: sets.filter(s => !/^d_/.test(s.m.id)), all: sets });   // d_ = the destroyed state
@@ -3212,13 +3239,13 @@ function readSpaceBin(b){
   for (let i = 0; i < mi[0].n; i++) {
     const model = models[u(mi[3].o + i * mi[3].size)]; if (!model || !model.lods.some(l => l.sets.length)) continue;
     const m = new Float32Array(16); for (let k = 0; k < 16; k++) m[k] = f(mi[0].o + i * 64 + k * 4);
-    const [x, y, z] = model.c, s = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10]));
-    instances.push(byIndex[i] = { model, m, c: [0, 1, 2].map(k => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]), r: model.r * s });
+    instances.push(byIndex[i] = placeModel(model, m));
   }
   // Trees and water
   const trees = [], tr = all('SpTr', 1)[0];
   if (tr) for (let i = 0; i < tr.n; i++) { const o = tr.o + i * tr.size, m = new Float32Array(16); for (let k = 0; k < 16; k++) m[k] = f(o + k * 4); trees.push({ m, kind: S.get(u(o + 64)) || '' }); }
   const ww = all('BWWa'); let water = null;
+  if (old && ww.length > 1 && ww[1].size === 24) { const a = [], q = ww[0].o, n = ww[0].n; if (n === 1) for (let i = 0; i < ww[1].n; i++) { const t = [0, 1, 2, 3, 4, 5].map(k => f(ww[1].o + i * 24 + k * 4)); a.push([(t[0] + t[3]) / 2 + f(q), f(q + 4), (t[2] + t[5]) / 2 + f(q + 8), t[3] - t[0], t[5] - t[2]]); } else for (let i = 0; i < n; i++) { const o = q + i * ww[0].size; a.push([0, 4, 8, 12, 16].map(k => f(o + k))); } water = flatWater(a); }
   if (ww.length >= 4 && ww[2].size === 24) {
     // Each body's own vertex and index ranges sit in its record; find them by their continuity
     const at = [...Array(Math.floor(ww[0].size / 4)).keys()].find(k => k > 50 && ww[0].n && u(ww[0].o + k * 4 + 8) === 0 && u(ww[0].o + (ww[0].n - 1) * ww[0].size + k * 4 + 12) === ww[2].n && u(ww[0].o + (ww[0].n - 1) * ww[0].size + k * 4 + 20) === ww[3].n);
@@ -3229,7 +3256,7 @@ function readSpaceBin(b){
       water = { pos, ix };
     }
   }
-  const space = { buffers, indices, instances, trees, water }; try { readMapExtras(b, sec, S, vecs, space, byIndex); } catch (e) { console.warn('Map extras', e); } return space;
+  const space = { buffers, indices, instances, trees, water, rebuilt }; try { readMapExtras(b, sec, S, vecs, space, byIndex); } catch (e) { console.warn('Map extras', e); } return space;
 }
 
 /* ============================= 3D: DRAWING ============================= */
@@ -3304,7 +3331,7 @@ const SHADERS = {
     void main(){ vec3 p = aP * vec3(1., 1., uFlip), n = (aN.xyz * 2. - 1.) * vec3(1., 1., uFlip); vec4 t = uTurn[min(aB / 3u, 63u)];
       if (uFlip < 0. && t.w > .5) { float a = (t.w < 1.5 ? uRun.x : uRun.y) * t.z, c = cos(a), s = sin(a); vec2 q = p.yz - t.xy; p.yz = t.xy + vec2(q.x * c - q.y * s, q.y * c + q.x * s); n.yz = vec2(n.y * c - n.z * s, n.z * c + n.y * s); }
       vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = mat3(uM) * n; vUV = aUV; gl_Position = uVP * w; }`, `void main(){}`],
-  tree: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUV; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec2 vUV; void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * (aN * 2. - 1.); vUV = aUV; gl_Position = uVP * w; }`,
+  tree: [`uniform mat4 uVP; uniform vec3 uCR, uCU; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUV; layout(location=3) in vec2 aO; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec2 vUV; void main(){ vec4 w = aM * vec4(aP, 1.); w.xyz += (uCR * aO.x + uCU * aO.y) * length(aM[1].xyz); vW = w.xyz; vN = mat3(aM) * (aN * 2. - 1.); vUV = aUV; gl_Position = uVP * w; }`,
     `uniform sampler2D uTex; uniform float uLeaf, uDepth; in vec3 vW; in vec3 vN; in vec2 vUV; out vec4 o; ${GLSL_LIGHT}
     void main(){ vec4 t = texture(uTex, vUV); float cover = 1.; if (uLeaf > .5) { if (uDepth > .5) { if (t.a < .35) discard; } else { cover = (t.a - .35) / max(fwidth(t.a), .02) + .5; if (cover < .05) discard; cover = min(cover, 1.); } } if (uDepth > .5) { o = vec4(1.); return; } vec3 n = normalize(vN); if (uLeaf > .5) n = normalize(n + SUN * .5 + vec3(0., .3, 0.)); o = vec4(shade(t.rgb * 1.35, n, vW), cover); }`],
   modelDepth: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=4) in mat4 aM; void main(){ gl_Position = uVP * (aM * vec4(aP, 1.)); }`, `void main(){}`],
@@ -3352,7 +3379,7 @@ function treeKind(path){
   const n = path.toLowerCase();
   if (/liana|ivy|dead|stump|fallen/.test(n)) return null;
   const size = (n.match(/_(\d+(?:[.,]\d+)?)m/) || [])[1], h = size ? parseFloat(size.replace(',', '.')) : 0;
-  const kind = /cane|reed|grass|aloe|cactus|fern/.test(n) ? 'reed' : /palm/.test(n) ? 'palm' : /dry.*bush|bush.*dry/.test(n) ? 'dry' : /bush|shrub|lycium|hawthorn|juniper|wild/.test(n) ? 'bush' : /pine|fir|spruce|conifer|cedar|thuja|cypress/.test(n) ? 'pine' : 'tree';
+  const kind = /cane|reed|grass|aloe|cactus|fern/.test(n) ? 'reed' : /palm/.test(n) ? 'palm' : /dry.*bush|bush.*dry/.test(n) ? 'dry' : /bush|shrub|lycium|hawthorn|juniper|wild|rododendron|azalea|sedge|cattail/.test(n) ? 'bush' : /pine|fir|spruce|conifer|cedar|thuja|cypress/.test(n) ? 'pine' : 'tree';
   const natural = { reed: 2.4, palm: 6.6, dry: 1.1, bush: 1.6, pine: 9.2, tree: 6.8 }[kind];
   const s = h ? h / natural : /aloe/.test(n) ? .4 : /banana/.test(n) ? .6 : /small/.test(n) ? .55 : /medium/.test(n) ? .85 : /big/.test(n) ? 1.35 : 1;
   return { kind, s };
@@ -3458,7 +3485,9 @@ class Scene3D {
     const d = new Float32Array(s.m.length * 20); s.m.forEach((m, i) => { d.set(m, i * 20); }); s.n = s.m.length; gl.bindBuffer(gl.ARRAY_BUFFER, s.b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
   }
   drawTrees(sees, depth){
-    if (!this.real) return; const gl = this.gl, { cam } = this, zoom = cam.fov * cam.fov, u = this.use('tree'); gl.uniform1i(u.uTex, 0); gl.uniform1f(u.uDepth, depth ? 1 : 0); this.off(3); if (!depth) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, false); }
+    if (!this.real) return; const gl = this.gl, { cam } = this, zoom = cam.fov * cam.fov, u = this.use('tree'); gl.uniform1i(u.uTex, 0); gl.uniform1f(u.uDepth, depth ? 1 : 0); this.off(3);
+    // Leaves of old trees always turn towards whoever looks at them
+    const m0 = this.vp, side = V3.norm([m0[0], m0[4], m0[8]]), above = V3.norm([m0[1], m0[5], m0[9]]); gl.uniform3fv(u.uCR, side); gl.uniform3fv(u.uCU, above); if (!depth) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, false); }
     const F = (m) => { const f = this.falls && this.falls.get(m); return f && f.t < this.now ? fallenMatrix(m, f, this.now) : m; };
     for (const g of this.real) {
       // As in the game, bushes right next to you don't block the sniper sight
@@ -3466,12 +3495,12 @@ class Scene3D {
       const all = [...near, ...far]; if (!all.length) continue; const D = new Float32Array(all.length * 16); all.forEach((m, i) => D.set(m, i * 16)); gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STREAM_DRAW);
       for (const [l, from, n] of [[g.lods[0], 0, near.length], [g.lods[Math.min(1, g.lods.length - 1)], near.length, far.length]]) if (n) for (const c of l) {
         gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); for (let i = 0; i < 4; i++) this.attr(4 + i, 4, gl.FLOAT, false, 64, from * 64 + i * 16, 1);
-        gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo); this.attr(0, 3, gl.HALF_FLOAT, false, c.stride, c.p); this.attr(2, 2, gl.HALF_FLOAT, false, c.stride, c.t); if (c.nm !== null) this.attr(1, 3, gl.UNSIGNED_BYTE, true, c.stride, c.nm); else { this.off(1); gl.vertexAttrib3f(1, .5, 1, .5); }
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo); const num = c.o ? gl.FLOAT : gl.HALF_FLOAT; this.attr(0, 3, num, false, c.stride, c.p); this.attr(2, 2, num, false, c.stride, c.t); if (c.o) this.attr(3, 2, gl.FLOAT, false, c.stride, c.o); else { this.off(3); gl.vertexAttrib2f(3, 0, 0); } if (c.nm !== null) this.attr(1, 3, gl.UNSIGNED_BYTE, true, c.stride, c.nm); else { this.off(1); gl.vertexAttrib3f(1, .5, 1, .5); }
         gl.bindTexture(gl.TEXTURE_2D, c.tex || this.white); gl.uniform1f(u.uLeaf, c.leaf && c.tex ? 1 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.ibo); gl.drawElementsInstanced(gl.TRIANGLES, c.n, c.wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0, n);
       }
     }
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, true);
-    this.off(1, 2, 4, 5, 6, 7);
+    this.off(1, 2, 3, 4, 5, 6, 7);
   }
   drawTanks(list, depth){
     const gl = this.gl, { cam } = this; list = list.filter(t => t.parts); if (!list.length) return; const u = this.use(depth ? 'tankDepth' : 'tank'); this.off(4, 5, 6, 7); if (!depth) { gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uNrm, 2); }
@@ -3606,7 +3635,7 @@ function readPrimitives(b){
 }
 // One part of a tank (tracks and wheels, hull, turret or gun)
 async function loadTankPart(pk, scene, model, lod, wheels, texture){
-  const path = model.replace(/\/lod\d\//, `/lod${lod}/`).replace(/\.model$/i, ''), vb = await pk.read(path + '.visual_processed'), pb = await pk.read(path + '.primitives_processed');
+  const path = model.replace(/\/lod\d\//, `/lod${lod}/`).replace(/\.model$/i, ''), vb = await pk.read(path + '.visual_processed') || await pk.read(path + '.visual'), pb = await pk.read(path + '.primitives_processed') || await pk.read(path + '.primitives');
   if (!vb || !pb) return null;
   const vis = readPackedXml(vb), prim = readPrimitives(pb), gl = scene.gl, at = new Map(), sets = [];
   const walk = (n, p) => { const t = xGet(n, 'transform') || [], q = [0, 1, 2].map(i => p[i] + (t[9 + i] || 0)); at.set(xGet(n, 'identifier'), q); for (const c of xAll(n, 'node')) walk(c, q); };
@@ -3635,6 +3664,11 @@ async function loadTankPart(pk, scene, model, lod, wheels, texture){
   const fire = at.get('HP_gunFire'); if (fire) sets.fire = Math.abs(fire[2]);
   return sets.length ? sets : null;
 }
+// Old replays call a tank "T29" where the files now say "A31_T29"
+function findTankFile(pk, type){
+  const [nation, tag] = (type || '').split(':'); if (!tag) return ['', '']; const at = `scripts/item_defs/vehicles/${nation}/`.toLowerCase(), t = tag.toLowerCase(); if (pk.has(at + t + '.xml')) return [nation, tag];
+  for (const k of pk.index.keys()) if (k.startsWith(at) && k.endsWith('_' + t + '.xml') && /^[a-z]+\d+$/.test(k.slice(at.length, -(t.length + 5)))) return [nation, k.slice(at.length, -4)]; return ['', ''];
+}
 async function loadTankModels(pk, scene, b, token){
   const pics = new Map(), jobs = [], here = () => token === emu.token && emu.scene === scene;
   const texture = (name, set) => { const n = name.replace(/\.(tga|png|bmp)$/i, '.dds').toLowerCase(); let p = pics.get(n); if (!p) { p = { t: null, want: [], n }; p.set = p.want; pics.set(n, p); jobs.push(p); } if (p.t) set(p.t); p.want.push(set); };
@@ -3647,7 +3681,7 @@ async function loadTankModels(pk, scene, b, token){
   for (const v of order) {
     if (!here()) return;
     try {
-      let [nation, tag] = (v.type || '').split(':');
+      let [nation, tag] = findTankFile(pk, v.type);
       if (!tag) { const re = new RegExp('^scripts/item_defs/vehicles/([a-z]+)/([a-z]+\\d*_' + v.tank.toLowerCase().replace(/[^a-z0-9 ]/g, '.').replace(/ /g, '[_ ]') + ')\\.xml$'); for (const k of pk.index.keys()) { const m = k.match(re); if (m) { nation = m[1]; tag = m[2]; break; } } }
       if (!tag) continue; v.typeName = nation + ':' + tag;
       const fit = fittedParts(v.cd), key = nation + ':' + tag + ':' + (fit ? fit.turret + ':' + fit.gun : ''); if (done.has(key)) { if (done.get(key)) scene.models.set(v.id, done.get(key)); continue; } done.set(key, null);
@@ -3709,9 +3743,9 @@ function readSpeedTree(b){
 async function loadTrees(pk, scene, space, token){
   const here = () => token === emu.token && emu.scene === scene, gl = scene.gl, kinds = new Map(); for (const t of space.trees) { if (!kinds.has(t.kind)) kinds.set(t.kind, []); kinds.get(t.kind).push(t.m); }
   let want = [...kinds.keys()].filter(Boolean), pics = new Map(); const ready = [];
-  const attempt = async () => { for (const k of want.slice()) { if (!here()) return; if (!pk.has(k)) continue; want = want.filter(x => x !== k); try {
-    const lods = readSpeedTree(await pk.read(k)); if (!lods || !here()) continue; const dir = k.slice(0, k.lastIndexOf('/') + 1), g = { kind: k, list: kinds.get(k), lods: [], need: new Set() };
-    for (const l of lods) g.lods.push(l.map(c => { gl.bindVertexArray(null); g.need.add((dir + c.pic).toLowerCase()); return { ...c, v: null, ix: null, vbo: scene.buffer(gl.ARRAY_BUFFER, c.v), ibo: scene.buffer(gl.ELEMENT_ARRAY_BUFFER, c.ix), pic: (dir + c.pic).toLowerCase() }; }));
+  const attempt = async () => { for (const k of want.slice()) { if (!here()) return; const file = pk.has(k.replace(/\.spt$/, '.ctree')) ? k.replace(/\.spt$/, '.ctree') : k; if (!pk.has(file)) continue; want = want.filter(x => x !== k); try {
+    const data = await pk.read(file), lods = /\.ctree$/.test(file) ? readOldTree(data) : readSpeedTree(data), path = (p) => (p.includes('/') ? p : dir + p).toLowerCase(); const dir = k.slice(0, k.lastIndexOf('/') + 1); if (!lods || !here()) continue; const g = { kind: k, list: kinds.get(k), lods: [], need: new Set() };
+    for (const l of lods) g.lods.push(l.map(c => { gl.bindVertexArray(null); g.need.add(path(c.pic)); return { ...c, v: null, ix: null, vbo: scene.buffer(gl.ARRAY_BUFFER, c.v), ibo: scene.buffer(gl.ELEMENT_ARRAY_BUFFER, c.ix), pic: path(c.pic) }; }));
     ready.push(g);
   } catch (e) { console.warn('Tree', k, e); } }
     for (const g of ready) if (!g.on && [...g.need].every(n => pics.has(n) || pk.has(n))) { for (const n of g.need) if (!pics.has(n)) { try { const d = await pk.read(n); if (!here()) return; pics.set(n, scene.texture(d, 1024)); } catch (e) { pics.set(n, null); } } for (const l of g.lods) for (const c of l) c.tex = pics.get(c.pic); g.on = true; scene.addTree(g); wakeEmu(); } };
@@ -3745,7 +3779,7 @@ Scene3D.prototype.setGround = function(T, tiles){
   const S = 1024, L = 8, stack = gl.createTexture(), rep = []; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, stack); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, L, fmt, S, S, tiles.length);
   tiles.forEach(({ d }, i) => {
     const v = new DataView(d.buffer, d.byteOffset, d.length), h = v.getUint32(12, true), w = v.getUint32(16, true), code = String.fromCharCode(...d.subarray(84, 88)), one = code === 'DXT1', bs = one ? 8 : 16; rep[i] = 0;
-    if (w !== h || (w & (w - 1)) || w < 128 || (!one && code !== 'DXT5')) return; const mips = Math.max(1, v.getUint32(28, true)), at = []; for (let k = 0, o = 128; k < mips; k++) { at.push(o); o += Math.ceil(Math.max(1, w >> k) / 4) ** 2 * bs; }
+    if (w !== h || (w & (w - 1)) || w < 128 || (!one && code !== 'DXT5' && code !== 'DXT3')) return; const mips = Math.max(1, v.getUint32(28, true)), at = []; for (let k = 0, o = 128; k < mips; k++) { at.push(o); o += Math.ceil(Math.max(1, w >> k) / 4) ** 2 * bs; }
     const r = Math.max(1, S / w), skip = Math.max(0, Math.log2(w / S)); if (mips < L + skip && mips < Math.log2(w) - 1) return;
     for (let k = 0; k < L; k++) {
       const n = Math.max(1, (S >> k) / 4), m = Math.min(mips - 1, k + skip), sn = Math.max(1, Math.ceil((w >> m) / 4)), out = new Uint8Array(n * n * 16);
@@ -3796,6 +3830,150 @@ async function upgradePictures(pk, scene, list, packages, token){
   await take(); for (const n of packages) { if (!want.length || !here()) return; await pk.open(n); await take(); }
 }
 const hdPackages = (pk, re) => [...pk.files.keys()].filter(n => re.test(n) && /_hd/.test(n)).sort();
+
+/* ============================= 3D: MAPS FROM BEFORE 1.0 ============================= */
+
+// Ground of an old map square: up to 8 materials, each with its own grey picture saying where it
+// shows, plus a ready small picture of how the square looks from afar.
+async function readOldGround(inner){
+  const names = [...inner.keys()].filter(k => /^terrain2\/layer \d+$/.test(k)).sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 8), g = { maps: [], use: [] }, grey = [], far = inner.get('terrain2/lodtexture.dds');
+  for (const [i, k] of names.entries()) {
+    const b = await zipRead(inner.get(k)), v = new DataView(b.buffer, b.byteOffset, b.length), f = (o) => v.getFloat32(o, true), n = v.getUint32(64, true), name = utf8.decode(b.subarray(68, 68 + n)).toLowerCase().replace(/\.(tga|png|bmp)$/, '.dds');
+    let p = 68 + n; while (p < b.length - 8 && !(b[p] === 0x89 && b[p + 1] === 0x50 && b[p + 2] === 0x4e && b[p + 3] === 0x47)) p++; const png = await decodePng(b.subarray(p)), s = Math.max(1, png.w / 128 | 0), out = new Uint8Array(16384);
+    if (png.w === png.h && png.w >= 128) for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { let a = 0; for (let j = 0; j < s; j++) for (let q = 0; q < s; q++) a += png.data[((y * s + j) * png.w + x * s + q) * png.bytes]; out[y * 128 + x] = a / (s * s); }
+    grey.push(out);
+    // One picture stretched over the whole map only colours it, and the far picture has that already
+    if (Math.hypot(f(16), f(20), f(24)) > .01) g.use[i] = { name, u: [f(16), f(24), f(28)], v: [f(32), f(40), f(44)] };
+  }
+  for (let i = 0; i < grey.length; i += 2) g.maps.push(packBlend(grey[i], grey[i + 1]));
+  return { g: grey.length ? g : null, far: far ? await zipRead(far) : null };
+}
+// Two grey pictures in one DXT5 picture, the way newer maps store them
+function packBlend(A, B){
+  const out = new Uint8Array(16384); let o = 0;
+  for (let y = 0; y < 128; y += 4) for (let x = 0; x < 128; x += 4, o += 16) {
+    let hi = 0, lo = 255, gh = 0, gl = 63; const a = [], g = []; for (let i = 0; i < 16; i++) { const q = (y + (i >> 2)) * 128 + x + (i & 3), v = A[q], w = B ? Math.round(B[q] / 255 * 63) : 0; a.push(v); g.push(w); if (v > hi) hi = v; if (v < lo) lo = v; if (w > gh) gh = w; if (w < gl) gl = w; }
+    out[o] = hi; out[o + 1] = lo; if (hi > lo) { let bits = 0n; for (let i = 15; i >= 0; i--) { const s = Math.round((hi - a[i]) / (hi - lo) * 7); bits = bits << 3n | BigInt(s === 0 ? 0 : s === 7 ? 1 : s + 1); } for (let i = 0; i < 6; i++) out[o + 2 + i] = Number(bits >> BigInt(i * 8) & 255n); }
+    out[o + 8] = gh << 5 & 255; out[o + 9] = gh >> 3; out[o + 10] = gl << 5 & 255; out[o + 11] = gl >> 3; if (gh > gl) for (let i = 0; i < 16; i++) out[o + 12 + (i >> 2)] |= [0, 2, 3, 1][Math.round((gh - g[i]) / (gh - gl) * 3)] << (i & 3) * 2;
+  }
+  return out;
+}
+// The squares' small pictures side by side as one overview of the map (a DDS file in memory)
+function joinOverview(cells, nx, nz){
+  const has = cells.filter(c => c.far && c.far.length >= 21976 && String.fromCharCode(...c.far.subarray(84, 88)) === 'DXT5'); if (!has.length) return null;
+  const v = (c) => new DataView(c.far.buffer, c.far.byteOffset, c.far.length), size = v(has[0]).getUint32(16, true), big = Math.max(nx, nz) * size > 4096 ? 1 : 0, S = size >> big, levels = Math.log2(S) - 1, W = nx * S, H = nz * S; let total = 128; for (let l = 0; l < levels; l++) total += (W >> l) * (H >> l);
+  const out = new Uint8Array(total + 16), h = new DataView(out.buffer); out.set(has[0].far.subarray(0, 128)); h.setUint32(12, H, true); h.setUint32(16, W, true); h.setUint32(28, levels, true);
+  let at = 128, src = 128; for (let k = 0; k < big; k++) src += (size >> k) ** 2;
+  for (let l = 0; l < levels; l++) { const s = S >> l, row = (W >> l) * 4; for (const c of has) { if (v(c).getUint32(16, true) !== size || c.far.length < src + s * s) continue; for (let y = 0; y < s / 4; y++) out.set(c.far.subarray(src + y * s * 4, src + (y + 1) * s * 4), at + ((nz - 1 - c.oz) * s / 4 + y) * row + c.ox * s * 4); } at += (W >> l) * (H >> l); src += s * s; }
+  // The very last bytes stand for the colour of the map as a whole
+  const avg = [0, 0, 0]; for (const c of has) averageColor(c.far).forEach((x, i) => { avg[i] += x / has.length; }); const c = Math.round(avg[0] * 31) << 11 | Math.round(avg[1] * 63) << 5 | Math.round(avg[2] * 31); h.setUint16(total + 8, c, true); h.setUint16(total + 10, c, true); return out;
+}
+
+// Joins a cloud of vertices back into surfaces. The old exporter wrote vertices in the order
+// their triangles first use them, so nearly every triangle is made of the next vertices and
+// an edge of one just before it; direction and picture coordinates tell which.
+function weldVertices(n, P, N, T){
+  const out = [], open = [], sub = (a, b) => [P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // How well a triangle faces the way its corners say, -1 to 1; and its double area
+  const face = (a, b, c) => { const g = cr(sub(b, a), sub(c, a)), l = Math.hypot(g[0], g[1], g[2]); if (l < 1e-7) return [0, 0, g]; let m = 1; for (const k of [a, b, c]) m = Math.min(m, (g[0] * N[k * 3] + g[1] * N[k * 3 + 1] + g[2] * N[k * 3 + 2]) / l); return [m, l, [g[0] / l, g[1] / l, g[2] / l]]; };
+  // Picture coordinates continue evenly across a shared edge: how far off is corner d?
+  const slip = (a, b, c, d) => {
+    const e = sub(b, a), f = sub(c, a), g = sub(d, a), ee = dt(e, e), ef = dt(e, f), ff = dt(f, f), eg = dt(e, g), fg = dt(f, g), D = ee * ff - ef * ef; if (D < 1e-12) return 9; const s = (eg * ff - fg * ef) / D, t = (fg * ee - eg * ef) / D; let r = 0, w = 0;
+    for (const k of [0, 1]) { const o = T[a * 2 + k], x = T[b * 2 + k] - o, y = T[c * 2 + k] - o, z = T[d * 2 + k] - o; r += (s * x + t * y - z) ** 2; w += x * x + y * y + z * z; } return Math.sqrt(r / (w + 1e-9));
+  };
+  const add = (a, b, c) => { out.push(a, b, c); for (const [x, y, z] of [[a, b, c], [b, c, a], [c, a, b]]) { const i = open.findIndex(o => o[0] === y && o[1] === x); if (i >= 0) open.splice(i, 1); else open.push([x, y, z]); } while (open.length > 60) open.shift(); };
+  for (let i = 0; i < n;) {
+    let best = null, score = .15;
+    for (let k = open.length - 1; k >= 0; k--) {
+      const [x, y, z] = open[k], f = face(y, x, i); if (f[0] < .6 || f[1] < 1e-6) continue; const q = face(x, y, z), bend = 1 - dt(f[2], q[2]); if (bend > .7) continue;
+      const far = Math.sqrt(f[1] / (q[1] + 1e-9)), e = slip(x, y, z, i) * (1 + bend) + bend * .25 + (open.length - 1 - k) * .004 + (far > 6 ? .1 : 0); if (e < score) { score = e; best = [y, x, i]; }
+    }
+    if (best) { add(...best); i++; continue; }
+    if (i + 2 < n) { const f = face(i, i + 1, i + 2); if (f[0] > .3 && f[1] > 1e-7) { add(i, i + 1, i + 2); i += 3; continue; } }
+    i++;
+  }
+  return out;
+}
+
+// One shape file: its vertex blocks (32 bytes each: place, direction, picture position…) and triangle lists
+function readShapes(b){
+  const out = { v: new Map(), i: new Map() };
+  for (const [name, d] of readPrimitives(b)) {
+    const dv = new DataView(d.buffer, d.byteOffset, d.length);
+    if (/vertices$/.test(name)) {
+      const packed = String.fromCharCode(...d.subarray(0, 4)) === 'BPVT', head = packed ? 136 : 68, n = dv.getUint32(head - 4, true), stride = (d.length - head) / n; if (!n || stride !== Math.floor(stride) || stride < 24) continue; const data = d.slice(head);
+      if (!packed) { const w = new DataView(data.buffer), s = (x, bits) => (x >= 1 << bits - 1 ? x - (1 << bits) : x) / ((1 << bits - 1) - 1); for (let i = 0; i < n; i++) { const o = i * stride + 12, q = w.getUint32(o, true); [s(q & 2047, 11), s(q >>> 11 & 2047, 11), s(q >>> 22, 10)].forEach((x, k) => { data[o + k] = Math.round(x * 127.5 + 127.5); }); } }
+      out.v.set(name, { n, stride, data });
+    } else if (/indices$/.test(name)) {
+      const wide = /^list32/.test(utf8.decode(d.subarray(0, 8))), w = wide ? 4 : 2, n = dv.getUint32(64, true), groups = [], list = new Uint32Array(n); for (let k = 0; k < n; k++) list[k] = wide ? dv.getUint32(72 + k * w, true) : dv.getUint16(72 + k * w, true);
+      for (let k = 0, q = 72 + n * w; k < dv.getUint32(68, true); k++, q += 16) groups.push([dv.getUint32(q, true), dv.getUint32(q + 4, true) * 3]); out.i.set(name, { list, groups });
+    }
+  }
+  return out;
+}
+// Collects the wanted files from the map's package, then from the shared ones
+async function gather(pk, want, token, each){   // only shared packages are likely to have them
+  const take = async () => { const todo = [...want].filter(n => each.find(n)); let next = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (next < todo.length && token === emu.token) { const n = todo[next++]; want.delete(n); try { await each.read(n, await pk.read(each.find(n))); } catch (e) { console.warn(n, e.message); } } })); };
+  await take(); for (const n of sharedPackages(pk).filter(n => /^(shared|x_repo_)/.test(n))) { if (!want.size || token !== emu.token) break; await pk.open(n); await take(); }
+}
+// Old maps keep the vertices but not how they join; that is in each object's own file.
+async function oldShapes(pk, names, token){
+  const out = new Map(), base = (n) => n.toLowerCase(); await gather(pk, new Set(names), token, { find: n => [n + '_processed', n].map(base).find(p => pk.has(p)), read: (n, d) => { out.set(n, readShapes(d)); } }); return out;
+}
+
+// The oldest maps have no compiled file at all: every square lists its objects by name.
+async function readChunkSpace(pk, map, token, step){
+  const re = new RegExp(`^spaces/${map}/([0-9a-f]{4})([0-9a-f]{4})o\\.chunk$`), s16 = (h) => { const n = parseInt(h, 16); return n > 32767 ? n - 65536 : n; }, put = [], trees = [], decals = [], water = [];
+  const matrix = (t, x, z) => new Float32Array([t[0], t[1], t[2], 0, t[3], t[4], t[5], 0, t[6], t[7], t[8], 0, t[9] + x, t[10], t[11] + z, 1]), pic = (s) => String(s || '').replace(/\.(tga|png)$/i, '.dds').toLowerCase();
+  for (const k of [...pk.index.keys()]) {
+    const m = k.match(re), vlo = k.startsWith(`spaces/${map}/`) && k.endsWith('.vlo'); if (!m && !vlo) continue; let x; try { x = readXml(await pk.read(k)); } catch (e) { continue; } const ox = m ? s16(m[1]) * 100 : 0, oz = m ? s16(m[2]) * 100 : 0;
+    if (vlo) { for (const w of xAll(x, 'water')) { const p = xVec(xGet(w, 'position')), s = xVec(xGet(w, 'size')); water.push([p[0], p[1], p[2], s[0], s[2]]); } for (const p of xAll(x, 'proxy')) for (const o of xAll(p, 'model')) { const t = xVec(xGet(o, 'worldTransform')), r = xGet(o, 'resource'); if (r && t.length === 12) put.push({ r: r.toLowerCase(), m: matrix(t, 0, 0) }); } continue; }
+    for (const [type, o] of x) {
+      const t = xVec(xGet(o, 'transform')); if (t.length !== 12) continue; const M = matrix(t, ox, oz);
+      if (type === 'model') { const r = xGet(o, 'resource'); if (r) put.push({ r: r.toLowerCase(), m: M }); }
+      else if (type === 'speedtree') trees.push({ m: M, kind: String(xGet(o, 'spt') || '').toLowerCase() });
+      else if (type === 'staticDecal' && xGet(o, 'diffTex')) decals.push({ m: M, name: pic(xGet(o, 'diffTex')), order: Number(xGet(o, 'priority')) || 0, p: [M[12], M[13], M[14]], r: Math.hypot(...M.subarray(0, 3), ...M.subarray(4, 7), ...M.subarray(8, 11)) / 2 });
+    }
+  }
+  if (token !== emu.token) return null; step(.72);
+  // Each model names its picture-perfect version and the next simpler one
+  const info = new Map(), vis = new Map(), shapes = new Map(), any = (n, l) => l.map(e => n + e).find(p => pk.has(p)); let want = new Set(put.map(p => p.r));
+  for (let depth = 0; depth < 6 && want.size && token === emu.token; depth++) { const more = new Set(); await gather(pk, want, token, { find: n => pk.has(n) && n, read: (n, d) => { const x = readXml(d), v = xGet(x, 'nodefullVisual') || xGet(x, 'nodelessVisual'), p = xGet(x, 'parent'); info.set(n, { v: v && v.toLowerCase(), far: Number(xGet(x, 'extent')) || 1000, next: p && p.toLowerCase() + '.model' }); if (p && !info.has(p.toLowerCase() + '.model')) more.add(p.toLowerCase() + '.model'); } }); want = more; }
+  step(.8); const all = new Set([...info.values()].map(i => i.v).filter(Boolean));
+  await gather(pk, new Set(all), token, { find: n => any(n, ['.visual_processed', '.visual']), read: (n, d) => { vis.set(n, readXml(d)); } });
+  await gather(pk, new Set(all), token, { find: n => any(n, ['.primitives_processed', '.primitives']), read: (n, d) => { shapes.set(n, readShapes(d)); } }); if (token !== emu.token) return null;
+  const buffers = [], lists = [], cache = new Map(), one = (n) => {
+    if (cache.has(n)) return cache.get(n); const x = vis.get(n), s = shapes.get(n), sets = []; cache.set(n, sets); if (!x || !s) return sets;
+    for (const rs of xAll(x, 'renderSet')) { const g = xGet(rs, 'geometry'), v = s.v.get(xGet(g, 'vertices')), ix = s.i.get(xGet(g, 'primitive')); if (!v || !ix) continue; const buf = buffers.length, from = lists.reduce((a, l) => a + l.length, 0); buffers.push(v.data); lists.push(ix.list);
+      xAll(g, 'primitiveGroup').forEach((pg, i) => { const q = ix.groups[i], mt = xGet(pg, 'material'); if (!q || !mt) return; const p = {}; for (const pr of xAll(mt, 'property')) { const e = pr[0]; if (e) p[pr.text] = e[1]; } sets.push({ g: { buf, stride: v.stride, at: 0 }, first: q[0] + from, count: q[1], m: { id: xGet(mt, 'identifier') || '', fx: xGet(mt, 'fx') || 'old', p } }); }); }
+    return sets;
+  };
+  const models = new Map(), model = (r) => {
+    if (models.has(r)) return models.get(r); models.set(r, null); const lods = []; let box = null; for (let k = r, n = 0; k && info.has(k) && n < 8; k = info.get(k).next, n++) { const i = info.get(k), s = one(i.v); if (!s.length) continue; if (!box) { const b = xGet(vis.get(i.v), 'boundingBox'); box = [xVec(xGet(b, 'min')), xVec(xGet(b, 'max'))]; } lods.push({ d2: i.far * i.far, sets: s.filter(q => !/^d_/.test(q.m.id)), all: s }); }
+    if (!lods.length) return null; const m = { lods, c: box[0].map((x, k) => (x + box[1][k]) / 2), r: Math.hypot(...box[0].map((x, k) => (box[1][k] - x) / 2)) }; models.set(r, m); return m;
+  };
+  const instances = [], lost = new Set(); for (const { r, m } of put) { const o = model(r); if (o) instances.push(placeModel(o, m)); else lost.add(r); }
+  const indices = new Uint32Array(lists.reduce((a, l) => a + l.length, 0)); let at = 0; for (const l of lists) { indices.set(l, at); at += l.length; }
+  return { buffers, indices, instances, trees, decals, breakable: new Map(), water: flatWater(water), lost: lost.size, placed: put.length, kinds: models.size };
+}
+const placeModel = (model, m) => { const [x, y, z] = model.c, s = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])); return { model, m, c: [0, 1, 2].map(k => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]), r: model.r * s }; };
+// Still water as flat pieces: centre and size of each
+function flatWater(list){ if (!list.length) return null; const pos = [], ix = []; for (const [x, y, z, w, d] of list) { const o = pos.length / 3; pos.push(x - w / 2, y, z - d / 2, x + w / 2, y, z - d / 2, x - w / 2, y, z + d / 2, x + w / 2, y, z + d / 2); ix.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } return { pos: new Float32Array(pos), ix: new Uint32Array(ix) }; }
+// SpeedTree models of that time: a trunk, bigger branches, and leaf cards given by their middle and size
+function readOldTree(b){
+  const v = new DataView(b.buffer, b.byteOffset, b.length), near = [], far = []; let o = 36; const u = () => { o += 4; return v.getUint32(o - 4, true); }, text = () => { const n = u(); o += n; return utf8.decode(b.subarray(o - n, o)); };
+  for (let part = 0; part < 3; part++) {
+    const cards = part === 2, step = cards ? 88 : 52, n = u(), at = o; o += n * step; if (o > b.length) return null; const lists = []; for (let i = 0, l = u(); i < l; i++) { const c = u(); lists.push([c, o]); o += c * 4; } const pic = text(); text(); if (!n || !pic) continue;
+    const V = new ArrayBuffer(n * 32), w = new DataView(V), out = new Uint8Array(V);
+    for (let i = 0; i < n; i++) {
+      const p = at + i * step, q = i * 32, f = (k) => v.getFloat32(p + k * 4, true); for (let k = 0; k < 3; k++) { w.setFloat32(q + k * 4, f(k), true); out[q + 20 + k] = Math.round(f(3 + k) * 127.5 + 127.5); } w.setFloat32(q + 12, f(6), true); w.setFloat32(q + 16, f(7), true);
+      if (cards) { const c = f(15); w.setFloat32(q + 24, ((c === 0 || c === 3 ? .5 : -.5) + f(20)) * f(12), true); w.setFloat32(q + 28, ((c < 2 ? .5 : -.5) + f(21)) * f(13), true); }
+    }
+    const mesh = ([c, at]) => { const ix = []; for (let i = 0; i < c; i++) ix.push(v.getUint32(at + i * 4, true)); let t = ix; if (!cards) { t = []; for (let i = 2; i < c; i++) { const [x, y, z] = ix.slice(i - 2, i + 1); if (x !== y && y !== z && x !== z) t.push(x, y, z); } } return { v: out, ix: new Uint8Array(new Uint32Array(t).buffer), n: t.length, wide: 1, stride: 32, p: 0, t: 12, nm: 20, o: 24, pic, leaf: part > 0 }; };
+    const full = lists.filter(l => l[0]); if (!full.length) continue; near.push(mesh(full[0])); far.push(mesh(full[Math.min(full.length - 1, 1)]));
+  }
+  return near.length ? [near, far] : null;
+}
 
 /* ============================= 3D: DECALS, SKY, BROKEN OBJECTS, PICKUPS ============================= */
 
@@ -3849,6 +4027,7 @@ Scene3D.prototype.drawRings = function(list){
 function readMapExtras(b, sec, S, vecs, space, byIndex){
   const dv = new DataView(b.buffer, b.byteOffset, b.length), u = (o) => dv.getUint32(o, true), f = (o) => dv.getFloat32(o, true); space.decals = []; space.breakable = new Map();
   if (sec.WGSD) { const o = sec.WGSD[0], n = u(o + 8), s = u(o + 12); if (s === 136 && o + 16 + n * s <= sec.WGSD[0] + sec.WGSD[1]) for (let i = 0; i < n; i++) { const q = o + 16 + i * s, m = new Float32Array(16); for (let k = 0; k < 16; k++) m[k] = f(q + 9 + k * 4); const tex = S.get(u(q + 73)); if (tex && isFinite(m[12]) && Math.abs(m[15] - 1) < .01) space.decals.push({ m, name: tex.replace(/\.(tga|png)$/i, '.dds').toLowerCase(), order: u(q + 89), p: [m[12], m[13], m[14]], r: Math.hypot(m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]) / 2 }); } }
+  if (sec.WGSD && !space.decals.length) { const l = vecs(sec.WGSD[0], sec.WGSD[0] + sec.WGSD[1], 1)[0]; if (l && l.size === 116) for (let i = 0; i < l.n; i++) { const q = l.o + i * 116, m = new Float32Array(16); for (let k = 0; k < 16; k++) m[k] = f(q + 4 + k * 4); const tex = S.get(u(q + 68)); if (tex && isFinite(m[12]) && Math.abs(m[15] - 1) < .01) space.decals.push({ m, name: tex.replace(/\.(tga|png)$/i, '.dds').toLowerCase(), order: b[q + 84], p: [m[12], m[13], m[14]], r: Math.hypot(m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]) / 2 }); } }
   if (sec.WGDE) { const [c, r, x] = vecs(sec.WGDE[0], sec.WGDE[0] + sec.WGDE[1], 3); if (x && c.size === 12 && r.size === 8 && x.size === 4) for (let i = 0; i < c.n; i++) { const id = u(c.o + i * 12), first = u(c.o + i * 12 + 4), n = u(c.o + i * 12 + 8); for (let k = 0; k < n && first + k < r.n; k++) { const a = u(r.o + (first + k) * 8), z = u(r.o + (first + k) * 8 + 4), out = { models: [], trees: [] }; if (z !== 0xffffffff) for (let j = a; j <= z && j < x.n; j++) { const w = u(x.o + j * 4); if (w >>> 31) out.trees.push(w & 0x7fffffff); else if (byIndex[w]) out.models.push(byIndex[w]); } space.breakable.set(id * 65536 + k, out); } } }
 }
 // Hands every recorded break to the object it belongs to
@@ -3879,9 +4058,10 @@ async function loadDecals(pk, scene, space, token){
   for (const n of sharedPackages(pk)) { if (!want.length || !here()) break; await pk.open(n); await take(); } emu.decalsMissing = want.length;
 }
 async function loadSky(pk, scene, map, token){
-  const all = [...pk.index.keys()].filter(k => k.startsWith(`spaces/${map}/environments/`) && k.endsWith('skydome/forward/skybox.visual_processed')); if (!all.length) return; let pick = all[0];
+  const all = [...pk.index.keys()].filter(k => k.startsWith(`spaces/${map}/environments/`) && k.endsWith('skydome/forward/skybox.visual_processed'));
+  if (!all.length) for (const [k, e] of pk.index) if (/^maps\/skyboxes\/.*skydome\/skybox\.visual(_processed)?$/.test(k) && String(e.file.name).toLowerCase().startsWith(map)) all.push(k); if (!all.length) return; let pick = all[0];
   if (all.length > 1) try { const x = readPackedXml(await pk.read(`spaces/${map}/environments/environments.xml`)), id = String(xGet(x, 'activeEnvironment') || '').replace(/\./g, '-').toLowerCase(); pick = all.find(k => id && k.includes(id)) || pick; } catch (e) {}
-  const lost = [], sets = await loadTankPart(pk, scene, pick.replace('.visual_processed', '.model'), 0, null, (n, set) => { if (!/mask/i.test(n)) lost.push([n.replace(/\.(tga|png|bmp|hdr)$/i, '.dds'), set]); }); if (!sets) return;
+  const lost = [], sets = await loadTankPart(pk, scene, pick.replace(/\.visual(_processed)?$/, '.model'), 0, null, (n, set) => { if (!/mask/i.test(n)) lost.push([n.replace(/\.(tga|png|bmp|hdr)$/i, '.dds'), set]); }); if (!sets) return;
   for (const [n, set] of lost) { for (const q of ['', ...sharedPackages(pk)]) { if (q) await pk.open(q); if (pk.has(n)) break; } const d = await pk.read(n); if (token !== emu.token || emu.scene !== scene) return; const t = d && scene.texture(d, 4096); if (t) { scene.gl.texParameteri(scene.gl.TEXTURE_2D, scene.gl.TEXTURE_WRAP_T, scene.gl.CLAMP_TO_EDGE); set(t); } } scene.skySets = sets; wakeEmu();
 }
 
@@ -3895,7 +4075,7 @@ async function loadGameArt(pk, b, token){
   const cut = async (name, test) => { const sheet = name.toLowerCase(), x = keys.find(k => k.endsWith(`atlases/${sheet}.xml`)), p = keys.find(k => k.endsWith(`atlases/${sheet}.dds`)) || keys.find(k => k.endsWith(`atlases/${sheet}.png`)); if (!x || !p) return new Map(); const list = xAll(readXml(await pk.read(x)), 'SubTexture').map(s => ({ n: String(xGet(s, 'name')).trim(), r: ['x', 'y', 'width', 'height'].map(q => Number(xGet(s, q))) })).filter(s => test(s.n)), out = new Map(); if (!list.length) return out; const img = await picture(p); if (!img) return out;
     for (const s of list) { const c = document.createElement('canvas'); c.width = s.r[2]; c.height = s.r[3]; c.getContext('2d').drawImage(img, ...s.r, 0, 0, s.r[2], s.r[3]); out.set(s.n, c); } return out; };
   try { const m = await cut('battleAtlas', n => /^(green|red)(lightTank|mediumTank|heavyTank|AT-SPG|SPG)Normal$/.test(n) || /^poiMarkerIcon_\d$/.test(n)); for (const [n, c] of m) { const q = n.match(/^(green|red)(.*)Normal$/); if (q) art.cls.set(q[1] + { lightTank: 'L', mediumTank: 'M', heavyTank: 'H', 'AT-SPG': 'T', SPG: 'S' }[q[2]], c.toDataURL()); else poiPictures[n.slice(-1)] = c; } } catch (e) { console.warn('Interface pictures', e); }
-  for (const v of b.V.values()) { let [nation, tag] = (v.type || v.typeName || '').split(':'); if (!tag) continue; const k = `gui/maps/icons/vehicle/contour/${nation}-${tag}.png`.toLowerCase(); if (pk.has(k)) { const i = await picture(k); if (i) art.tanks.set(v.id, i.src); } if (!here()) return; }
+  for (const v of b.V.values()) { const [nation, tag] = findTankFile(pk, v.type || v.typeName); if (!tag) continue; const k = `gui/maps/icons/vehicle/contour/${nation}-${tag}.png`.toLowerCase(); if (pk.has(k)) { const i = await picture(k); if (i) art.tanks.set(v.id, i.src); } if (!here()) return; }
   for (const s of emu.ammoList || []) { const names = [].concat((emu.itemPics && emu.itemPics.get(s.cd)) || []).filter(Boolean).map(n => String(n).split(/\s/)[0].toLowerCase()), dirs = s.shell ? ['ammopanel/battle_ammo', 'ammopanel/ammo', 'shell'] : ['artefact/']; let hit = null; for (const n of names) { const c = keys.filter(k => k.endsWith('/' + n + '.png')); hit = hit || dirs.map(d => c.find(k => k.includes(d))).find(Boolean); } if (hit) { const i = await picture(hit); if (i) art.items.set(s.cd, i.src); } if (!here()) return; }
   if (!here()) return; emu.art = art; if (art.tanks.size || art.cls.size) { setupTeamLists(); } emu.hudKey = emu.mapKey = ''; wakeEmu();
 }
@@ -3957,7 +4137,7 @@ function shellShapes(){
 }
 // Where a shell is, how long it flies and what it hits. The replay holds its start, speed and drop.
 function shellFlight(s, b, scene){
-  if (s.fly) return s.fly; const st = shellStyle((emu.shotKinds || SHOT_KINDS)[s.kind]), hv = Math.hypot(s.v[0], s.v[2]), sp = Math.hypot(...s.v) || 1, dir = s.v.map(x => x / sp), T = scene.T; let life, end = null, hit = s.mat >= 0 ? 'ground' : 'none', mat = s.mat, who = null;
+  if (s.fly) return s.fly; const st = shellStyle(b.older ? (s.g > 20 ? 'hugeHighExplosive' : 'mainArmorPiercing') : (emu.shotKinds || SHOT_KINDS)[s.kind]), hv = Math.hypot(s.v[0], s.v[2]), sp = Math.hypot(...s.v) || 1, dir = s.v.map(x => x / sp), T = scene.T; let life, end = null, hit = s.mat >= 0 ? 'ground' : 'none', mat = s.mat, who = null;
   // A rocket without a recorded push gets the one from the game's gun list (100, times the usual 0.8 x 0.8)
   const push = s.push || (st.type === 'rocket' && s.g < 1 ? 64 : 0), A = push ? dir.map(x => x * push) : s.acc, run = (q) => sp * q + push * q * q / 2, when = (d) => push ? (Math.sqrt(sp * sp + 2 * push * d) - sp) / push : d / sp;
   const at = (q) => [s.x + s.v[0] * q + A[0] * q * q / 2, s.y + s.v[1] * q + A[1] * q * q / 2, s.z + s.v[2] * q + A[2] * q * q / 2];
@@ -4112,7 +4292,7 @@ function emuHud(){
   // The tank being watched; assists, blocked damage and shells are only recorded for your own
   const v = b.V.get(watch) || b.V.get(b.own), own = v.id === b.own; let dealt = 0, shots = 0; for (let i = countAt(b.dmg, t) - 1; i >= 0; i--) { const x = b.dmg[i]; if (x.from === v.id && b.V.get(x.target).team !== v.team) dealt += x.amt; } for (let i = countAt(b.shots, t) - 1; i >= 0; i--) if (b.shots[i].by === v.id) shots++;
   const r = { assist: 0, blocked: 0, spotted: 0 }; if (own) for (const x of b.ribbons) { if (x.t > t) break; if (x.kind === 'blocked') r.blocked += x.amt || 0; else if (x.kind === 'spotted') r.spotted += x.n; else if (/radio|track|stun/.test(x.kind)) r.assist += x.amt || 0; }
-  const cell = (n, x) => `<div><dt>${n}</dt><dd>${x.toLocaleString()}</dd></div>`, hp = hpOf(v); $('emuMe').innerHTML = `<div class="t"><b>${escapeHtml(v.name || b.player)}</b><span>${escapeHtml(v.tank)}</span></div><div class="bar"><i style="width:${v.max ? Math.min(100, hp / v.max * 100) : 0}%"></i></div>${hp.toLocaleString()} / ${v.max.toLocaleString()}<dl>${cell('Damage', dealt)}${own ? cell('Assist', r.assist) + cell('Blocked', r.blocked) + cell('Spotted', r.spotted) : cell('Shots', shots)}</dl>`;
+  const cell = (n, x) => `<div><dt>${n}</dt><dd>${b.older && n !== 'Damage' && n !== 'Shots' ? '–' : x.toLocaleString()}</dd></div>`, hp = hpOf(v); $('emuMe').innerHTML = `<div class="t"><b>${escapeHtml(v.name || b.player)}</b><span>${escapeHtml(v.tank)}</span></div><div class="bar"><i style="width:${v.max ? Math.min(100, hp / v.max * 100) : 0}%"></i></div>${hp.toLocaleString()} / ${v.max.toLocaleString()}<dl>${cell('Damage', dealt)}${own ? cell('Assist', r.assist) + cell('Blocked', r.blocked) + cell('Spotted', r.spotted) : cell('Shots', shots)}</dl>`;
   if (!own || b.V.get(b.own).deadAt <= t || !emu.ammoList.length) $('emuAmmo').innerHTML = ''; else {
     let next = null; const cards = emu.ammoList.filter(s => s.shell || s.log[0].t <= t).map(s => { let i = s.log.length - 1; while (i > 0 && s.log[i].t > t) i--; const now = s.log[i], use = s.log.slice(i + 1).find(x => s.shell && x.n < now.n && x.n >= 0); if (use && (!next || use.t < next.t)) next = { t: use.t, s }; return { s, now, i }; });
     $('emuAmmo').innerHTML = cards.map(({ s, now, i }) => { const src = emu.art && emu.art.items.get(s.cd), name = (src ? `<img src="${src}" alt="">` : '') + `<span>${escapeHtml(itemName(s.cd))}</span>`, pic = src ? ' pic' : ''; if (!s.shell && now.n === 0 && ABILITY[s.cd >> 8]) return ''; if (s.shell) return `<div class="shell${pic}${next && next.s === s ? ' on' : ''}">${name}<b>${now.n}</b></div>`;
@@ -4150,6 +4330,8 @@ function emuStep(text, share){ if (!$('emuBar')) emuSay('<h2>Loading the battle<
 async function openEmulator(key){
   const rec = allRecords.find(r => (r.cacheKey || (r.fileName + '|' + r.dateTimeSort)) === key); if (!rec) return;
   emu.rec = rec; emu.open = true; emu.back = document.activeElement; emu.game = /\.wotreplay$/i.test(rec.fileName) ? 'wg' : 'mir';
+  // Battles from before the split into two games work with either one's files
+  if (emu.game === 'wg' && !gameFolders.wg && Number(rec.dateTimeSort) < Date.UTC(2018, 2, 20) && (gameFolders.mir || (!await folderDB('readonly', s => s.get('wg')) && await folderDB('readonly', s => s.get('mir'))))) emu.game = 'mir';
   $('emu').classList.add('show'); document.body.style.overflow = 'hidden'; $('emuBack').focus();
   $('emuTitle').textContent = `${rec.vehicleDisplay} · ${rec.mapDisplay}`;
   emu.resume = 0;
@@ -4178,12 +4360,12 @@ async function startEmulator(){
     emuStep('Reading buildings and rocks…', .65);
     const ground = await pk.read(`spaces/${map}/global_am.dds`), bin = await pk.read(`spaces/${map}/space.bin`); if (token !== emu.token) return;
     await new Promise(r => setTimeout(r, 20));
-    let space = null; try { space = bin && readSpaceBin(bin); } catch (e) { console.warn('Map objects could not be read', e); }
+    let space = null; try { const quiet = (s) => { if (token === emu.token) emuStep('Reading buildings and rocks…', s); }; space = bin ? readSpaceBin(bin) : await readChunkSpace(pk, map, token, quiet); if (token !== emu.token) return; if (space && space.needs) { const files = await oldShapes(pk, space.needs, token); if (token !== emu.token) return; quiet(.82); await new Promise(r => setTimeout(r, 20)); space = readSpaceBin(bin, files); } } catch (e) { console.warn('Map objects could not be read', e); }
     emuStep('Preparing the picture…', .9); await new Promise(r => setTimeout(r, 20));
     if (emu.scene) emu.scene.dispose();
     // A fresh canvas each time: a closed one can't be drawn on again
     const old = $('emuView'), fresh = old.cloneNode(); old.replaceWith(fresh); bindEmuPointer(fresh);
-    emu.scene = new Scene3D(fresh); emu.scene.setMap(terrain, ground, space); if (space) applyBreaks(emu.scene, space, b);
+    emu.scene = new Scene3D(fresh); emu.scene.setMap(terrain, ground || terrain.overview, space); terrain.overview = null; if (space) applyBreaks(emu.scene, space, b);
     Object.assign(emu, { b, t: Math.min(b.end, emu.resume || 0), target: b.own, hudKey: '', mapKey: '', free: null, near: undefined }); setupHud();
     emu.tanksReady = false; (async () => { await loadTankModels(pk, emu.scene, b, token); })().catch(e => console.warn(e));
     const scene = emu.scene, step = (f) => f().catch(e => console.warn(e));
@@ -4198,7 +4380,7 @@ async function startEmulator(){
 // that are needed are downloaded. A big package may be split: name.pkg.001, name.pkg.002, ...
 const REPO_PACKAGES = 'res/packages/';
 class WebFile {
-  constructor(name, parts){ this.name = name; this.parts = parts; this.size = parts.reduce((s, p) => s + p.size, 0); this.blocks = new Map(); this.loaded = 0; }
+  constructor(name, parts){ this.name = name; this.parts = parts; this.size = parts.reduce((s, p) => s + p.size, 0); this.blocks = new Map(); this.loaded = 0; this.block = 1 << 20; }
   static async part(url){
     try {
       const r = await fetch(url, { headers: { Range: 'bytes=0-15' } }); if (!r.ok) { if (r.body) r.body.cancel(); return null; }
@@ -4216,11 +4398,11 @@ class WebFile {
   async range(a, b){ const out = new Uint8Array(b - a); let at = 0; const jobs = []; for (const p of this.parts) { const s = Math.max(a, at), e = Math.min(b, at + p.size), base = at; if (e > s) jobs.push(this.piece(p, s - base, e - base).then(d => out.set(d, s - a))); at += p.size; } await Promise.all(jobs); return out; }
   slice(a, b){ return { arrayBuffer: () => this.get(Math.max(0, a), Math.min(this.size, b)) }; }
   async get(a, b){
-    const M = 1 << 20, first = Math.floor(a / M), last = Math.floor(Math.max(a, b - 1) / M); if (b <= a) return new ArrayBuffer(0);
+    const M = this.block, first = Math.floor(a / M), last = Math.floor(Math.max(a, b - 1) / M); if (b <= a) return new ArrayBuffer(0);
     for (let i = first; i <= last; i++) if (!this.blocks.has(i)) { const at = i; let j = i; while (j < last && !this.blocks.has(j + 1) && j - i < 15) j++; const whole = this.range(i * M, Math.min(this.size, (j + 1) * M)); for (let k = i; k <= j; k++) { const q = whole.then(d => d.slice((k - at) * M, (k - at + 1) * M)); q.catch(() => this.blocks.delete(k)); this.blocks.set(k, q); } i = j; }
     const out = new Uint8Array(b - a), mine = []; for (let i = first; i <= last; i++) { const q = this.blocks.get(i); mine.push(q); this.blocks.delete(i); this.blocks.set(i, q); }
     for (let i = first; i <= last; i++) { const d = await mine[i - first], s = Math.max(a, i * M), e = Math.min(b, i * M + d.length); out.set(d.subarray(s - i * M, e - i * M), s - a); }
-    while (this.blocks.size > 160) this.blocks.delete(this.blocks.keys().next().value); return out.buffer;
+    while (this.blocks.size * M > 160 << 20) this.blocks.delete(this.blocks.keys().next().value); return out.buffer;
   }
 }
 // What lies in that folder. GitHub can list it; anywhere else the map's own file names are tried.
@@ -4236,7 +4418,7 @@ async function withRepoMap(pk, map){
   for (const n of [map + '.pkg', map + '_bin.pkg', map + '_hd.pkg']) { const f = await WebFile.find(real(n)); if (f) { found.set(n, async () => f); bytes += f.size; } else if (n === map + '.pkg') return null; }
   const files = new Map(found); for (const [n, f] of pk.files) if (!files.has(n) && !n.startsWith(map + '_') && n !== map + '.pkg') files.set(n, f);
   // Other old packages there (shared pictures, for example) are searched last
-  for (const n of new Set((list || []).filter(f => /\.pkg(\.001)?$/i.test(f) && !/^\d/.test(f)).map(f => f.replace(/\.001$/, '')))) files.set('x_repo_' + n.toLowerCase(), async () => await WebFile.find(n) || new File([], n));
+  for (const n of new Set((list || []).filter(f => /\.pkg(\.001)?$/i.test(f) && !/^\d/.test(f)).map(f => f.replace(/\.001$/, '')))) files.set('x_repo_' + n.toLowerCase(), async () => { const f = await WebFile.find(n); if (f) f.block = 1 << 17; return f || new File([], n); });   // scattered small files: smaller pieces
   const out = new GamePackages(files, pk.loose); out.whole = pk.whole; out.repo = [...found.keys()]; return out;
 }
 
