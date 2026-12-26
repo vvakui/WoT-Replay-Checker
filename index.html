@@ -360,26 +360,39 @@
     #replayPlayer{overflow:auto;} .rp-stage{flex:none;grid-template-columns:minmax(0,1fr);} .rp-side > .rp-feed{max-height:260px;}
   }
 
+
   /* ---- 3D replay viewer ---- */
-  #emu{position:fixed;inset:0;z-index:60;background:#0b1010;display:none;color:#eef3f1;font-family:'Inter',sans-serif;}
-  #emu.show{display:block;} #emu canvas{position:absolute;inset:0;width:100%;height:100%;display:block;} #emuLabels{pointer-events:none;}
-  .emu-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none;}
-  .emu-top > *{pointer-events:auto;} .emu-top h2{font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;margin:0;}
-  #emuScore{position:absolute;left:50%;transform:translateX(-50%);font-family:'Oswald',sans-serif;font-size:26px;font-variant-numeric:tabular-nums;} #emuScore b{font-weight:600;} #emuScore .a{color:#7fe36b;} #emuScore .e{color:#ff6450;}
-  .emu-bottom{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));}
-  #emuKills{position:relative;height:10px;margin:0 7px;} #emuKills i{position:absolute;top:1px;width:7px;height:7px;border-radius:50%;margin-left:-3.5px;}
-  #emuSeek{width:100%;display:block;margin:2px 0 10px;accent-color:var(--brass);}
-  .emu-row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:13px;} .emu-row label{display:flex;align-items:center;gap:6px;cursor:pointer;} .emu-row select{padding:5px 6px;}
-  .emu-cams{display:flex;border:1px solid rgba(255,255,255,.3);border-radius:4px;overflow:hidden;} .emu-cams button{background:rgba(0,0,0,.35);border:none;color:#dfe6e3;padding:8px 13px;cursor:pointer;font:inherit;} .emu-cams button.on{background:var(--brass);color:var(--on-accent);font-weight:600;}
-  #emuPlay{min-width:84px;justify-content:center;} #emuClock{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
-  #emuHint{color:#c3cdca;font-size:12.5px;margin-left:auto;}
-  #emuFeed{position:absolute;right:16px;top:62px;text-align:right;font-size:13px;line-height:1.65;text-shadow:0 1px 3px #000;pointer-events:none;} #emuFeed .good{color:#8dea7b;} #emuFeed .bad{color:#ff8373;} #emuFeed .kill{font-weight:600;}
-  #emuStats{position:absolute;left:16px;bottom:118px;font-size:13.5px;line-height:1.55;text-shadow:0 1px 3px #000;pointer-events:none;} #emuStats b{font-family:'Oswald',sans-serif;font-size:22px;font-weight:600;}
-  #emuMessage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;} #emuMessage > div{max-width:560px;text-align:center;color:var(--text-dim);line-height:1.6;font-size:14px;}
+  #emu{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--text);display:none;grid-template-rows:auto minmax(0,1fr) auto;font-family:'Inter',sans-serif;}
+  #emu.show{display:grid;} #emu input[type=file]{display:none;} #emu svg{width:14px;height:14px;fill:currentColor;display:block;}
+  .emu-head{display:flex;align-items:center;gap:10px;padding:8px 14px;} .emu-name{flex:1;min-width:0;} .emu-name h2{font-family:'Oswald',sans-serif;font-size:18px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .emu-name p{margin:1px 0 0;font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #emuShow{position:relative;} #emuShow summary{list-style:none;cursor:pointer;} #emuShow summary::-webkit-details-marker{display:none;} .emu-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);} .emu-menu label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px;white-space:nowrap;cursor:pointer;}
+  .emu-view{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-dim);} .emu-view select,.emu-row select{padding:6px;}
+  #emuStage{position:relative;overflow:hidden;background:#0b1010;color:#eef3f1;min-height:0;} #emuStage > canvas{position:absolute;inset:0;width:100%;height:100%;display:block;} #emuLabels{pointer-events:none;}
+  #emuHud{position:absolute;inset:0;pointer-events:none;font-size:12px;font-variant-numeric:tabular-nums;--ea:#7fe36b;--ee:#ff6450;--eo:#ffd84d;} #emuHud button,#emuMap{pointer-events:auto;}
+  #emuHud .icons svg,.emu-team svg{width:13px;height:13px;}
+  .emu-team{position:absolute;left:10px;top:12px;width:206px;} .emu-team.right{left:auto;right:10px;top:40px;}
+  .emu-team button{display:grid;grid-template-columns:minmax(0,1fr) 16px 48px 16px;gap:5px;align-items:center;width:100%;height:17px;padding:0 6px 0 7px;border:0;border-left:3px solid var(--ea);background:linear-gradient(90deg,rgba(22,44,20,.86),rgba(16,26,18,.62));color:#fff;font:600 11.5px/17px 'Inter',sans-serif;text-align:left;cursor:pointer;}
+  .emu-team.right button{direction:rtl;border-left:0;border-right:3px solid var(--ee);background:linear-gradient(270deg,rgba(66,18,14,.88),rgba(38,16,15,.62));} .emu-team.right button > *{direction:ltr;} .emu-team.right .n{text-align:right;}
+  .emu-team .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .emu-team .k{text-align:center;} .emu-team .h{position:relative;text-align:center;font-weight:500;font-size:11px;height:17px;} .emu-team .h i{position:absolute;left:0;bottom:1px;height:2px;background:var(--ea);} .emu-team.right .h i{background:var(--ee);left:auto;right:0;}
+  .emu-team svg{color:var(--ea);} .emu-team.right svg{color:var(--ee);} .emu-team button.dead{opacity:.5;font-weight:400;} .emu-team button.dead .n{color:#c8d0cd;} .emu-team button.unseen{opacity:.72;} .emu-team button.own .n{color:var(--eo);} .emu-team button.target{outline:1px solid var(--eo);outline-offset:-1px;}
+  #emuTop{position:absolute;left:50%;top:0;transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;width:min(430px,46%);padding:5px 12px 6px;background:rgba(12,18,18,.78);border-radius:0 0 5px 5px;}
+  #emuTop .hp{display:flex;justify-content:space-between;font-size:11.5px;} #emuTop .hp b{font-weight:600;} #emuTop .hp span{font-weight:600;} #emuTop .a .hp b{color:var(--ea);} #emuTop .e .hp b{color:var(--ee);} #emuTop .bar{height:4px;background:rgba(255,255,255,.18);margin:2px 0 4px;} #emuTop .bar i{display:block;height:100%;background:var(--ea);} #emuTop .e .bar i{background:var(--ee);} #emuTop .a .bar i{margin-left:auto;}
+  #emuTop .icons{display:flex;gap:1px;min-height:13px;color:var(--ea);} #emuTop .a .icons{justify-content:flex-end;} #emuTop .e .icons{color:var(--ee);} #emuTop .icons .x{opacity:.28;} #emuHud .icons svg{flex:0 1 13px;min-width:0;}
+  #emuScore{font-family:'Oswald',sans-serif;font-size:25px;font-weight:600;line-height:1;white-space:nowrap;} #emuLeft{position:absolute;right:12px;top:10px;font:600 19px 'IBM Plex Mono',monospace;text-shadow:0 1px 3px #000;}
+  #emuCorner{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;} #emuMap{border:2px solid rgba(12,18,18,.9);border-radius:3px;cursor:pointer;display:block;}
+  #emuFeed{font-weight:600;font-size:12.5px;line-height:1.6;text-align:right;text-shadow:0 1px 3px #000,0 0 2px #000;} #emuFeed .good{color:#9cf08b;} #emuFeed .bad{color:#ff9384;}
+  #emuMe{position:absolute;left:10px;bottom:10px;width:176px;padding:8px 10px;background:rgba(12,18,18,.78);border-radius:4px;} #emuMe .t > *{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #emuMe .t b{color:var(--eo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #emuMe .t span{color:#c3cdca;white-space:nowrap;} #emuMe .bar{height:5px;background:rgba(255,255,255,.18);margin:5px 0 3px;} #emuMe .bar i{display:block;height:100%;background:var(--eo);}
+  #emuMe dl{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin:7px 0 0;} #emuMe dt{color:#c3cdca;font-size:11px;} #emuMe dd{margin:0;font-weight:600;font-size:15px;line-height:1.15;}
+  #emuLog{position:absolute;left:198px;bottom:10px;width:190px;font-weight:600;line-height:1.55;text-shadow:0 1px 3px #000,0 0 2px #000;} #emuLog .good{color:var(--eo);} #emuLog .bad{color:#ff8373;}
+  #emuAmmo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:5px;} #emuAmmo div{min-width:68px;padding:5px 9px 6px;background:rgba(12,18,18,.78);border-radius:3px;border:1px solid transparent;font-size:11px;color:#c3cdca;white-space:nowrap;} #emuAmmo b{display:block;font-size:15px;color:#fff;} #emuAmmo .on{border-color:var(--eo);} #emuAmmo .item{margin-left:0;} #emuAmmo .shell + .item{margin-left:12px;} #emuAmmo .ok b{color:var(--ea);font-size:12.5px;line-height:18px;} #emuAmmo .wait b{color:#ff9384;font-size:12.5px;line-height:18px;} #emuAmmo .none b{color:#8c9794;}
+  .emu-foot{padding:4px 14px 7px;} #emuKills{position:relative;height:17px;margin:0 7px;} #emuKills i{position:absolute;margin-left:-4px;width:8px;height:8px;} #emuKills i.x{top:0;} #emuKills i.x::before,#emuKills i.x::after{content:'';position:absolute;left:0;top:3px;width:9px;height:2px;background:currentColor;transform:rotate(45deg);} #emuKills i.x::after{transform:rotate(-45deg);} #emuKills i.d{top:11px;width:4px;height:4px;border-radius:50%;margin-left:-2px;background:currentColor;}
+  .emu-row{display:flex;align-items:center;gap:8px;font-size:13px;} #emuPlay{min-width:88px;justify-content:center;} #emuSeek{flex:1;min-width:80px;accent-color:var(--brass);} #emuClock{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  #emuInfo{margin:5px 0 0;font-size:11.5px;color:var(--text-dim);text-align:right;}
+  #emuMessage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;z-index:3;} #emuMessage > div{max-width:560px;text-align:center;color:var(--text-dim);line-height:1.6;font-size:14px;}
   #emuMessage h2{font-family:'Oswald',sans-serif;font-weight:500;color:var(--text);margin:0 0 8px;} #emuMessage .btn{margin:4px;} #emuMessage code{overflow-wrap:anywhere;}
   #emuMessage .bar{height:4px;background:var(--panel-2);border-radius:2px;margin:14px auto;max-width:320px;overflow:hidden;} #emuMessage .bar i{display:block;height:100%;width:0;background:var(--brass);}
-  #emuBack{position:absolute;right:16px;top:12px;z-index:2;background:rgba(0,0,0,.45);color:#eef3f1;border-color:rgba(255,255,255,.35);}
-  @media (max-width:760px){#emuHint{margin-left:0;} .emu-top h2{font-size:15px;max-width:38%;} }
+  @media (max-width:1150px){#emuLog{bottom:190px;left:10px;} #emuAmmo .item{display:none;}}
+  @media (max-width:860px){.emu-team,#emuLog,#emuAmmo,.emu-name p,#emuMe dl{display:none;} #emuTop{width:62%;} #emuTop .icons{display:none;} .emu-view{font-size:0;} .emu-row{flex-wrap:wrap;} #emuSeek{order:-1;flex-basis:100%;}}
 
   @media (max-width:640px){
     h1{font-size:26px;}
@@ -539,23 +552,44 @@
 </div>
 
 <div id="emu" role="dialog" aria-modal="true" aria-labelledby="emuTitle">
-  <canvas id="emuView"></canvas><canvas id="emuLabels"></canvas>
-  <div class="emu-top"><h2 id="emuTitle"></h2><div id="emuScore"></div></div>
-  <div id="emuFeed"></div><div id="emuStats"></div>
-  <div class="emu-bottom">
-    <div id="emuKills"></div>
-    <input type="range" id="emuSeek" min="0" max="100" step="0.05" value="0" aria-label="Battle time">
-    <div class="emu-row">
-      <button class="btn small" id="emuPlay">Play</button><span id="emuClock"></span>
-      <label>Speed <select id="emuSpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
-      <div class="emu-cams" role="group" aria-label="Camera"><button data-cam="player">Player's view</button><button data-cam="follow">Follow tank</button><button data-cam="free">Free camera</button></div>
-      <label><input type="checkbox" id="emuNames" checked> Names</label>
+  <div class="emu-head">
+    <div class="emu-name"><h2 id="emuTitle"></h2><p id="emuHint"></p></div>
+    <details id="emuShow"><summary class="btn ghost small">Show</summary><div class="emu-menu">
+      <label><input type="checkbox" id="emuNames" checked> Tank names and hit points</label>
+      <label><input type="checkbox" id="emuDmg" checked> Damage numbers</label>
+      <label><input type="checkbox" id="emuLists" checked> Team lists</label>
+      <label><input type="checkbox" id="emuMapOn" checked> Minimap</label>
       <label><input type="checkbox" id="emuTrees" checked> Trees</label>
-      <span id="emuHint"></span>
-    </div>
+      <label><input type="checkbox" id="emuFx" checked> Shells and effects</label>
+      <label><input type="checkbox" id="emuHD" checked> HD textures</label></div></details>
+    <label class="emu-view">View <select id="emuCam"><option value="player">As the player</option><option value="follow">Follow a tank</option><option value="free">Free camera</option></select></label>
+    <button class="btn ghost small" id="emuBack">Close</button>
   </div>
-  <div id="emuMessage"><div></div></div>
-  <button class="btn ghost small" id="emuBack">Close</button>
+  <div id="emuStage">
+    <canvas id="emuView"></canvas><canvas id="emuLabels"></canvas>
+    <div id="emuHud">
+      <div class="emu-team" id="emuAllies"></div><div class="emu-team right" id="emuEnemies"></div>
+      <div id="emuTop"><div class="side a"><div class="hp"><b></b><span></span></div><div class="bar"><i></i></div><div class="icons"></div></div><div id="emuScore"></div><div class="side e"><div class="hp"><span></span><b></b></div><div class="bar"><i></i></div><div class="icons"></div></div></div>
+      <div id="emuLeft"></div>
+      <div id="emuCorner"><div id="emuFeed"></div><canvas id="emuMap" title="Click a tank to follow it"></canvas></div>
+      <div id="emuMe"></div><div id="emuLog"></div><div id="emuAmmo"></div>
+    </div>
+    <div id="emuMessage"><div></div></div>
+  </div>
+  <div class="emu-foot">
+    <div id="emuKills"></div>
+    <div class="emu-row">
+      <button class="btn" id="emuPlay">Play</button>
+      <button class="btn ghost small" data-jump="start" title="Back to the start" aria-label="Back to the start"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM13 3v10L6 8z"/></svg></button>
+      <button class="btn ghost small" data-jump="-5" title="Back 5 seconds" aria-label="Back 5 seconds"><svg viewBox="0 0 16 16"><path d="M12 3v10L4 8z"/></svg></button>
+      <button class="btn ghost small" data-jump="5" title="Forward 5 seconds" aria-label="Forward 5 seconds"><svg viewBox="0 0 16 16"><path d="M4 3v10l8-5z"/></svg></button>
+      <input type="range" id="emuSeek" min="0" max="100" step="0.05" value="0" aria-label="Battle time">
+      <span id="emuClock"></span>
+      <select id="emuSpeed" aria-label="Speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <button class="btn ghost small" id="emuFull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/></svg></button>
+    </div>
+    <p id="emuInfo"></p>
+  </div>
   <input type="file" id="emuFile" accept=".mtreplay,.wotreplay"><input type="file" id="emuFolder" webkitdirectory directory multiple>
 </div>
 
@@ -2135,10 +2169,10 @@ function listTanks(blocks, news, wg){
     if (!Array.isArray(x)) continue;
     for (const e of m.kind === 1 ? x : [x]) {
       if (!Array.isArray(e) || typeof e[0] !== 'number') continue;
-      if (m.kind === 31) { if (V.has(e[0])) add(e[0], { tank: wg ? '' : tankFromDescr(e[1]), max: e[2] }); continue; }
+      if (m.kind === 31) { if (V.has(e[0])) add(e[0], { tank: wg ? '' : tankFromDescr(e[1]), max: e[2] }).cd = e[1]; continue; }
       if (typeof e[2] !== 'string' || !(e[3] >= 1 && e[3] <= 30)) continue;
       const v = pick(e[0], { name: e[2], team: e[3], tank: wg ? '' : tankFromDescr(e[1]), max: typeof e[24] === 'number' ? e[24] : 0 });
-      if (m.kind !== 11 && v.since > m.t) v.since = m.t;
+      v.cd = e[1]; if (m.kind !== 11 && v.since > m.t) v.since = m.t;
     }
   }
   // After the battle the results list everyone
@@ -2158,7 +2192,7 @@ function buildBattle(blocks, data, news, wg){
   /* --- Pass 1: read all messages, grouping the ones that need recognising --- */
   const dv = new DataView(data.buffer, data.byteOffset, data.length);
   const msgs = new Map();              // 'P7' tank property, 'M3' tank method, 'A66' player method
-  const moves = [], areas = [], cams = [], notes = [], views = [];
+  const moves = [], areas = [], cams = [], notes = [], views = [], loads = []; let length = 0;
   let t0 = null, tEnd = null, last = 0, clock = 0;
   const attached = new Map();
   for (let p = 0; p + 12 <= data.length;) {
@@ -2185,6 +2219,10 @@ function buildBattle(blocks, data, news, wg){
       notes.push(t, d, size);
     } else if (type === 0x26 && size === 40) {
       cams.push(t, d);   // the player's own camera, relative to the tank
+    } else if (type === 0x20 && size === 8) {
+      loads.push({ t, from: dv.getFloat32(d, true), all: dv.getFloat32(d + 4, true) });   // your gun's reload
+    } else if (type === 0x17 && size === 4) {
+      if (t0 !== null && !length) length = dv.getFloat32(d, true);
     } else if (type === 0x16 && size >= 4) {
       const period = dv.getUint32(d, true);
       if (period === 3 && t0 === null) t0 = t;
@@ -2367,13 +2405,25 @@ function buildBattle(blocks, data, news, wg){
     if (hit < 3 || hit / g.length < .7) continue;
     for (const m of g) {
       const at = m.o + (m.n === 16 ? 4 : 6);
-      if (m.n >= 16 && okPoint(at) && !ends.has(u32(m.o))) ends.set(u32(m.o), { t: T(m.t), x: f32(at), y: f32(at + 4), z: f32(at + 8) });
+      if (m.n >= 16 && okPoint(at) && (!ends.has(u32(m.o)) || (m.n > 16 && ends.get(u32(m.o)).mat < 0))) ends.set(u32(m.o), { t: T(m.t), x: f32(at), y: f32(at + 4), z: f32(at + 8), mat: m.n > 16 ? data[m.o + 5] : -1 });
     }
   }
+  // Shells and consumables: item number, how many are left, rounds in the clip, state
+  const ammo = [];
+  for (let i = 0; i < notes.length; i += 3) for (let q = notes[i + 1] + 4, end = notes[i + 1] + notes[i + 2] - 19; q <= end; q++) {
+    if (data[q] !== 0x13 || (data[q + 1] !== 0x84 && data[q + 1] !== 0x85) || data[q + 3] !== 1) continue;
+    const cd = u32(q + 4), kind = cd & 15; if ((kind !== 10 && kind !== 11) || cd >= 1 << 24) continue;
+    ammo.push({ t: T(notes[i]), cd, shell: kind === 10, slot: (data[q + 1] & 1) << 8 | data[q + 2], n: u16(q + 8), clip: data[q + 10], state: data[q + 10] });
+  }
+  // Switching tanks before the battle sends a whole new set: only the last set counts
+  { let last = -1e9; for (const a of ammo) if (a.t < 5 && new Set(ammo.filter(b => Math.abs(b.t - a.t) < .15).map(b => b.cd)).size > 3) last = Math.max(last, a.t); const keep = ammo.filter(a => a.t > last - .15); ammo.length = 0; ammo.push(...keep); }
   const shots = tracers.map(m => {
-    const s = { t: T(m.t), by: u32(m.o), x: f32(m.o + 10), y: f32(m.o + 14), z: f32(m.o + 18), v: [f32(m.o + 22), f32(m.o + 26), f32(m.o + 30)], g: Math.abs(m.n >= 50 ? f32(m.o + 38) : f32(m.o + 34)) }, e = ends.get(u32(m.o + 4));
-    if (e && e.t >= s.t - .1) { s.x2 = e.x; s.y2 = e.y; s.z2 = e.z; s.t2 = e.t; s.known = true; }
+    const s = { t: T(m.t), by: u32(m.o), kind: data[m.o + 9], mat: -1, x: f32(m.o + 10), y: f32(m.o + 14), z: f32(m.o + 18), v: [f32(m.o + 22), f32(m.o + 26), f32(m.o + 30)], acc: m.n >= 50 ? [f32(m.o + 34), f32(m.o + 38), f32(m.o + 42)] : [0, -Math.abs(f32(m.o + 34)), 0] }, e = ends.get(u32(m.o + 4));
+    // Shells are pulled down; rockets are pushed along their own path instead and get faster
+    s.push = Math.hypot(s.acc[0], s.acc[2]) > 1 ? Math.hypot(...s.acc) : 0; s.g = s.push ? 0 : Math.max(0, -s.acc[1]);
+    if (e && e.t >= s.t - .1) { s.x2 = e.x; s.y2 = e.y; s.z2 = e.z; s.t2 = e.t; s.known = true; s.mat = e.mat; }
     else { const vx = f32(m.o + 22), vz = f32(m.o + 30), l = Math.hypot(vx, vz); s.x2 = s.x + vx / l * 90; s.z2 = s.z + vz / l * 90; }
+    s.strike = s.g > 120 && s.y - (s.known ? s.y2 : 0) > 60;   // artillery support called in during Onslaught
     return s;
   });
 
@@ -2387,7 +2437,7 @@ function buildBattle(blocks, data, news, wg){
   const cam = { T: new Float32Array(cams.length / 2), D: new Float32Array(cams.length / 2 * 8) };
   for (let i = 0; i < cams.length; i += 2) { cam.T[i / 2] = T(cams[i]); for (let k = 0; k < 8; k++) cam.D[i * 4 + k] = f32(cams[i + 1] + k * 4); }
   return { cam, ribbons, views: views.map(x => ({ t: T(x.t), id: x.id })), map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
-    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots, lead, end, partial: !health.length || !news.length };
+    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots: shots.filter(s => !s.strike), strikes: shots.filter(s => s.strike), ammo, loads: loads.map(l => ({ t: T(l.t), from: l.from, all: l.all })), length, server: start.serverName || '', player: start.playerName || '', lead, end, partial: !health.length || !news.length };
 }
 
 /* ============================= MAP PICTURES ============================= */
@@ -2613,8 +2663,9 @@ function guessBox(b){
   let m = 100; for (const v of b.V.values()) for (let i = 0; i < v.X.length; i += 10) m = Math.max(m, Math.abs(v.X[i]), Math.abs(v.Z[i]));
   m = Math.ceil(m / 50) * 50; return [-m, -m, m, m];
 }
-async function refreshMapPicture(token){
-  const b = rp.b, info = mapInfo(b), wg = b.wg ? '_wg' : ''; let img = null, box = null, note = '';
+// The map picture for a battle, and the part of the world it covers
+async function mapPictureFor(b, area, bases){
+  const rp = { box: area, bases }, info = mapInfo(b), wg = b.wg ? '_wg' : ''; let img = null, box = null, note = '';
   if (/^[\w.-]+$/.test(b.map)) {
     if (rp.bases && rp.bases.m) { img = await loadMapPicture(b.map + '__' + rp.bases.m + wg); box = rp.box; }
     if (!img) { img = await loadMapPicture(b.map + wg); box = (info && info.b) || rp.box; }
@@ -2624,6 +2675,10 @@ async function refreshMapPicture(token){
       if (img) note = `Showing the Mir Tankov map, because maps/${b.map}_wg.png was not found.`;
     }
   }
+  return { img, box, note };
+}
+async function refreshMapPicture(token){
+  const b = rp.b, { img, box, note } = await mapPictureFor(b, rp.box, rp.bases);
   if (token !== rp.token) return;
   rp.img = img; rp.imgBox = box;
   $('rpNote').textContent = [rp.baseNote, note].filter(Boolean).join(' ');
@@ -2701,40 +2756,46 @@ function placeAt(v, t){
 function isVisible(v, t){ const i = lastAt(v.visT, t); return i >= 0 && v.visS[i]; }
 
 function drawReplay(){
-  const b = rp.b; if (!b) return;
+  if (!rp.b) return;
+  paintMap($('rpMap').getContext('2d'), { ...rp, names: $('rpNames').checked, trails: $('rpTrails').checked, shots: $('rpShots').checked, ranges: $('rpRanges').checked });
+  drawHud(); drawPlayhead();
+}
+// Draws one moment of the battle on a map; the 3D view uses it for its corner map too
+function paintMap(g, o){
+  const { b, size, dpr, t } = o;
   // Fixed bright colours on the map itself, so tanks stand out on any terrain and theme
-  const { size, dpr, t } = rp, col = { ...rp.col, ally: '#7fe36b', enemy: '#ff6450', own: '#ffd84d' }, g = $('rpMap').getContext('2d');
-  const [wx, sz, ex, nz] = rp.box, span = Math.max(ex - wx, nz - sz), k = size / span;
+  const col = { ...o.col, ally: '#7fe36b', enemy: '#ff6450', own: '#ffd84d' };
+  const [wx, sz, ex, nz] = o.box, span = Math.max(ex - wx, nz - sz), k = size / span;
   const ox = (span - (ex - wx)) / 2, oz = (span - (nz - sz)) / 2;
   const PX = (x) => (x - wx + ox) * k, PY = (z) => (nz - z + oz) * k;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round';
   g.fillStyle = col.panel; g.fillRect(0, 0, size, size);
   g.save(); g.beginPath(); g.rect(PX(wx), PY(nz), (ex - wx) * k, (nz - sz) * k); g.clip();
-  if (rp.img) { const q = rp.imgBox; g.drawImage(rp.img, PX(q[0]), PY(q[3]), (q[2] - q[0]) * k, (q[3] - q[1]) * k); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, size, size); }
+  if (o.img) { const q = o.imgBox; g.drawImage(o.img, PX(q[0]), PY(q[3]), (q[2] - q[0]) * k, (q[3] - q[1]) * k); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, size, size); }
   // Grid, lettered and numbered as in the game
   const cw = (ex - wx) * k / 10, ch = (nz - sz) * k / 10, gx = PX(wx), gy = PY(nz);
-  g.strokeStyle = rp.img ? 'rgba(255,255,255,.14)' : col.line; g.lineWidth = 1; g.beginPath();
+  g.strokeStyle = o.img ? 'rgba(255,255,255,.14)' : col.line; g.lineWidth = 1; g.beginPath();
   for (let i = 1; i < 10; i++) { g.moveTo(gx + i * cw, gy); g.lineTo(gx + i * cw, gy + ch * 10); g.moveTo(gx, gy + i * ch); g.lineTo(gx + cw * 10, gy + i * ch); }
   g.stroke();
-  g.font = "500 11px 'IBM Plex Mono', monospace"; g.fillStyle = rp.img ? 'rgba(255,255,255,.65)' : col.dim; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = "500 11px 'IBM Plex Mono', monospace"; g.fillStyle = o.img ? 'rgba(255,255,255,.65)' : col.dim; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let i = 0; i < 10; i++) { g.fillText('1234567890'[i], gx + (i + .5) * cw, gy + 9); g.fillText('ABCDEFGHJK'[i], gx + 9, gy + (i + .5) * ch); }
 
   const label = (s, x, y, color, align) => { g.textAlign = align || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
   // Bases, with capture progress. Mir Tankov's Onslaught is attack/defence, so its bases
   // belong to the defending team; Wargaming's has a neutral one.
   const neutral = b.wg && b.gameplay === 'comp7';
-  if (rp.bases) for (const key of ['1', '2', 'c']) (rp.bases[key] || []).forEach((p, i) => {
+  if (o.bases) for (const key of ['1', '2', 'c']) (o.bases[key] || []).forEach((p, i) => {
     const color = key === 'c' || neutral ? '#fff' : Number(key) === b.myTeam ? col.ally : col.enemy;
     g.strokeStyle = color; g.globalAlpha = .75; g.lineWidth = 1.5; g.setLineDash([5, 4]);
     g.beginPath(); g.arc(PX(p[0]), PY(p[1]), 50 * k, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
   });
 
   const me = b.V.get(b.own), mp = placeAt(me, t);
-  if (mp && $('rpRanges').checked) for (const [r, a] of [[50, .5], [445, .75], [564, .35]]) {
+  if (mp && o.ranges) for (const [r, a] of [[50, .5], [445, .75], [564, .35]]) {
     g.strokeStyle = '#fff'; g.globalAlpha = a; g.lineWidth = 1; g.beginPath(); g.arc(PX(mp.x), PY(mp.z), r * k, 0, 7); g.stroke(); g.globalAlpha = 1;
   }
   // Trails: the last 30 seconds
-  if ($('rpTrails').checked) for (const v of b.V.values()) {
+  if (o.trails) for (const v of b.V.values()) {
     if (v.deadAt <= t) continue;
     const color = v.id === b.own ? col.own : v.team === b.myTeam ? col.ally : col.enemy;
     g.strokeStyle = color; g.globalAlpha = .5; g.lineWidth = 1.5; g.beginPath();
@@ -2746,8 +2807,8 @@ function drawReplay(){
     g.stroke(); g.globalAlpha = 1;
   }
   // Shots fade out; at high speed they stay a little longer so they can be seen
-  const fade = Math.max(1, rp.speed * .35);
-  if ($('rpShots').checked) for (let i = countAt(b.shots, t) - 1; i >= 0 && b.shots[i].t > t - fade; i--) {
+  const fade = Math.max(1, o.speed * .35);
+  if (o.shots) for (let i = countAt(b.shots, t) - 1; i >= 0 && b.shots[i].t > t - fade; i--) {
     const s = b.shots[i], v = b.V.get(s.by), a = 1 - (t - s.t) / fade;
     g.strokeStyle = s.by === b.own ? col.own : v.team === b.myTeam ? col.ally : col.enemy;
     g.globalAlpha = a; g.lineWidth = s.by === b.own ? 2.2 : 1.5;
@@ -2763,8 +2824,8 @@ function drawReplay(){
     list.push({ v, p, dead, vis, z: dead ? 0 : vis ? (v.id === b.own ? 3 : 2) : 1 });
   }
   list.sort((x, y) => x.z - y.z);
-  const R = Math.max(6, size / 90), names = $('rpNames').checked;
-  g.font = "600 11px 'Inter', sans-serif";
+  const R = Math.max(o.mini ? 5 : 6, size / 90), names = o.names;
+  g.font = o.mini ? "600 10px 'Inter', sans-serif" : "600 11px 'Inter', sans-serif";
   for (const { v, p, dead, vis } of list) {
     const x = PX(p.x), y = PY(p.z), color = v.id === b.own ? col.own : v.team === b.myTeam ? col.ally : col.enemy;
     if (dead) {
@@ -2784,8 +2845,8 @@ function drawReplay(){
     g.restore();
     g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(x, y, R * 1.25, 0, 7); g.stroke();
     g.lineWidth = 2; g.strokeStyle = color; g.beginPath(); g.arc(x, y, R * 1.25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share); g.stroke();
-    if (rp.focus === v.id) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * 1.9, 0, 7); g.stroke(); }
-    if (names || rp.focus === v.id) { const right = x > size - 90; label(v.tank, x + (right ? -1 : 1) * (R * 1.25 + 5), y, color, right ? 'right' : 'left'); }
+    if (o.focus === v.id) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * 1.9, 0, 7); g.stroke(); }
+    if (names || o.focus === v.id) { const right = x > size - 90; label(v.tank, x + (right ? -1 : 1) * (R * 1.25 + 5), y, color, right ? 'right' : 'left'); }
     g.globalAlpha = 1;
   }
   // Base capture, while points are being earned
@@ -2793,9 +2854,8 @@ function drawReplay(){
   for (let i = countAt(b.caps, t) - 1; i >= 0 && b.caps[i].t > t - 5; i--) { const c = b.caps[i], id = c.team + ':' + c.base; if (!latest.has(id)) latest.set(id, c); }
   let line = 0;
   for (const c of latest.values()) if (c.pts > 0) label(`${neutral ? 'Base capture' : c.team === b.myTeam ? 'Enemies are capturing' : 'Your team is capturing'}: ${Math.min(100, c.pts)}%`, size / 2, 28 + 18 * line++, neutral ? '#fff' : c.team === b.myTeam ? col.enemy : col.ally, 'center');
+  if (o.over) o.over(g, PX, PY, k);
   g.restore();
-
-  drawHud(); drawPlayhead();
 }
 
 function drawHud(){
@@ -2996,6 +3056,7 @@ async function loadTerrain(pk, space, step){
   const work = async () => { while (next < list.length) {
     const c = list[next++], b = await pk.read(c.k), inner = await zipIndex(new File([b], c.k)), e = inner.get('terrain2/heights');
     if (e) { const r = await zipRead(e), png = await decodePng(r.subarray(36)); c.n = png.w; c.h = new Int32Array(png.data.buffer); }
+    try { const m = inner.get('terrain2/blend_textures'), l = inner.get('terrain2/layers'); if (m && l) c.g = readGroundLayers(await zipRead(m), await zipRead(l)); } catch (err) {}
     if (++done % 14 === 0) step(done / list.length);
   } };
   await Promise.all(Array.from({ length: 8 }, work));
@@ -3007,7 +3068,7 @@ async function loadTerrain(pk, space, step){
     for (let j = 0; j <= res; j++) for (let i = 0; i <= res; i++) { const v = c.h[(2 + Math.round(j * k)) * c.n + 2 + Math.round(i * k)] / 1000; H[((c.z - z0) * res + j) * W + (c.x - x0) * res + i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
     chunks.push({ x: c.x, z: c.z, lo, hi });
   }
-  const T = { H, W, D, res, x0: x0 * 100, z0: z0 * 100, nx, nz, chunks };
+  const T = { H, W, D, res, x0: x0 * 100, z0: z0 * 100, nx, nz, chunks, layers: new Map(cells.filter(c => c.g).map(c => [(c.x - x0) + ',' + (c.z - z0), c.g])) };
   T.at = (x, z) => {
     const u = Math.min(W - 1.001, Math.max(0, (x - T.x0) * res / 100)), v = Math.min(D - 1.001, Math.max(0, (z - T.z0) * res / 100)), i = u | 0, j = v | 0, f = u - i, g = v - j, o = j * W + i;
     return (H[o] * (1 - f) + H[o + 1] * f) * (1 - g) + (H[o + W] * (1 - f) + H[o + W + 1] * f) * g;
@@ -3132,11 +3193,18 @@ const SHADERS = {
     float h(ivec2 p){ return texelFetch(uH, clamp(p, ivec2(0), textureSize(uH, 0) - 1), 0).r; }
     void main(){ ivec2 p = ivec2(aP + aC); vW = vec3(uMap.x + float(p.x) * uCell, h(p), uMap.y + float(p.y) * uCell);
       vN = normalize(vec3(h(p - ivec2(1,0)) - h(p + ivec2(1,0)), 2. * uCell, h(p - ivec2(0,1)) - h(p + ivec2(0,1)))); gl_Position = uVP * vec4(vW, 1.); }`,
-    `uniform sampler2D uTex; uniform vec4 uMap; in vec3 vW; in vec3 vN; out vec4 o; ${GLSL_LIGHT}
+    `uniform sampler2D uTex; uniform vec4 uMap; uniform highp sampler2DArray uTile, uMix; uniform highp sampler2D uLay; uniform ivec2 uGrid; in vec3 vW; in vec3 vN; out vec4 o; ${GLSL_LIGHT}
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
-    void main(){ vec2 uv = (vW.xz - uMap.xy) / uMap.zw; vec3 c = texture(uTex, vec2(uv.x, 1. - uv.y)).rgb; float near = clamp(1. - length(vW - uEye) / 160., 0., 1.);
-      c *= 1. + near * (noise(vW.xz * 1.7) * .5 + noise(vW.xz * 7.) * .5 - .5) * .32; o = vec4(shade(c, normalize(vN), vW), 1.); }`],
+    // The overview picture gives the colour, the close-up pictures the structure
+    vec3 closeup(float show){
+      vec2 q = (vW.xz - uMap.xy) / 100.; ivec2 c = clamp(ivec2(floor(q)), ivec2(0), uGrid - 1); vec2 f = clamp((q - vec2(c)) * 128., .5, 127.5), a = (vec2(c) * 128. + f) / vec2(uGrid * 128); int row = c.y * uGrid.x + c.x;
+      vec2 gx = dFdx(vW.xz), gy = dFdy(vW.xz); float w[8]; float sum = 0.; for (int i = 0; i < 4; i++) { vec4 m = textureLod(uMix, vec3(a, float(i)), 0.); w[i * 2] = m.a; w[i * 2 + 1] = m.g; sum += m.a + m.g; } if (sum < .01) return vec3(1.);
+      vec3 r = vec3(0.); for (int i = 0; i < 8; i++) { if (w[i] < .015) continue; vec4 U = texelFetch(uLay, ivec2(i * 3, row), 0); if (U.w < 0.) { r += w[i]; continue; } vec4 V = texelFetch(uLay, ivec2(i * 3 + 1, row), 0); vec3 av = texelFetch(uLay, ivec2(i * 3 + 2, row), 0).rgb;
+        vec3 t = textureGrad(uTile, vec3(dot(U.xy, vW.xz) + U.z, dot(V.xy, vW.xz) + V.z, U.w), vec2(dot(U.xy, gx), dot(V.xy, gx)), vec2(dot(U.xy, gy), dot(V.xy, gy))).rgb; r += w[i] * clamp(t / max(av, vec3(.05)), .25, 2.6); }
+      return mix(vec3(1.), r / sum, show); }
+    void main(){ vec2 uv = (vW.xz - uMap.xy) / uMap.zw; vec3 c = texture(uTex, vec2(uv.x, 1. - uv.y)).rgb; float far = length(fwidth(vW.xz)), near = clamp(1. - length(vW - uEye) / 160., 0., 1.), show = 1. - smoothstep(.12, .5, far);
+      if (uGrid.x > 0) { if (show > 0.) c *= closeup(show); } else c *= 1. + near * (noise(vW.xz * 1.7) * .5 + noise(vW.xz * 7.) * .5 - .5) * .32; o = vec4(shade(c, normalize(vN), vW), 1.); }`],
   model: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aUV; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec2 vUV;
     void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * (aN.xyz * 2. - 1.); vUV = aUV; gl_Position = uVP * w; }`,
     `uniform sampler2D uTex, uDet; uniform vec4 uTint; uniform float uHas, uCut, uDetS; in vec3 vW; in vec3 vN; in vec2 vUV; out vec4 o; ${GLSL_LIGHT}
@@ -3166,9 +3234,8 @@ const SHADERS = {
       vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = mat3(uM) * n; vUV = aUV; gl_Position = uVP * w; }`, `void main(){}`],
   tree: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUV; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec2 vUV; void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * (aN * 2. - 1.); vUV = aUV; gl_Position = uVP * w; }`,
     `uniform sampler2D uTex; uniform float uLeaf, uDepth; in vec3 vW; in vec3 vN; in vec2 vUV; out vec4 o; ${GLSL_LIGHT}
-    void main(){ vec4 t = texture(uTex, vUV); if (uLeaf > .5 && t.a < .35) discard; if (uDepth > .5) { o = vec4(1.); return; } vec3 n = normalize(vN); if (uLeaf > .5) n = normalize(n + SUN * .5 + vec3(0., .3, 0.)); o = vec4(shade(t.rgb * 1.35, n, vW), 1.); }`],
+    void main(){ vec4 t = texture(uTex, vUV); float cover = 1.; if (uLeaf > .5) { if (uDepth > .5) { if (t.a < .35) discard; } else { cover = (t.a - .35) / max(fwidth(t.a), .02) + .5; if (cover < .05) discard; cover = min(cover, 1.); } } if (uDepth > .5) { o = vec4(1.); return; } vec3 n = normalize(vN); if (uLeaf > .5) n = normalize(n + SUN * .5 + vec3(0., .3, 0.)); o = vec4(shade(t.rgb * 1.35, n, vW), cover); }`],
   modelDepth: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=4) in mat4 aM; void main(){ gl_Position = uVP * (aM * vec4(aP, 1.)); }`, `void main(){}`],
-  tracer: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; out vec4 vC; void main(){ vC = aC; gl_Position = uVP * vec4(aP, 1.); }`, `in vec4 vC; out vec4 o; void main(){ o = vC; }`],
 };
 
 // Small shape builder for stand-in tanks and trees: position, normal, colour per vertex
@@ -3257,6 +3324,7 @@ class Scene3D {
   setMap(terrain, ground, space){
     const gl = this.gl, T = this.T = terrain, R = T.res; gl.bindVertexArray(null);
     this.hTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.hTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, T.W, T.D, 0, gl.RED, gl.FLOAT, T.H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    if (ground && String.fromCharCode(...ground.subarray(84, 88)) === 'DXT5') { const c = averageColor(ground), g = (c[0] + c[1] + c[2]) / 3; this.dust = c.map(x => Math.min(.95, (x * .6 + g * .4) * 1.25 + .1)); }
     this.ground = ground ? this.texture(ground, Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE))) : null;
     if (this.ground) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
     const g = [], ix = []; for (let j = 0; j <= R; j++) for (let i = 0; i <= R; i++) g.push(i, j);
@@ -3301,6 +3369,8 @@ class Scene3D {
   drawProps(o){
     const gl = this.gl;
     if (o.trees && this.trees) for (const g of this.trees.values()) if (g.n) this.props(g.s, g.b, 0, g.n);
+    if (o.bits && o.bits.length) { if (!this.shells) { this.shells = {}; for (const [k, v] of Object.entries(shellShapes())) this.shells[k] = this.shape(v); gl.bindVertexArray(this.vao); }
+      const d = new Float32Array(o.bits.length * 20); o.bits.forEach((q, i) => d.set(q.m, i * 20)); gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STREAM_DRAW); o.bits.forEach((q, i) => this.props(this.shells[q.s], this.dyn, i, 1)); }
     // Simple shapes stand in for tanks whose model isn't loaded (yet)
     o = { tanks: o.tanks.filter(t => !t.parts) };
     if (o.tanks.length) {
@@ -3316,9 +3386,10 @@ class Scene3D {
     const d = new Float32Array(s.m.length * 20); s.m.forEach((m, i) => { d.set(m, i * 20); }); s.n = s.m.length; gl.bindBuffer(gl.ARRAY_BUFFER, s.b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
   }
   drawTrees(sees, depth){
-    if (!this.real) return; const gl = this.gl, { cam } = this, zoom = cam.fov * cam.fov, u = this.use('tree'); gl.uniform1i(u.uTex, 0); gl.uniform1f(u.uDepth, depth ? 1 : 0); this.off(3);
+    if (!this.real) return; const gl = this.gl, { cam } = this, zoom = cam.fov * cam.fov, u = this.use('tree'); gl.uniform1i(u.uTex, 0); gl.uniform1f(u.uDepth, depth ? 1 : 0); this.off(3); if (!depth) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, false); }
     for (const g of this.real) {
-      const near = [], far = []; for (const i of g.inst) { if (!sees(i.c, i.r)) continue; const d = ((i.c[0] - cam.pos[0]) ** 2 + (i.c[2] - cam.pos[2]) ** 2 + (i.c[1] - cam.pos[1]) ** 2) * zoom; if (d < 50 * 50 && !depth) near.push(i.m); else if (d < 700 * 700) far.push(i.m); }
+      // As in the game, bushes right next to you don't block the sniper sight
+      const near = [], far = [], clear = !depth && this.scope && /bush|shrub|hawthorn|juniper|lycium/i.test(g.kind); for (const i of g.inst) { if (!sees(i.c, i.r) || (clear && Math.hypot(i.m[12] - cam.pos[0], i.m[14] - cam.pos[2]) < 15)) continue; const d = ((i.c[0] - cam.pos[0]) ** 2 + (i.c[2] - cam.pos[2]) ** 2 + (i.c[1] - cam.pos[1]) ** 2) * zoom; if (d < 50 * 50 && !depth) near.push(i.m); else if (d < 700 * 700) far.push(i.m); }
       const all = [...near, ...far]; if (!all.length) continue; const D = new Float32Array(all.length * 16); all.forEach((m, i) => D.set(m, i * 16)); gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STREAM_DRAW);
       for (const [l, from, n] of [[g.lods[0], 0, near.length], [g.lods[Math.min(1, g.lods.length - 1)], near.length, far.length]]) if (n) for (const c of l) {
         gl.bindBuffer(gl.ARRAY_BUFFER, g.buf); for (let i = 0; i < 4; i++) this.attr(4 + i, 4, gl.FLOAT, false, 64, from * 64 + i * 16, 1);
@@ -3326,12 +3397,13 @@ class Scene3D {
         gl.bindTexture(gl.TEXTURE_2D, c.tex || this.white); gl.uniform1f(u.uLeaf, c.leaf && c.tex ? 1 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.ibo); gl.drawElementsInstanced(gl.TRIANGLES, c.n, c.wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0, n);
       }
     }
+    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, true);
     this.off(1, 2, 4, 5, 6, 7);
   }
   drawTanks(list, depth){
     const gl = this.gl, { cam } = this; list = list.filter(t => t.parts); if (!list.length) return; const u = this.use(depth ? 'tankDepth' : 'tank'); this.off(4, 5, 6, 7); if (!depth) { gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uNrm, 2); }
     for (const t of list) {
-      const M = t.model, far = M.lods.far && (Math.hypot(t.hull[12] - cam.pos[0], t.hull[13] - cam.pos[1], t.hull[14] - cam.pos[2]) * cam.fov > 130), P = t.dead && M.wreck ? M.wreck : far ? M.lods.far : M.lods.near;
+      const M = t.model, far = M.lods.far && (Math.hypot(t.hull[12] - cam.pos[0], t.hull[13] - cam.pos[1], t.hull[14] - cam.pos[2]) * cam.fov > 130), P = t.dead && M.wreck ? M.wreck : far ? M.lods.far : M.lods.fine && Math.hypot(t.hull[12] - cam.pos[0], t.hull[13] - cam.pos[1], t.hull[14] - cam.pos[2]) * cam.fov < 38 ? M.lods.fine : M.lods.near;
       if (!depth) gl.uniform1f(u.uDark, t.dead ? .42 : 1.55); if (u.uRun) gl.uniform3f(u.uRun, t.run[0], t.run[1], 0);
       P.forEach((sets, i) => { if (!sets) return; gl.uniformMatrix4fv(u.uM, false, t.parts[i]); for (const s of sets) {
         gl.bindBuffer(gl.ARRAY_BUFFER, s.vbo); this.attr(0, 3, gl.FLOAT, false, s.stride, 0); this.attr(1, 4, gl.UNSIGNED_BYTE, true, s.stride, 12); this.attr(2, 2, gl.FLOAT, false, s.stride, 16);
@@ -3354,7 +3426,7 @@ class Scene3D {
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.bindVertexArray(this.vao);
     // Ground
     const ch = []; for (const c of T.chunks) if (this.sees([c.x * 100 + 50, (c.lo + c.hi) / 2, c.z * 100 + 50], 71 + (c.hi - c.lo) / 2)) ch.push(c.x * T.res - T.x0 * T.res / 100, c.z * T.res - T.z0 * T.res / 100);
-    u = this.use('terrain'); gl.uniform4f(u.uMap, T.x0, T.z0, T.nx * 100, T.nz * 100); gl.uniform1f(u.uCell, 100 / T.res); gl.uniform1i(u.uH, 1); gl.uniform1i(u.uTex, 0);
+    u = this.use('terrain'); gl.uniform4f(u.uMap, T.x0, T.z0, T.nx * 100, T.nz * 100); gl.uniform1f(u.uCell, 100 / T.res); gl.uniform1i(u.uH, 1); gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uTile, 4); gl.uniform1i(u.uMix, 5); gl.uniform1i(u.uLay, 6); { const D = this.detail; gl.uniform2i(u.uGrid, D ? D.nx : 0, D ? D.nz : 0); if (D) for (const [i, k, x] of [[4, gl.TEXTURE_2D_ARRAY, D.stack], [5, gl.TEXTURE_2D_ARRAY, D.mix], [6, gl.TEXTURE_2D, D.tab]]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k, x); } }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.hTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ground || this.white);
     this.off(1, 2, 3, 4, 5, 6, 7); gl.bindBuffer(gl.ARRAY_BUFFER, this.grid); this.attr(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ch), gl.STREAM_DRAW); this.attr(1, 2, gl.FLOAT, false, 0, 0, 1);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.gridIx); gl.drawElementsInstanced(gl.TRIANGLES, this.gridN, gl.UNSIGNED_INT, 0, ch.length / 2);
@@ -3365,11 +3437,7 @@ class Scene3D {
     this.off(1, 2, 3, 4, 5, 6, 7);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (this.wN) { u = this.use('water'); gl.uniform1f(u.uTime, performance.now() / 900 % 1000); gl.bindBuffer(gl.ARRAY_BUFFER, this.wPos); this.attr(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.wIx); gl.drawElements(gl.TRIANGLES, this.wN, gl.UNSIGNED_INT, 0); }
-    // Shells: thin ribbons turned towards the camera
-    if (o.tracers.length) {
-      const d = []; for (const t of o.tracers) { const w = V3.norm(V3.cross(V3.sub(t.b, t.a), V3.sub(t.a, cam.pos))), s = Math.max(.06, Math.hypot(...V3.sub(t.b, cam.pos)) * .0016 * cam.fov), e = (p, k, a) => d.push(p[0] + w[0] * s * k, p[1] + w[1] * s * k, p[2] + w[2] * s * k, ...t.c, a); e(t.a, 1, 0); e(t.a, -1, 0); e(t.b, 1, 1); e(t.b, 1, 1); e(t.a, -1, 0); e(t.b, -1, 1); }
-      this.use('tracer'); gl.depthMask(false); gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STREAM_DRAW); this.attr(0, 3, gl.FLOAT, false, 28, 0); this.attr(1, 4, gl.FLOAT, false, 28, 12); gl.drawArrays(gl.TRIANGLES, 0, d.length / 7); gl.depthMask(true); this.off(1);
-    }
+    this.drawFx(o.fx);
   }
   drawModels(sees, depth){
     const gl = this.gl, { cam, space } = this, zoom = (cam.fov / 1) ** 2, bins = new Map(); let n = 0;
@@ -3490,25 +3558,29 @@ async function loadTankPart(pk, scene, model, lod, wheels, texture){
       sets.push(s);
     }
   }
+  const fire = at.get('HP_gunFire'); if (fire) sets.fire = Math.abs(fire[2]);
   return sets.length ? sets : null;
 }
 async function loadTankModels(pk, scene, b, token){
   const pics = new Map(), jobs = [], here = () => token === emu.token && emu.scene === scene;
-  const texture = (name, set) => { const n = name.replace(/\.(tga|png|bmp)$/i, '.dds').toLowerCase(); let p = pics.get(n); if (!p) { p = { t: null, want: [], n }; pics.set(n, p); jobs.push(p); } if (p.t) set(p.t); else p.want.push(set); };
+  const texture = (name, set) => { const n = name.replace(/\.(tga|png|bmp)$/i, '.dds').toLowerCase(); let p = pics.get(n); if (!p) { p = { t: null, want: [], n }; p.set = p.want; pics.set(n, p); jobs.push(p); } if (p.t) set(p.t); p.want.push(set); };
   const flush = async () => { for (const p of jobs.splice(0)) { if (!here()) return; try { const d = await pk.read(p.n); if (!d) { p.lost = true; continue; } if (!here()) return; p.t = scene.texture(d, 1024); for (const f of p.want) f(p.t); wakeEmu(); } catch (e) {} } };
-  await pk.open('scripts.pkg'); if (!here()) return;
+  await pk.open('scripts.pkg'); if (!here()) return; await loadGameLists(pk, b);
   const all = [...pk.files.keys()].filter(n => /^vehicles_level/.test(n) && !/_hd/.test(n)), order = [...b.V.values()].sort((x, y) => (y.id === b.own) - (x.id === b.own) || (y.team === b.myTeam) - (x.team === b.myTeam)), done = new Map(); scene.models = new Map();
   const later = [];
+  // Item numbers of turrets and guns, per nation
+  const lists = new Map(), itemName = async (nation, kind, id) => { const k = nation + '/' + kind; if (!lists.has(k)) { const m = new Map(); try { const r = await pk.read(`scripts/item_defs/vehicles/${nation}/components/${kind}.xml`); if (r) for (const [n, x] of xGet(readPackedXml(r), 'shared') || []) { const q = xGet(x, 'id'); if (q !== undefined) m.set(Number(q), n); } } catch (e) {} lists.set(k, m); } return lists.get(k).get(id); };
   for (const v of order) {
     if (!here()) return;
     try {
       let [nation, tag] = (v.type || '').split(':');
       if (!tag) { const re = new RegExp('^scripts/item_defs/vehicles/([a-z]+)/([a-z]+\\d*_' + v.tank.toLowerCase().replace(/[^a-z0-9 ]/g, '.').replace(/ /g, '[_ ]') + ')\\.xml$'); for (const k of pk.index.keys()) { const m = k.match(re); if (m) { nation = m[1]; tag = m[2]; break; } } }
       if (!tag) continue;
-      const key = nation + ':' + tag; if (done.has(key)) { if (done.get(key)) scene.models.set(v.id, done.get(key)); continue; } done.set(key, null);
+      const fit = fittedParts(v.cd), key = nation + ':' + tag + ':' + (fit ? fit.turret + ':' + fit.gun : ''); if (done.has(key)) { if (done.get(key)) scene.models.set(v.id, done.get(key)); continue; } done.set(key, null);
       const raw = await pk.read(`scripts/item_defs/vehicles/${nation}/${tag}.xml`); if (!raw) continue; const x = readPackedXml(raw), last = (n) => n && n.length ? n[n.length - 1][1] : null;
-      // The best modules, which are listed last
-      const ch = last(xGet(x, 'chassis')), hull = xGet(x, 'hull'), tu = last(xGet(x, 'turrets0')), gun = tu && last(xGet(tu, 'guns')); if (!ch || !hull || !tu || !gun) continue;
+      // The parts that were fitted; if the replay doesn't tell, the best ones, which are listed last
+      const chosen = async (n, kind, id) => { const name = fit && Array.isArray(n) && n.length > 1 ? await itemName(nation, kind, id) : null, x = name && n.find(q => q[0] === name); return x ? x[1] : last(n); };
+      const ch = last(xGet(x, 'chassis')), hull = xGet(x, 'hull'), tu = await chosen(xGet(x, 'turrets0'), 'turrets', fit && fit.turret), gun = tu && await chosen(xGet(tu, 'guns'), 'guns', fit && fit.gun); if (!ch || !hull || !tu || !gun) continue;
       const paths = [ch, hull, tu, gun].map(n => xGet(n, 'models/undamaged')), wreck = [ch, hull, tu, gun].map(n => xGet(n, 'models/destroyed')); if (paths.some(p => !p)) continue;
       const probe = paths[1].replace(/\.model$/i, '.visual_processed') , tier = tankTierByName(v.tank);
       const near = all.filter(n => tier && n.startsWith('vehicles_level_' + String(tier).padStart(2, '0'))); for (const n of near) await pk.open(n);
@@ -3519,7 +3591,7 @@ async function loadTankModels(pk, scene, b, token){
       const deg = (s) => String(s === undefined ? '' : Array.isArray(s) ? s.join(' ') : s).split(/\s+/).map(Number).filter((q, i) => i % 2 && !isNaN(q)), lo = deg(xGet(gun, 'pitchLimits/minPitch')), hi = deg(xGet(gun, 'pitchLimits/maxPitch'));
       const m = { hullAt: xVec(xGet(ch, 'hullPosition')), turretAt: xVec((xGet(hull, 'turretPositions') || [])[0] && xGet(hull, 'turretPositions')[0][1]), gunAt: xVec(xGet(tu, 'gunPosition')), pitch: [lo.length ? Math.min(...lo) : -18, hi.length ? Math.max(...hi) : 8].map(q => q * Math.PI / 180), lods: {}, wreck: null };
       const near1 = await Promise.all(paths.map(p => loadTankPart(pk, scene, p, 1, wheels, texture))); if (!here()) return; if (!near1[1]) continue;
-      m.lods.near = near1; m.top = m.hullAt[1] + m.turretAt[1] + 1.1; done.set(key, m); scene.models.set(v.id, m); wakeEmu(); await flush();
+      m.lods.near = near1; m.muzzle = near1[3] && near1[3].fire > .5 ? near1[3].fire : 5; m.fine = paths; m.fineWheels = wheels; m.top = m.hullAt[1] + m.turretAt[1] + 1.1; done.set(key, m); scene.models.set(v.id, m); wakeEmu(); await flush();
       const far = await Promise.all(paths.map(p => loadTankPart(pk, scene, p, 3, wheels, texture))); if (!here()) return; if (far.every(p => p)) m.lods.far = far;
       later.push(async () => { const w = await Promise.all(wreck.map(p => p ? loadTankPart(pk, scene, p, 2, null, texture) : null)); if (here() && w[1]) m.wreck = w; });
     } catch (e) { console.warn('Tank model', v.tank, e); }
@@ -3528,7 +3600,13 @@ async function loadTankModels(pk, scene, b, token){
   // Track pictures and some wreck parts are kept in shared packages
   for (const n of sharedPackages(pk)) { const lost = [...pics.values()].filter(p => p.lost); if (!lost.length || !here()) return; await pk.open(n); for (const p of lost) if (pk.has(p.n)) { p.lost = false; jobs.push(p); } await flush(); }
   emu.tanksReady = true;
+  // HD: the most detailed shapes for tanks close by, then the HD pictures
+  if (!$('emuHD').checked) return; const all2 = new Set(scene.models.values());
+  for (const m of all2) { if (!here()) return; const p = await Promise.all(m.fine.map((q, i) => i ? loadTankPart(pk, scene, q, 0, null, texture) : m.lods.near[0])); if (!here()) return; if (p.every(q => q)) m.lods.fine = p; } await flush();
+  await upgradePictures(pk, scene, [...pics.values()].filter(p => !/crash/.test(p.n)), hdPackages(pk, /^(vehicles_level|shared)/), token); emu.tanksHD = true;
 }
+// Item numbers of the turret and gun, from the tank's packed description
+function fittedParts(s){ if (typeof s !== 'string' || s.length < 14) return null; const o = (s.charCodeAt(0) & 15) === 1 ? 2 : 3, w = (i) => s.charCodeAt(o + i) | s.charCodeAt(o + i + 1) << 8; return { turret: w(8), gun: w(10) }; }
 let tierTable = null;
 function tankTierByName(name){ if (!tierTable) { tankById(0, 0); tierTable = {}; for (const t of tankTables) for (const e of t.values()) tierTable[e.name] = e.tier; } return tierTable[name]; }
 const sharedPackages = (pk) => [...pk.files.keys()].filter(n => !/^\d|^vehicles|^hangar|^gui|^audio|^sound|^scripts|^shaders|^video|_hd/.test(n)).sort((a, b) => /^shared/.test(b) - /^shared/.test(a) || a.localeCompare(b));
@@ -3565,13 +3643,318 @@ async function loadTrees(pk, scene, space, token){
   await attempt(); for (const n of sharedPackages(pk)) { if (!here() || (!want.length && ready.every(g => g.on))) return; await pk.open(n); await attempt(); }
 }
 
+/* ============================= 3D: CLOSE-UP GROUND ============================= */
+
+// Each 100 m square lists up to 8 ground materials (picture, direction, scale) and 4 blend
+// maps that say how much of each shows where.
+function readGroundLayers(blend, layers){
+  const dv = new DataView(blend.buffer, blend.byteOffset, blend.length), lv = new DataView(layers.buffer, layers.byteOffset, layers.length), out = { maps: [], use: [] };
+  const names = [], word = (v, b, o) => { const n = v.getUint32(o, true); return [utf8.decode(b.subarray(o + 4, o + 4 + n)), o + 4 + n]; };
+  for (let i = 0, o = 24, n = dv.getUint32(4, true); i < n && i < 4; i++) {
+    const size = dv.getUint32(8 + i * 4, true), k = dv.getUint16(o + 14, true); if (dv.getUint16(o + 8, true) !== 128 || dv.getUint16(o + 10, true) !== 128) return null;
+    let p = o + 24; for (let j = 0; j < k; j++) { const [s, e] = word(dv, blend, p); names[i * 2 + j] = s.toLowerCase(); p = e; }
+    if (p + 16384 > blend.length) return null; out.maps.push(blend.slice(p, p + 16384)); o += size;
+  }
+  for (let i = 0, o = 40, n = lv.getUint32(4, true), at = 0; i < n && i < 8; i++) {
+    const f = (k) => lv.getFloat32(o + k, true), name = word(lv, layers, o + 112)[0].toLowerCase(); while (at < 8 && names[at] !== name) at++; if (at > 7) break;
+    out.use[at++] = { name, u: [f(16), f(24), f(28)], v: [f(32), f(40), f(44)] }; o += lv.getUint32(8 + i * 4, true);
+  }
+  return out;
+}
+// The colour of a DXT5 picture as a whole: its smallest version is a single pixel
+function averageColor(b){ const v = new DataView(b.buffer, b.byteOffset + b.length - 8, 8), i = v.getUint8(4) & 3, c = [v.getUint16(0, true), v.getUint16(2, true)].map(x => [(x >> 11) / 31, (x >> 5 & 63) / 63, (x & 31) / 31]), k = [1, 0, 2 / 3, 1 / 3][i]; return c[0].map((x, j) => x * k + c[1][j] * (1 - k)); }
+
+Scene3D.prototype.setGround = function(T, tiles){
+  const gl = this.gl, fmt = this.s3 && this.s3.COMPRESSED_RGBA_S3TC_DXT5_EXT; if (!fmt || !tiles.length) return;
+  // Every tile goes into one stack of 1024 px pictures; smaller ones are repeated to fill it
+  const S = 1024, L = 8, stack = gl.createTexture(), rep = []; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, stack); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, L, fmt, S, S, tiles.length);
+  tiles.forEach(({ d }, i) => {
+    const v = new DataView(d.buffer, d.byteOffset, d.length), h = v.getUint32(12, true), w = v.getUint32(16, true), code = String.fromCharCode(...d.subarray(84, 88)), one = code === 'DXT1', bs = one ? 8 : 16; rep[i] = 0;
+    if (w !== h || (w & (w - 1)) || w < 128 || (!one && code !== 'DXT5')) return; const mips = Math.max(1, v.getUint32(28, true)), at = []; for (let k = 0, o = 128; k < mips; k++) { at.push(o); o += Math.ceil(Math.max(1, w >> k) / 4) ** 2 * bs; }
+    const r = Math.max(1, S / w), skip = Math.max(0, Math.log2(w / S)); if (mips < L + skip && mips < Math.log2(w) - 1) return;
+    for (let k = 0; k < L; k++) {
+      const n = Math.max(1, (S >> k) / 4), m = Math.min(mips - 1, k + skip), sn = Math.max(1, Math.ceil((w >> m) / 4)), out = new Uint8Array(n * n * 16);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const s = at[m] + ((y % sn) * sn + x % sn) * bs, q = (y * n + x) * 16; if (one) { out[q] = out[q + 1] = 255; for (let c = 0; c < 8; c++) out[q + 8 + c] = d[s + c]; } else for (let c = 0; c < 16; c++) out[q + c] = d[s + c]; }
+      gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, k, 0, 0, i, S >> k, S >> k, 1, fmt, out);
+    }
+    rep[i] = 1 / r;
+  });
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (this.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  const mix = gl.createTexture(), W = T.nx * 128, H = T.nz * 128; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D_ARRAY, mix); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, fmt, W, H, 4);
+  const none = new Uint8Array(16384), info = new Float32Array(24 * T.nx * T.nz * 4), id = new Map(tiles.map((t, i) => [t.n, i])); for (let i = 3; i < info.length; i += 12) info[i] = -1;
+  for (let z = 0; z < T.nz; z++) for (let x = 0; x < T.nx; x++) {
+    const g = T.layers.get(x + ',' + z); for (let k = 0; k < 4; k++) gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x * 128, z * 128, k, 128, 128, 1, fmt, (g && g.maps[k]) || none); if (!g) continue;
+    g.use.forEach((l, k) => { const i = id.get(l.name), o = ((z * T.nx + x) * 24 + k * 3) * 4; if (i === undefined || !rep[i]) return; info.set([...l.u.map(q => q * rep[i]), i, ...l.v.map(q => q * rep[i]), 0, ...tiles[i].avg, 0], o); });
+  }
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
+  const tab = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tab); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 24, T.nx * T.nz, 0, gl.RGBA, gl.FLOAT, info); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.activeTexture(gl.TEXTURE0); T.layers = null; this.detail = { stack, mix, tab, nx: T.nx, nz: T.nz };
+};
+async function loadGround(pk, scene, token){
+  const T = scene.T, here = () => token === emu.token && emu.scene === scene, names = new Set(); if (!T.layers || !T.layers.size) return;
+  for (const g of T.layers.values()) for (const l of g.use) if (l) names.add(l.name);
+  const tiles = [], limit = scene.gl.getParameter(scene.gl.MAX_ARRAY_TEXTURE_LAYERS); let want = [...names].slice(0, limit);
+  const take = async () => { for (const n of want.slice()) { if (!pk.has(n)) continue; want = want.filter(x => x !== n); const d = await pk.read(n); if (!here()) return; if (d && d.length > 300) tiles.push({ n, d, avg: averageColor(d) }); } };
+  await take(); for (const n of sharedPackages(pk)) { if (!want.length || !here()) break; await pk.open(n); await take(); }
+  if (here()) { scene.setGround(T, tiles); emu.groundTiles = [tiles.length, want.length]; wakeEmu(); }
+}
+
+/* ============================= 3D: HD PICTURES ============================= */
+
+// The game keeps HD pictures apart: each is only the extra, double-size top layer of the normal one
+Scene3D.prototype.textureHD = function(b, hd){
+  const gl = this.gl, v = new DataView(b.buffer, b.byteOffset, b.length), q = new DataView(hd.buffer, hd.byteOffset, hd.length); if (q.getUint32(0, true) !== 0x20534444 || v.getUint32(0, true) !== 0x20534444) return null;
+  const code = String.fromCharCode(...b.subarray(84, 88)), fmt = this.s3 && { DXT1: this.s3.COMPRESSED_RGBA_S3TC_DXT1_EXT, DXT3: this.s3.COMPRESSED_RGBA_S3TC_DXT3_EXT, DXT5: this.s3.COMPRESSED_RGBA_S3TC_DXT5_EXT }[code], bs = code === 'DXT1' ? 8 : 16;
+  let h = v.getUint32(12, true), w = v.getUint32(16, true); if (!fmt || String.fromCharCode(...hd.subarray(84, 88)) !== code || q.getUint32(12, true) !== h * 2 || q.getUint32(16, true) !== w * 2 || w * 2 > gl.getParameter(gl.MAX_TEXTURE_SIZE) || w < 8 || h < 8) return null;
+  const t = gl.createTexture(), size = (a, c) => Math.ceil(a / 4) * Math.ceil(c / 4) * bs, top = size(w * 2, h * 2); if (hd.length < 128 + top) return null;
+  gl.bindTexture(gl.TEXTURE_2D, t); gl.compressedTexImage2D(gl.TEXTURE_2D, 0, fmt, w * 2, h * 2, 0, hd.subarray(128, 128 + top)); let level = 1;
+  for (let i = 0, at = 128, mips = Math.max(1, v.getUint32(28, true)); i < mips; i++) { const s = size(w, h); if (at + s > b.length) break; gl.compressedTexImage2D(gl.TEXTURE_2D, level++, fmt, w, h, 0, b.subarray(at, at + s)); at += s; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, level - 1); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (this.aniso) gl.texParameteri(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  this.hdBytes = (this.hdBytes || 0) + top; this.hdCount = (this.hdCount || 0) + 1; return t;
+};
+// Swaps loaded pictures for their HD version. `list` holds { n: name, t: current picture, set: [functions] }
+const HD_ROOM = 800e6;    // stop before a normal graphics card runs out of memory
+async function upgradePictures(pk, scene, list, packages, token){
+  const here = () => token === emu.token && emu.scene === scene && (scene.hdBytes || 0) < HD_ROOM; let want = list.filter(p => p.t && !p.hd); if (!$('emuHD').checked) return;
+  const take = async () => { const todo = want.filter(p => pk.has(p.n.replace(/\.dds$/, '_hd.dds'))); let next = 0; want = want.filter(p => !todo.includes(p));
+    await Promise.all(Array.from({ length: 4 }, async () => { while (next < todo.length && here()) { const p = todo[next++]; try { const [b, hd] = await Promise.all([pk.read(p.n), pk.read(p.n.replace(/\.dds$/, '_hd.dds'))]); if (!b || !hd || !here()) continue; const t = scene.textureHD(b, hd); if (!t) continue; for (const f of p.set) f(t); scene.gl.deleteTexture(p.t); p.t = t; p.hd = true; wakeEmu(); } catch (e) {} } })); };
+  await take(); for (const n of packages) { if (!want.length || !here()) return; await pk.open(n); await take(); }
+}
+const hdPackages = (pk, re) => [...pk.files.keys()].filter(n => re.test(n) && /_hd/.test(n)).sort();
+
+/* ============================= 3D: SHELLS AND EFFECTS ============================= */
+
+// Every shot carries a number pointing into the game's list of shell effects (shot_effects.xml).
+// The first names are kept here in case the list can't be read.
+const SHOT_KINDS = 'autoArmorPiercing autoAPCR autoHighExplosive smallArmorPiercing smallHighExplosive smallFlame_Powder smallFlamePneumatic smallFlame_Pneumatic_1 smallFlame_Pneumatic_2 smallHollowCharge smallAPCR smallAPCR_autoshoot mediumArmorPiercing mediumHighExplosive mediumHollowCharge mediumAPCR mediumAPCR_autoshoot mainArmorPiercing mainHighExplosive mainHollowCharge mainAPCR mainSA mainSH mainSC largeArmorPiercing largeHighExplosive largeNursMissleCumulative largeNursMissleExplosive largeHollowCharge largeAPCR largeSA largeSH largeSF largeSC largeSCA largeSFA largeAPFSDS hugeArmorPiercing hugeHighExplosive hugeHollowCharge hugeAPCR hugeSA hugeSH mortal hugeSF hugeSC sportHighExplosive HugeSCA HugeSFA hugeAPFSDS superhugeArmorPiercing superhugeHighExplosive superhugeHollowCharge superhugeSCA superhugeSFA superhugeSH superhugeSF superhugeSA superhugeRW_HE_125kg superhugeRW_SC_125kg'.split(' ');
+function shellStyle(name){
+  const n = name || '', big = /^superhuge/i.test(n) ? 1.9 : /^huge/i.test(n) ? 1.5 : /^large/i.test(n) ? 1.2 : /^medium/i.test(n) ? .75 : /^(small|auto)/i.test(n) ? .5 : 1;
+  const type = /nurs|missl|missile|rocket/i.test(n) ? 'rocket' : /flame/i.test(n) ? 'flame' : /HighExplosive|_HE|SH$|SF|mortal/.test(n) ? 'he' : /HollowCharge|SC/.test(n) ? 'heat' : /APCR|APFSDS/.test(n) ? 'apcr' : 'ap';
+  return { type, big, blast: type === 'he' || type === 'rocket' || /SC/.test(n) && type === 'heat' };
+}
+const fxRnd = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + 74.7) * 43758.5453; return x - Math.floor(x); };
+const DUST = [[.50, .44, .35], [.72, .62, .45], [.60, .58, .54], [.45, .36, .26], [.92, .94, .97], [.45, .45, .45], [.42, .34, .25], [.2, .2, .2], [.86, .92, .95]];   // ground, sand, stone, wood, snow, metal, dirt, oil, water
+
+SHADERS.fx = [`uniform mat4 uVP; uniform vec2 uView; uniform float uPx; uniform vec3 uEye; layout(location=0) in vec3 aA; layout(location=1) in vec3 aB; layout(location=2) in vec4 aK; layout(location=3) in vec4 aC; out vec2 vQ; out vec4 vC; flat out vec4 vK;
+  void main(){ int i = gl_VertexID; vec2 q = vec2(i == 1 || i == 2 || i == 4 ? 1. : -1., i == 2 || i == 4 || i == 5 ? 1. : -1.); vQ = q; vC = aC; vK = aK;
+    if (aK.y > 1.5 && aK.y < 2.5) { vec4 a = uVP * vec4(aA, 1.), b = uVP * vec4(aB, 1.); if (a.w < .3 && b.w < .3) { gl_Position = vec4(2., 2., 2., 1.); return; }
+      if (a.w < .3) a = mix(a, b, (.3 - a.w) / (b.w - a.w)); if (b.w < .3) b = mix(b, a, (.3 - b.w) / (a.w - b.w)); vec2 d = (b.xy / b.w - a.xy / a.w) * uView; d = length(d) < .5 ? vec2(1., 0.) : normalize(d);
+      vec4 p = q.y > 0. ? b : a; float w = clamp(aK.x * uPx / p.w, 1.1, 9.); gl_Position = vec4(p.xy + (vec2(-d.y, d.x) * q.x * w + d * q.y * w) / uView * p.w, p.zw); return; }
+    vec3 e = uEye - aA; float l = max(length(e), .01); vec4 p = uVP * vec4(aA + e / l * min(aK.x * .5, l * .4), 1.); float r = aK.w, c = cos(r), s = sin(r), w = aK.y > .5 && aK.y < 1.5 ? max(aK.x, p.w * 1.6 / uPx) : aK.x; gl_Position = p + vec4(vec2(q.x * c - q.y * s, q.x * s + q.y * c) * w * uPx / uView, 0., 0.); }`,
+  `uniform sampler2D uPuff; in vec2 vQ; in vec4 vC; flat in vec4 vK; out vec4 o;
+  void main(){ float k = vK.y; if (k > 1.5 && k < 2.5) { float a = (1. - vQ.x * vQ.x) * (.5 + .5 * vQ.y); a *= a * vC.a; o = vec4(vC.rgb * a * 1.6, a * .35); return; }
+    float r = length(vQ); if (r > 1.) discard; if (k > .5 && k < 1.5) { float a = pow(1. - r, 2.2) * vC.a; o = vec4(vC.rgb * a, a * .05); return; }
+    vec2 cell = vec2(mod(vK.z, 2.), floor(vK.z / 2.)); vec4 t = texture(uPuff, (cell + vQ * .48 + .5) / 2.);
+    if (k > 2.5) { float h = t.r * (.35 + 1.1 * t.g) * vC.a * 1.5; vec3 c = mix(vec3(.42, .06, .01), vec3(1., .42, .06), smoothstep(.12, .55, h)); c = mix(c, vec3(1., .86, .5), smoothstep(.65, 1.25, h)); float a = smoothstep(.04, .42, h); o = vec4(c * a * vC.rgb, a * .82); return; }
+    float a = t.r * vC.a; if (a < .004) discard; float up = vQ.y * cos(vK.w) + vQ.x * sin(vK.w); o = vec4(vC.rgb * (.62 + .5 * t.g + .22 * up) * a, a); }`];
+
+// Four soft, cloudy puffs in one picture: r = thickness, g = light and shade
+function puffPicture(){
+  const S = 256, H = 128, out = new Uint8Array(S * S * 4), g = []; for (let i = 0; i < 4096; i++) g.push(fxRnd(i, 9));
+  const n2 = (x, y, w) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, h = y - Y, a = f * f * (3 - 2 * f), b = h * h * (3 - 2 * h), p = (i, j) => g[((j % w + w) % w * 57 + (i % w + w) % w * 131) & 4095]; return (p(X, Y) * (1 - a) + p(X + 1, Y) * a) * (1 - b) + (p(X, Y + 1) * (1 - a) + p(X + 1, Y + 1) * a) * b; };
+  for (let c = 0; c < 4; c++) for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) {
+    const u = x / H * 2 - 1, v = y / H * 2 - 1; let f = 0, a = .5; for (let o = 0, s = 3; o < 5; o++, s *= 2) { f += a * n2((u + 7 * c + 9) * s, (v + 3 * c + 9) * s, 97); a *= .5; }
+    const r = Math.hypot(u, v) + (f - .5) * .55, d = Math.max(0, Math.min(1, (1 - r) * 1.6)), i = (((c >> 1) * H + y) * S + (c & 1) * H + x) * 4; out[i] = 255 * d * d * (3 - 2 * d) * Math.min(1, .35 + f * 1.2) * (Math.hypot(u, v) > .97 ? 0 : 1); out[i + 1] = 255 * Math.min(1, Math.max(0, (f - .25) * 2)); out[i + 3] = 255;
+  }
+  return { S, out };
+}
+Scene3D.prototype.drawFx = function(list){
+  if (!list || !list.length) return; const gl = this.gl;
+  if (!this.puff) { const { S, out } = puffPicture(); this.puff = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.puff); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, out); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); this.fxBuf = gl.createBuffer(); }
+  // Far to near, so thick smoke covers what is behind it
+  const f = V3.norm(this.cam.fwd), e = this.cam.pos; for (const p of list) p.z = (p.a[0] - e[0]) * f[0] + (p.a[1] - e[1]) * f[1] + (p.a[2] - e[2]) * f[2]; list.sort((x, y) => y.z - x.z);
+  const d = new Float32Array(list.length * 14); list.forEach((p, i) => { const o = i * 14, b = p.b || p.a; d[o] = p.a[0]; d[o + 1] = p.a[1]; d[o + 2] = p.a[2]; d[o + 3] = b[0]; d[o + 4] = b[1]; d[o + 5] = b[2]; d[o + 6] = p.s; d[o + 7] = p.k; d[o + 8] = p.n & 3; d[o + 9] = p.r || 0; d[o + 10] = p.c[0]; d[o + 11] = p.c[1]; d[o + 12] = p.c[2]; d[o + 13] = p.o; });
+  const u = this.use('fx'), c = this.canvas; gl.uniform2f(u.uView, c.width / 2, c.height / 2); gl.uniform1f(u.uPx, c.height / 2 / Math.tan(this.cam.fov / 2)); gl.uniform1i(u.uPuff, 0); gl.bindTexture(gl.TEXTURE_2D, this.puff);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindBuffer(gl.ARRAY_BUFFER, this.fxBuf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STREAM_DRAW);
+  this.attr(0, 3, gl.FLOAT, false, 56, 0, 1); this.attr(1, 3, gl.FLOAT, false, 56, 12, 1); this.attr(2, 4, gl.FLOAT, false, 56, 24, 1); this.attr(3, 4, gl.FLOAT, false, 56, 40, 1);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, list.length); gl.vertexAttribDivisor(0, 0); this.off(1, 2, 3); gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+};
+function shellShapes(){
+  const S = {}, make = (k, f) => { const b = shapeBuilder(); f(b); S[k] = b.v; }, nose = (b, z0, z1, r, col, n = 10) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, c = (i + 1) / n * 6.2832; b.tri([Math.cos(a) * r, Math.sin(a) * r, z0], [Math.cos(c) * r, Math.sin(c) * r, z0], [0, 0, z1], col); } };
+  make('shell', b => { b.tube(-.22, .1, .06, 0, [.42, .33, .2], 10); b.tube(-.16, -.12, .064, 0, [.7, .42, .2], 10); nose(b, .1, .32, .06, [.24, .23, .21]); });
+  make('rocket', b => { b.tube(-.55, .3, .076, 0, [.36, .4, .3], 12); b.tube(.3, .36, .08, 0, [.75, .6, .2], 12); nose(b, .36, .62, .076, [.3, .31, .28], 12); b.tube(-.62, -.55, .055, 0, [.1, .1, .1], 10);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785, c = Math.cos(a), s = Math.sin(a), p = (r, z) => [c * r, s * r, z]; b.quad(p(.07, -.55), p(.24, -.6), p(.24, -.45), p(.07, -.25), [.3, .33, .25]); } });
+  return S;
+}
+// Where a shell is, how long it flies and what it hits. The replay holds its start, speed and drop.
+function shellFlight(s, b, scene){
+  if (s.fly) return s.fly; const st = shellStyle((emu.shotKinds || SHOT_KINDS)[s.kind]), hv = Math.hypot(s.v[0], s.v[2]), sp = Math.hypot(...s.v) || 1, dir = s.v.map(x => x / sp), T = scene.T; let life, end = null, hit = s.mat >= 0 ? 'ground' : 'none', mat = s.mat, who = null;
+  // A rocket without a recorded push gets the one from the game's gun list (100, times the usual 0.8 x 0.8)
+  const push = s.push || (st.type === 'rocket' && s.g < 1 ? 64 : 0), A = push ? dir.map(x => x * push) : s.acc, run = (q) => sp * q + push * q * q / 2, when = (d) => push ? (Math.sqrt(sp * sp + 2 * push * d) - sp) / push : d / sp;
+  const at = (q) => [s.x + s.v[0] * q + A[0] * q * q / 2, s.y + s.v[1] * q + A[1] * q * q / 2, s.z + s.v[2] * q + A[2] * q * q / 2];
+  if (s.known) { life = hv > 1 ? when(Math.hypot(s.x2 - s.x, s.z2 - s.z) * sp / hv) : s.t2 - s.t; life = Math.max(.01, Math.min(life, s.t2 - s.t + 1)); end = [s.x2, s.y2, s.z2]; }
+  else {   // no end recorded: until it meets the ground, a building or 720 m
+    const wall = s.g < 20 && hv > 1 ? scene.clearDistance([s.x, s.y, s.z], dir, 720) : 1e9; life = Math.min(12, when(s.g < 20 ? Math.min(720, wall) : 3000)); if (wall < 719) { hit = 'ground'; mat = 2; }
+    for (let q = 6 / sp; q < life; q += 4 / sp) { const p = at(q); if (p[1] < T.at(p[0], p[2])) { life = q; hit = 'ground'; mat = 0; break; } } end = at(life);
+  }
+  const from = s.known ? s.t - Math.max(0, Math.min(.2, life - (s.t2 - s.t))) : s.t, done = from + life;
+  // A shell that vanished right at a tank hit its armour
+  if (s.mat < 0) for (const v of b.V.values()) { if (v.id === s.by || (v.deadAt < done - 1)) continue; const p = pose3D(v, done); if (!p) continue; let d = Math.hypot(end[0] - p.p[0], end[2] - p.p[2]), y = end[1] - p.p[1];
+    if (s.known ? d < 6 && y > -1.5 && y < 5 : d < 3) { hit = 'armour'; who = v.id; break; } if (!s.known) { const w = V3.sub(p.p, [s.x, s.y - 1.2, s.z]), a = V3.dot(w, dir); if (a > 4 && a < run(life) && Math.hypot(...V3.sub(w, dir.map(x => x * a))) < 1.8 && isVisible(v, done)) { life = when(a); end = at(life); hit = 'armour'; who = v.id; break; } } }
+  const pen = hit === 'armour' && b.dmg.some(d => d.target === who && d.from === s.by && Math.abs(d.t - from - life) < .45), e = at(life), off = V3.sub(end, e);
+  // On screen your own shell starts a little below the sight, as in the game, instead of inside the camera
+  const M = scene.models && scene.models.get(s.by), barrel = M ? M.muzzle || 5 : 5;
+  const fly = { ...st, sp, run, when, dir, life, from, done: from + life, end, hit, mat, who, pen, barrel, at: (q, low) => { const k = life > 0 ? q / life : 1, p = at(q); if (low) p[1] -= .7 * (1 - k); return [p[0] + off[0] * k, p[1] + off[1] * k, p[2] + off[2] * k]; } };
+  if (emu.tanksReady || M) s.fly = fly; return fly;
+}
+const along = (dir) => { const z = dir, x = V3.norm(V3.cross(Math.abs(z[1]) > .98 ? [1, 0, 0] : [0, 1, 0], z)), y = V3.cross(z, x); return { x, y, z }; };
+
+function battleEffects(b, t, scene, inside){
+  const L = [], bits = [], cam = scene.cam, T = scene.T, far = (p) => Math.hypot(p[0] - cam.pos[0], p[1] - cam.pos[1], p[2] - cam.pos[2]) * Math.min(1, cam.fov), R = fxRnd;
+  const puff = (a, s, c, o, n) => { if (o > .006) L.push({ a, s, k: 0, n, r: R(n, 5) * 6.28, c, o }); }, glow = (a, s, c, o) => { if (o > .01) L.push({ a, s, k: 1, n: 0, c, o }); }, fire = (a, s, o, n) => { if (o > .01) L.push({ a, s, k: 3, n, r: R(n, 6) * 6.28, c: [1, 1, 1], o }); }, streak = (a, b, s, c, o) => { if (o > .01) L.push({ a, b, s, k: 2, n: 0, c, o }); };
+  const mul = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k], land = scene.dust || DUST[0], tone = (m) => m > 0 && m < 9 ? DUST[m] : land, ease = (a, k) => 1 - Math.exp(-a * k);
+  const sparks = (p, n, seed, a, len, v0, col, up = 0) => { if (a > len) return; const f = 1 - a / len; for (let i = 0; i < n; i++) { const h = R(seed, i) * 6.28, e = R(seed, i + 50) * 1.9 - .5 + up, v = v0 * (.4 + R(seed, i + 90)), d = [Math.cos(h) * v, e * v * .8, Math.sin(h) * v], q = (s) => [p[0] + d[0] * s, p[1] + d[1] * s - 4.9 * s * s, p[2] + d[2] * s]; streak(q(Math.max(0, a - .045)), q(a), .035, col, f); } };
+  // A blast on the ground: flash, fireball, flung earth and a cloud that drifts off
+  const blast = (p, k, seed, a, m, hot) => {
+    if (hot && a < .12) glow(mul(p, [0, 1, 0], .5), 5 * k, [1, .8, .45], 1 - a / .12); if (hot && a < .4) for (let i = 0; i < 5; i++) fire([p[0] + (R(seed, i) - .5) * 2 * k * ease(a, 9), p[1] + (.3 + R(seed, i + 9) * 1.3) * k * ease(a, 8), p[2] + (R(seed, i + 19) - .5) * 2 * k * ease(a, 9)], k * (.6 + 1.3 * ease(a, 10)), 1 - a / .4, i + (seed | 0));
+    const len = 1.5 + k * (hot ? 1.1 : .5), c = tone(m), dark = hot && m !== 8 ? .55 : .95; if (a < len) { const f = 1 - a / len; for (let i = 0; i < (hot ? 9 : 5); i++) { const h = R(seed, i + 30) * 6.28, r = R(seed, i + 40) * 1.7 * k * ease(a, 5), y = (.3 + R(seed, i + 60) * (hot ? 2.6 : 1.7)) * k * ease(a, 3.4) + a * .3; puff([p[0] + Math.cos(h) * r + a * .35, p[1] + y, p[2] + Math.sin(h) * r], k * (.45 + 1.15 * ease(a, 2.5)), c.map(x => x * dark * (.85 + .3 * R(seed, i))), .62 * f * f * Math.min(1, hot ? a * 3.5 : a * 18), i + (seed | 0)); } }
+    if (a < .8) for (let i = 0; i < 9; i++) { const h = R(seed, i + 70) * 6.28, v = (3 + 7 * R(seed, i + 80)) * Math.sqrt(k), q = (s) => [p[0] + Math.cos(h) * v * .5 * s, p[1] + v * s - 7 * s * s, p[2] + Math.sin(h) * v * .5 * s], y = q(a); if (y[1] > p[1] - .3) puff(y, .1 * k + .05, c.map(x => x * .55), .9 * (1 - a / .8), i); }
+  };
+  for (let i = countAt(b.shots, t + .2) - 1; i >= 0 && b.shots[i].t > t - 16; i--) {
+    const s = b.shots[i], quick = t - s.t; if (quick > 6 && s.g < 20) continue; const F = shellFlight(s, b, scene), a = t - F.from, own = s.by === b.own, low = own && inside, k = F.big, seed = i * 3.7 + 1; if (a < 0) continue;
+    const m0 = mul([s.x, s.y, s.z], F.dir, F.barrel), m = low ? mul(m0, [0, -1, 0], .55) : m0;
+    // Muzzle flash, smoke, and the dust it kicks up
+    if (a < 1.9 && far(m) < 420) {
+      const scope = low ? Math.min(1, cam.fov) : 1, dim = low ? .06 + .2 * scope : 1; if (a < .09 && scope > .5) { const f = 1 - a / .09; glow(m, (low ? 1.2 : 3.4) * k, [1, .78, .42], f); for (let j = 0; j < 4; j++) fire(mul(m, F.dir, (.3 + j * .62) * k), k * (.75 - j * .13) * (low ? .6 : 1), 1.1 * f + .2, j + i); const w = along(F.dir).x; for (const q of [-1, 1]) for (let j = 1; j < 3; j++) fire(mul(mul(m, w, q * j * .42 * k), F.dir, -.15), .36 * k, f, j + i); }
+      const f = 1 - a / 1.9; for (let j = 0; j < 8; j++) { const p = mul(m, F.dir, (.4 + j * .75) * k * ease(a, 6)); puff([p[0] + (R(seed, j) - .5) * 1.3 * k * ease(a, 3) + a * .4, p[1] + (R(seed, j + 9) - .35) * k * ease(a, 3) + a * .35, p[2] + (R(seed, j + 19) - .5) * 1.3 * k * ease(a, 3)], k * (.35 + 1.05 * ease(a, 2.4)), [.80, .79, .77], .42 * f * f * dim * Math.min(1, a * 25), j + i); }
+      const gy = T.at(m[0], m[2]); if (m[1] - gy < 4.2 && !low) for (let j = 0; j < 9; j++) { const h = j / 9 * 6.28 + R(seed, 3), r = (.6 + 2.6 * ease(a, 4)) * k * (.7 + .6 * R(seed, j + 33)); puff([m[0] + Math.cos(h) * r, gy + .25 + a * .5, m[2] + Math.sin(h) * r], k * (.45 + .9 * ease(a, 3)), land, .4 * f * f * Math.min(1, a * 14), j + i + 2); }
+    }
+    const travelled = F.run(a), flying = a < F.life && travelled > F.barrel;
+    if (F.type === 'rocket') {
+      // Straight flight, burning motor, and a smoke trail that hangs in the air
+      const step = .9, last = F.run(Math.min(a, F.life)), keep = 2.4; for (let j = Math.floor(last / step); j * step > F.barrel && j >= 0; j--) { const q = F.when(j * step), g = a - q; if (g > keep) break; const p = F.at(q, low), u = 1 - g / keep; puff([p[0] + (R(j, seed) - .5) * .5 * g + g * .3, p[1] + (R(j, seed + 1) - .4) * .5 * g, p[2] + (R(j, seed + 2) - .5) * .5 * g], .34 + .62 * ease(g, 1.6), [.88, .87, .86], .42 * u * u * Math.min(1, g * 30 + .3), j); }
+      if (flying) { const p = F.at(a, low), d = far(p), o = along(F.dir), z = Math.max(1, Math.min(4, d / 45)); bits.push({ s: 'rocket', m: new Float32Array([...o.x.map(x => x * z), 0, ...o.y.map(x => x * z), 0, ...o.z.map(x => x * z), 0, ...p, 1]) }); const tail = mul(p, F.dir, -.65 * z); for (let j = 0; j < 4; j++) fire(mul(tail, F.dir, -j * .26 * z), (.26 - j * .045) * z * (.85 + .3 * R(Math.floor(t * 60), j)), 1.2 - j * .15, j + Math.floor(t * 40)); glow(tail, 1.1 * z, [1, .62, .25], .85); }
+    } else if (flying) {
+      const p = F.at(a, low), o = along(F.dir), d = far(p), z = Math.max(1, Math.min(5, d / 40)) * (.8 + .4 * k), len = Math.min(travelled - F.barrel, F.sp * (F.type === 'he' ? .012 : .02)), tint = { ap: [1, .56, .2], apcr: [1, .78, .4], heat: [1, .42, .2], he: [.95, .6, .35], flame: [1, .6, .2] }[F.type];
+      if (F.type === 'flame') fire(p, .5 + a * 2.5, 1, i); else { bits.push({ s: 'shell', m: new Float32Array([...o.x.map(x => x * z), 0, ...o.y.map(x => x * z), 0, ...o.z.map(x => x * z), 0, ...p, 1]) }); streak(F.at(Math.max(0, a - len / F.sp), low), p, .05 * z, tint, F.type === 'he' ? .4 : .95); glow(mul(p, F.dir, -.2 * z), .42 * z, tint, F.type === 'he' ? .3 : .8); }
+      if (s.g > 20) for (let j = 0; j < 14; j++) { const g = j * .035; if (g < a) puff(F.at(a - g), .2 + g * 1.4, [.7, .7, .7], .28 * (1 - j / 14), j + i); }
+    }
+    // The hit
+    const h = t - F.done; if (h >= 0 && h < 4.5 && far(F.end) < 700) {
+      const p = F.end, big = F.type === 'rocket' ? 1.7 : F.blast ? 1.45 : 1;
+      if (F.hit === 'armour') { if (h < .1) glow(p, (F.pen ? 2.4 : 1.3) * k * big, [1, .8, .5], 1 - h / .1); if (F.blast || F.type === 'heat') { if (h < .3) for (let j = 0; j < 4; j++) fire([p[0] + (R(seed, j) - .5) * k, p[1] + (R(seed, j + 5) - .3) * k, p[2] + (R(seed, j + 8) - .5) * k], k * big * (.4 + .8 * ease(h, 12)), 1 - h / .3, j + i); }
+        sparks(p, F.pen ? 16 : 11, seed, h, .5, F.pen ? 11 : 15, [1, .76, .4]); const c = F.pen || F.blast ? [.3, .29, .28] : [.62, .6, .57], len = F.pen ? 1.8 : .8; if (h < len) for (let j = 0; j < 6; j++) { const f = 1 - h / len; puff([p[0] + (R(seed, j + 20) - .5) * 1.5 * k * ease(h, 4) + h * .3, p[1] + (.2 + R(seed, j + 25)) * k * ease(h, 2.5), p[2] + (R(seed, j + 29) - .5) * 1.5 * k * ease(h, 4)], k * big * (.25 + .7 * ease(h, 3)), c, .55 * f * f, j + i); } }
+      else if (F.hit === 'ground') { blast(p, k * (F.blast ? big : .72), seed, h, F.mat, F.blast); if (F.mat === 2 || F.mat === 5) sparks(p, 8, seed, h, .4, 9, [1, .8, .5], .3); }
+    }
+  }
+  // Artillery support called in by a player
+  for (const s of b.strikes) { const e = s.known ? s.t2 : s.t + 1, h = t - e; if (h < 0 || h > 4.5) continue; const p = [s.x2, s.known ? s.y2 : T.at(s.x2, s.z2), s.z2]; if (far(p) < 900) blast(p, 2.6, s.t * 7, h, 0, true); }
+  // Destroyed tanks explode, burn and smoke
+  for (const kl of b.kills) {
+    const a = t - kl.t; if (a < 0 || a > 60 || kl.reason === 5) continue; const v = b.V.get(kl.victim), p0 = pose3D(v, Math.min(t, kl.t + 1)); if (!p0 || far(p0.p) > 900 || !(v.team === b.myTeam || isVisible(v, kl.t))) continue; const p = mul(p0.p, [0, 1, 0], 1.6), seed = kl.t * 3.3;
+    if (a < .18) glow(p, 9, [1, .8, .5], 1 - a / .18); if (a < 1.1) for (let i = 0; i < 11; i++) { const e = 1 - a / (.75 + .35 * R(seed, i + 3)), q = [p[0] + (R(seed, i) - .5) * 6 * ease(a, 5), p[1] + (R(seed, i + 9) * 4.2 - .4) * ease(a, 4), p[2] + (R(seed, i + 19) - .5) * 6 * ease(a, 5)], z = (.7 + 1.5 * ease(a, 5)) * (.7 + .6 * R(seed, i + 29)); if (e > 0) fire(q, z, 1.05 * e, i); puff([q[0], q[1] + .3, q[2]], z * 1.15, [.1, .09, .09], .55 * Math.max(0, Math.min(1, (a - .25) * 3)) * (1.1 - a), i + 1); } sparks(p, 26, seed, a, 1.1, 15, [1, .7, .35], .7);
+    if (a < 16) for (let i = 0; i < 5; i++) { const w = (t * 1.7 + i / 5) % 1, f = Math.min(1, (16 - a) / 6); fire([p[0] + (R(i, seed) - .5) * 1.7, p[1] - .1 + w * 1.5, p[2] + (R(i, seed + 2) - .5) * 2.2], (.62 - w * .3) * (.5 + .5 * f), .95 * Math.sin(w * 3.14) * f, i); }
+    for (let j = Math.floor(a / .32); j >= 0; j--) { const g = a - j * .32; if (g > 5.5) break; const u = g / 5.5, thick = Math.min(1, (60 - a) / 20), c = .13 + .22 * u + .1 * (a / 60); puff([p[0] + g * .75 + (R(j, seed) - .5) * (.6 + g * .3), p[1] + .2 + g * 1.75, p[2] + g * .3 + (R(j, seed + 1) - .5) * (.6 + g * .3)], .6 + g * .55, [c, c, c * 1.02], .6 * thick * (1 - u) * Math.min(1, g * 2.5), j); }
+  }
+  // Tanks on fire, while the fire does damage
+  for (const v of b.V.values()) {
+    if (!v.burn) { v.burn = []; for (const d of b.dmg) if (d.target === v.id && d.reason === 1) { const l = v.burn[v.burn.length - 1]; if (l && d.t - l[1] < 2) l[1] = d.t; else v.burn.push([d.t, d.t]); } }
+    if (v.deadAt <= t || !(v.team === b.myTeam || isVisible(v, t))) continue; const p = pose3D(v, t); if (!p || far(p.p) > 260) continue; const back = [-Math.sin(p.yaw), 0, -Math.cos(p.yaw)], side = [Math.cos(p.yaw), 0, -Math.sin(p.yaw)];
+    if (v.burn.some(q => t > q[0] - .6 && t < q[1] + .7)) for (let i = 0; i < 6; i++) { const w = (t * 1.9 + i / 6) % 1, q = mul(mul(p.p, back, 1.6 + R(i, 2)), side, (R(i, 7) - .5) * 1.8); fire([q[0], q[1] + 1.4 + w * 1.4, q[2]], .55 - .25 * w, Math.sin(w * 3.14), i); puff([q[0], q[1] + 2.4 + w * 2.4, q[2]], .5 + w * .8, [.16, .16, .16], .45 * (1 - w), i); }
+    // Dust behind moving tracks
+    if (v.id === b.own && inside) continue; const p1 = pose3D(v, t - .4); if (!p1) continue; const sp = Math.hypot(p.p[0] - p1.p[0], p.p[2] - p1.p[2]) / .4; if (sp < 2.5 || sp > 40) continue; const f = Math.min(1, (sp - 2.5) / 9), step = .13;
+    for (let j = Math.floor(t / step); ; j--) { const g = t - j * step; if (g > 1.5) break; const q = pose3D(v, j * step); if (!q) break; const B = [-Math.sin(q.yaw), 0, -Math.cos(q.yaw)], S = [Math.cos(q.yaw), 0, -Math.sin(q.yaw)], u = 1 - g / 1.5; for (const e of [-1, 1]) { const c = mul(mul(q.p, B, 2.9 + g * .8), S, e * (1.3 + R(j, e) * .3)); puff([c[0] + g * .3, c[1] + .2 + g * .65, c[2]], .32 + g * .95, land, .3 * f * u * u * Math.min(1, g * 8), j + (e > 0 ? 1 : 0)); } }
+  }
+  return { list: L.length > 7000 ? L.slice(0, 7000) : L, bits };
+}
+/* ============================= 3D: BATTLE DISPLAY ============================= */
+
+const CLASS_ICON = { L: 'M8 1.5 14.5 8 8 14.5 1.5 8z', M: 'M8 1.5 10.4 3.9 3.9 10.4 1.5 8zM12.1 5.6 14.5 8 8 14.5 5.6 12.1z', H: 'M8 1.5 9.5 3 3 9.5 1.5 8zM10.5 4 12 5.5 5.5 12 4 10.5zM13 6.5 14.5 8 8 14.5 6.5 13z', T: 'M1.5 3h13L8 14z', S: 'M3 3h10v10H3z' };
+const classIcon = (c, x) => `<svg viewBox="0 0 16 16"${x ? ` class="${x}"` : ''}><path d="${CLASS_ICON[c] || CLASS_ICON.M}"/></svg>`;
+const ITEM_NAMES = { handExtinguishers: 'Manual Extinguisher', autoExtinguishers: 'Auto Extinguisher', smallMedkit: 'Small First Aid Kit', largeMedkit: 'Large First Aid Kit', smallRepairkit: 'Small Repair Kit', largeRepairkit: 'Large Repair Kit', lendLeaseOil: 'Lend-Lease Oil', gasoline100: '100-octane Gas', gasoline105: '105-octane Gas', chocolate: 'Chocolate', cocacola: 'Cola', ration: 'Extra Rations', removedRpmLimiter: 'Speed Governor Off', hotCoffee: 'Strong Coffee', qualityOil: 'Quality Oil', ration_china: 'Improved Rations', ration_uk: 'Pudding and Tea', ration_japan: 'Onigiri' };
+const ITEM_IDS = ['handExtinguishers', 'autoExtinguishers', 'smallMedkit', 'largeMedkit', 'smallRepairkit', 'largeRepairkit', 'lendLeaseOil', 'gasoline100', 'gasoline105', 'chocolate', '', 'ration', 'removedRpmLimiter', 'hotCoffee', '', 'ration_china', 'qualityOil', 'ration_uk', 'ration_japan'];
+const NATIONS = ['ussr', 'germany', 'usa', 'china', 'france', 'uk', 'japan', 'czech', 'sweden', 'poland', 'italy', 'intunion'];
+const SHELL_KINDS = { ARMOR_PIERCING: 'AP', ARMOR_PIERCING_HE: 'APHE', ARMOR_PIERCING_CR: 'APCR', ARMOR_PIERCING_FSDS: 'APFSDS', HOLLOW_CHARGE: 'HEAT', HIGH_EXPLOSIVE: 'HE', FLAME: 'Flame' };
+// Names of shells, consumables and shell effects, from the game's own lists
+async function loadGameLists(pk, b){
+  emu.items = new Map(); const xml = async (p) => { try { const r = await pk.read('scripts/item_defs/vehicles/' + p); return r ? readPackedXml(r) : null; } catch (e) { return null; } };
+  const fx = await xml('common/shot_effects.xml'); emu.shotKinds = fx ? fx.map(x => x[0]).filter(n => !/^xmlns/.test(n)) : null;
+  const nations = new Set(b.ammo.filter(a => a.shell).map(a => a.cd >> 4 & 15));
+  for (const n of nations) { const x = await xml(NATIONS[n] + '/components/shells.xml'); if (x) for (const [name, s] of x) { const id = Number(xGet(s, 'id')), kind = String(xGet(s, 'kind') || ''), cal = Number(xGet(s, 'caliber')); if (!isNaN(id) && kind) emu.items.set(id << 8 | n << 4 | 10, (/nurs|missl/i.test(String(xGet(s, 'effects'))) ? 'Rocket ' : '') + (SHELL_KINDS[kind] || 'Shell') + (cal ? ` · ${Math.round(cal)} mm` : '')); } }
+  if (b.ammo.some(a => !a.shell)) { const x = await xml('common/equipments.xml'); if (x) for (const [name, s] of x) { const id = Number(xGet(s, 'id')); if (!isNaN(id)) emu.items.set(id << 8 | 15 << 4 | 11, name); } }
+}
+const itemName = (cd) => { const n = (emu.items && emu.items.get(cd)) || ((cd & 15) === 11 && ITEM_IDS[cd >> 8]) || ''; return ITEM_NAMES[n] || (/^ration/.test(n) ? 'Improved Rations' : n.includes('·') || /^[A-Z]/.test(n) ? n : n ? n.replace(/_.*$/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()) : (cd & 15) === 10 ? 'Shells' : 'Consumable'); };
+
+function setupHud(){
+  const { b, rec } = emu, E = $('emuHud'), cls = tankClassByName(), order = { H: 0, M: 1, L: 2, T: 3, S: 4 }; emu.rows = new Map();
+  for (const v of b.V.values()) v.cls = v.cls || cls[v.tank] || 'M';
+  for (const [el, mine] of [['emuAllies', true], ['emuEnemies', false]]) {
+    const list = b.ids.map(i => b.V.get(i)).filter(v => (v.team === b.myTeam) === mine).sort((x, y) => order[x.cls] - order[y.cls] || y.max - x.max); emu[mine ? 'allies' : 'enemies'] = list;
+    $(el).innerHTML = list.map(v => `<button data-id="${v.id}"${v.id === b.own ? ' class="own"' : ''}><span class="n"></span><span class="k"></span><span class="h"><i></i><em style="font-style:normal"></em></span><span class="c">${classIcon(v.cls)}</span></button>`).join('');
+    for (const r of $(el).children) emu.rows.set(Number(r.dataset.id), { r, n: r.children[0], k: r.children[1], h: r.children[2].lastElementChild, i: r.children[2].firstElementChild });
+  }
+  const mark = (t, c, k) => `<i class="${k}" style="left:${Math.min(100, Math.max(0, t / b.end * 100))}%;color:${c}"></i>`;
+  $('emuKills').innerHTML = b.dmg.filter(d => d.from === b.own && d.target !== b.own).map(d => mark(d.t, 'var(--brass)', 'd')).join('') + b.dmg.filter(d => d.target === b.own).map(d => mark(d.t, 'var(--loss)', 'd')).join('') + b.kills.map(k => mark(k.t, b.V.get(k.victim).team === b.myTeam ? 'var(--loss)' : 'var(--win)', 'x')).join('');
+  $('emuInfo').textContent = [b.server && 'Server: ' + b.server, rec.modeDisplay && 'Mode: ' + rec.modeDisplay, b.version && 'Version: ' + b.version.replace(/^\D*/, ''), b.player && 'Recorded by: ' + b.player].filter(Boolean).join('  |  ');
+  // Shells in the order of the battle panel, then consumables
+  const seen = new Map(); for (const a of b.ammo) { if (!seen.has(a.cd)) seen.set(a.cd, { cd: a.cd, shell: a.shell, slot: a.slot, log: [] }); const s = seen.get(a.cd); s.slot = a.slot; s.log.push(a); }
+  emu.ammoList = [...seen.values()].filter(s => s.shell || s.log.some(a => a.state === 3)).sort((x, y) => y.shell - x.shell || x.slot - y.slot); emu.hudKey = '';
+  // The minimap: the same picture as Minimap Replay
+  const info = mapInfo(b), gp = info && info.g && info.g[b.gameplay], token = emu.token; emu.mini = { bases: gp || null, box: (gp && gp.b) || (info && info.b) || guessBox(b), img: null, imgBox: null };
+  mapPictureFor(b, emu.mini.box, emu.mini.bases).then(async ({ img, box }) => {
+    // No picture stored: the game folder that is open anyway has one
+    if (!img && token === emu.token) try { const f = gameFolders[emu.game].files.get(b.map.toLowerCase() + '.pkg'), l = f ? await readMinimapsFromPackage(await f()) : [], m = l.find(x => x.name.toLowerCase() === b.map.toLowerCase()) || l[0]; if (m) { const u = URL.createObjectURL(await decodeDDS(m.dds)); img = await loadImage(u); URL.revokeObjectURL(u); box = (info && info.b) || emu.mini.box; } } catch (e) {}
+    if (token === emu.token) { emu.mini.img = img; emu.mini.imgBox = box; emu.hudKey = ''; wakeEmu(); }
+  });
+}
+function emuHud(){
+  const { b, t } = emu; $('emuSeek').value = t; $('emuClock').textContent = `${mmss(t)} / ${mmss(b.end)}`; drawEmuMap();
+  const lists = $('emuLists').checked, key = [Math.floor(t * 5), emu.target, emu.cam, lists].join(); if (key === emu.hudKey) return; emu.hudKey = key;
+  $('emuLeft').textContent = b.length ? mmss(Math.max(0, b.length - t)) : '';
+  const nk = countAt(b.kills, t), kills = new Map(); let a = 0, e = 0;
+  for (let i = 0; i < nk; i++) { const k = b.kills[i], vt = b.V.get(k.victim).team; if (vt === b.myTeam) e++; else a++; if (k.killer && b.V.get(k.killer).team !== vt) kills.set(k.killer, (kills.get(k.killer) || 0) + 1); }
+  const hpOf = (v) => v.deadAt <= t ? 0 : v.hp[Math.max(0, lastAt(v.hpT, t))], sum = {};
+  for (const [side, list] of [['a', emu.allies], ['e', emu.enemies]]) {
+    let hp = 0, max = 0; for (const v of list) { hp += hpOf(v); max += v.max; } sum[side] = hp; const box = document.querySelector('#emuTop .' + side); box.querySelector('.hp span').textContent = hp.toLocaleString(); box.querySelector('.bar i').style.width = (max ? hp / max * 100 : 0) + '%';
+    const alive = list.filter(v => v.deadAt > t), gone = list.filter(v => v.deadAt <= t); box.querySelector('.icons').innerHTML = (side === 'a' ? [...gone, ...alive] : [...alive, ...gone]).map(v => classIcon(v.cls, v.deadAt <= t ? 'x' : '')).join('');
+  }
+  const d = sum.a - sum.e; document.querySelector('#emuTop .a .hp b').textContent = d > 0 ? '+' + d.toLocaleString() : ''; document.querySelector('#emuTop .e .hp b').textContent = d < 0 ? '+' + (-d).toLocaleString() : ''; $('emuScore').textContent = `${a} : ${e}`;
+  $('emuAllies').style.display = $('emuEnemies').style.display = lists ? '' : 'none'; const watch = emu.cam === 'follow' ? emu.target : b.own;
+  if (lists) for (const [id, r] of emu.rows) {
+    const v = b.V.get(id), dead = v.deadAt <= t, hidden = v.since > t && !dead, hp = hpOf(v); r.n.textContent = hidden ? 'Not spotted yet' : v.tank; r.r.title = hidden ? '' : `${v.name} · ${v.tank}`; r.k.textContent = kills.get(id) || ''; r.h.textContent = dead || hidden ? '' : hp.toLocaleString(); r.i.style.width = dead || hidden || !v.max ? 0 : Math.min(100, hp / v.max * 100) + '%';
+    r.r.classList.toggle('dead', dead); r.r.classList.toggle('unseen', !dead && v.team !== b.myTeam && !isVisible(v, t)); r.r.classList.toggle('target', id === watch); r.r.lastElementChild.style.visibility = hidden ? 'hidden' : '';
+  }
+  // Kills on the right, your own hits on the left
+  const who = (id) => id === b.own ? 'You' : id && b.V.get(id) ? b.V.get(id).tank : '';
+  $('emuFeed').innerHTML = b.kills.slice(0, nk).filter(k => k.t > t - 9).slice(-4).map(k => `<div class="${b.V.get(k.victim).team === b.myTeam ? 'bad' : 'good'}">${k.killer && k.killer !== k.victim ? `${escapeHtml(who(k.killer))} destroyed ${k.victim === b.own ? 'you' : escapeHtml(who(k.victim))}` : `${escapeHtml(who(k.victim))} ${k.victim === b.own ? 'were' : 'was'} destroyed`}</div>`).join('');
+  const log = []; for (let i = countAt(b.dmg, t) - 1; i >= 0 && b.dmg[i].t > t - 12 && log.length < 5; i--) { const x = b.dmg[i], why = REASONS[x.reason] ? ` (${REASONS[x.reason]})` : ''; if (x.target === b.own) log.unshift(`<div class="bad">−${x.amt} ${escapeHtml(x.from && x.from !== b.own ? who(x.from) : '')}${why}</div>`); else if (x.from === b.own) log.unshift(`<div class="good">+${x.amt} ${escapeHtml(who(x.target))}${why}</div>`); }
+  $('emuLog').innerHTML = log.join('');
+  // The tank being watched; assists, blocked damage and shells are only recorded for your own
+  const v = b.V.get(watch) || b.V.get(b.own), own = v.id === b.own; let dealt = 0, shots = 0; for (let i = countAt(b.dmg, t) - 1; i >= 0; i--) { const x = b.dmg[i]; if (x.from === v.id && b.V.get(x.target).team !== v.team) dealt += x.amt; } for (let i = countAt(b.shots, t) - 1; i >= 0; i--) if (b.shots[i].by === v.id) shots++;
+  const r = { assist: 0, blocked: 0, spotted: 0 }; if (own) for (const x of b.ribbons) { if (x.t > t) break; if (x.kind === 'blocked') r.blocked += x.amt || 0; else if (x.kind === 'spotted') r.spotted += x.n; else if (/radio|track|stun/.test(x.kind)) r.assist += x.amt || 0; }
+  const cell = (n, x) => `<div><dt>${n}</dt><dd>${x.toLocaleString()}</dd></div>`, hp = hpOf(v); $('emuMe').innerHTML = `<div class="t"><b>${escapeHtml(v.name || b.player)}</b><span>${escapeHtml(v.tank)}</span></div><div class="bar"><i style="width:${v.max ? Math.min(100, hp / v.max * 100) : 0}%"></i></div>${hp.toLocaleString()} / ${v.max.toLocaleString()}<dl>${cell('Damage', dealt)}${own ? cell('Assist', r.assist) + cell('Blocked', r.blocked) + cell('Spotted', r.spotted) : cell('Shots', shots)}</dl>`;
+  if (!own || b.V.get(b.own).deadAt <= t || !emu.ammoList.length) $('emuAmmo').innerHTML = ''; else {
+    let next = null; const cards = emu.ammoList.map(s => { let i = s.log.length - 1; while (i > 0 && s.log[i].t > t) i--; const now = s.log[i], use = s.log.slice(i + 1).find(x => s.shell && x.n < now.n && x.n >= 0); if (use && (!next || use.t < next.t)) next = { t: use.t, s }; return { s, now, i }; });
+    $('emuAmmo').innerHTML = cards.map(({ s, now, i }) => { const name = escapeHtml(itemName(s.cd)); if (s.shell) return `<div class="shell${next && next.s === s ? ' on' : ''}">${name}<b>${now.n}</b></div>`;
+      const busy = now.state === 5 || now.state === 6, back = busy && s.log.slice(i + 1).find(x => x.state !== 5 && x.state !== 6); return now.n === 0 && !busy ? `<div class="item none">${name}<b>used up</b></div>` : busy ? `<div class="item wait">${name}<b>${back ? Math.ceil(back.t - t) + ' s' : 'used'}</b></div>` : `<div class="item ok">${name}<b>ready</b></div>`; }).join('');
+  }
+}
+// How long until your gun can fire, and how full the clip is
+function gunState(b, t){
+  const i = countAt(b.loads, t) - 1; if (i < 0) return null; const l = b.loads[i]; const left = l.all < 0 ? null : Math.max(0, l.all + l.from - (t - l.t)); let clip = 0, best = 0; for (const s of emu.ammoList || []) if (s.shell) for (const a of s.log) { best = Math.max(best, a.clip); if (a.t <= t && a.clip !== undefined) { if (!s.last || a.t >= s.last) { s.last = a.t; s.clip = a.clip; } } }
+  let latest = -1e9; for (const s of emu.ammoList || []) if (s.shell && s.last !== undefined) { if (s.last > latest) { latest = s.last; clip = s.clip; } s.last = undefined; } return { left, share: l.all > 0 ? 1 - left / l.all : 1, clip, size: best };
+}
+let miniSize = Number((() => { try { return localStorage.getItem('emuMapSize'); } catch (e) { return 0; } })()) || 300;
+function drawEmuMap(){
+  const c = $('emuMap'), on = $('emuMapOn').checked && emu.mini, { b, t } = emu; c.style.display = on ? '' : 'none'; if (!on) return; const st = $('emuStage'), size = Math.round(Math.min(miniSize, st.clientHeight * .62, st.clientWidth * .42)), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const key = [Math.floor(t * 15), size, dpr, !!emu.mini.img, emu.cam, emu.target, ...emu.scene.cam.pos.map(x => Math.round(x)), Math.round(emu.scene.cam.fwd[0] * 40), Math.round(emu.scene.cam.fwd[2] * 40)].join(); if (key === emu.mapKey) return; emu.mapKey = key;
+  if (c.height !== Math.round(size * dpr) || c.width !== c.height) { c.width = c.height = Math.round(size * dpr); c.style.width = c.style.height = size + 'px'; }
+  paintMap(c.getContext('2d'), { ...emu.mini, b, t, size, dpr, mini: true, col: { panel: '#26302b', line: 'rgba(255,255,255,.16)', dim: '#b8c2be' }, speed: emu.speed, focus: emu.cam === 'follow' ? emu.target : null, names: size > 230, trails: false, shots: true, ranges: false, over: (g, PX, PY, k) => {
+    // View range and draw distance around you, and which way the camera looks
+    const me = b.V.get(b.own), p = me.deadAt > t && placeAt(me, t); if (p) for (const [r, col] of [[445, 'rgba(255,255,255,.75)'], [564, 'rgba(255,216,77,.7)']]) { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.arc(PX(p.x), PY(p.z), r * k, 0, 7); g.stroke(); }
+    const q = emu.scene.cam, a = Math.atan2(q.fwd[0], q.fwd[2]), h = Math.max(.05, Math.atan(Math.tan(q.fov / 2) * emu.scene.canvas.width / emu.scene.canvas.height)), x = PX(q.pos[0]), y = PY(q.pos[2]), len = size * .3; g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(x, y); for (let i = -4; i <= 4; i++) { const w = a + h * i / 4; g.lineTo(x + Math.sin(w) * len, y - Math.cos(w) * len); } g.closePath(); g.fill();
+  } });
+}
+function resizeEmuMap(d){ miniSize = Math.max(160, Math.min(720, miniSize + d)); try { localStorage.setItem('emuMapSize', miniSize); } catch (e) {} emu.mapKey = ''; wakeEmu(); }
+function followTank(id){ if (!emu.b || !emu.b.V.has(id)) return; emu.target = id; emu.near = undefined; if (emu.cam !== 'follow') setEmuCamera('follow'); emu.hudKey = ''; wakeEmu(); }
+
 /* ============================= 3D: VIEWER ============================= */
 
 const emu = { open: false, token: 0, b: null, t: 0, playing: false, speed: 1, cam: 'player', yaw: 0, pitch: .3, dist: 22, free: null, keys: new Set(), target: null, raf: 0 };
 const gameFolders = {};    // 'mir' / 'wg' -> GamePackages, for this visit
 function folderDB(mode, fn){ return new Promise((res) => { try { const r = indexedDB.open('replayLedgerGame', 1); r.onupgradeneeded = () => r.result.createObjectStore('folders'); r.onerror = () => res(null); r.onsuccess = () => { try { const tx = r.result.transaction('folders', mode), q = fn(tx.objectStore('folders')); tx.oncomplete = () => { res(q.result || null); r.result.close(); }; tx.onerror = tx.onabort = () => res(null); } catch (e) { res(null); } }; } catch (e) { res(null); } }); }
 
-function emuSay(html){ const m = $('emuMessage'); m.style.display = html ? '' : 'none'; if (html) m.firstElementChild.innerHTML = html; }
+function emuSay(html){ const m = $('emuMessage'); $('emuHud').style.visibility = html ? 'hidden' : ''; m.style.display = html ? '' : 'none'; if (html) m.firstElementChild.innerHTML = html; }
 function emuStep(text, share){ if (!$('emuBar')) emuSay('<h2>Loading the battle</h2><p id="emuText"></p><div class="bar"><i id="emuBar"></i></div>'); $('emuText').textContent = text; $('emuBar').style.width = Math.round(share * 100) + '%'; }
 
 async function openEmulator(key){
@@ -3579,6 +3962,7 @@ async function openEmulator(key){
   emu.rec = rec; emu.open = true; emu.back = document.activeElement; emu.game = /\.wotreplay$/i.test(rec.fileName) ? 'wg' : 'mir';
   $('emu').classList.add('show'); document.body.style.overflow = 'hidden'; $('emuBack').focus();
   $('emuTitle').textContent = `${rec.vehicleDisplay} · ${rec.mapDisplay}`;
+  emu.resume = 0;
   // Ask for a remembered folder right away: the browser only allows it straight after a click
   if (!gameFolders[emu.game]) { const h = await folderDB('readonly', s => s.get(emu.game)); if (h && h.requestPermission) { try { if (await h.requestPermission({ mode: 'read' }) === 'granted') gameFolders[emu.game] = await GamePackages.fromHandle(h); } catch (e) {} } }
   startEmulator();
@@ -3605,12 +3989,12 @@ async function startEmulator(){
     // A fresh canvas each time: a closed one can't be drawn on again
     const old = $('emuView'), fresh = old.cloneNode(); old.replaceWith(fresh); bindEmuPointer(fresh);
     emu.scene = new Scene3D(fresh); emu.scene.setMap(terrain, ground, space);
-    Object.assign(emu, { b, t: 0, target: b.own, feed: battleFeed(b), feedN: -1, free: null });
+    Object.assign(emu, { b, t: Math.min(b.end, emu.resume || 0), target: b.own, hudKey: '', mapKey: '', free: null, near: undefined }); setupHud();
     emu.tanksReady = false; (async () => { await loadTankModels(pk, emu.scene, b, token); })().catch(e => console.warn(e));
-    if (space) { loadLooks(pk, space, token).then(() => token === emu.token && loadTrees(pk, emu.scene, space, token)).catch(e => console.warn(e)); }
+    const scene = emu.scene, step = (f) => f().catch(e => console.warn(e));
+    (async () => { await step(() => loadGround(pk, scene, token)); if (space && token === emu.token) { await step(() => loadLooks(pk, space, token)); await step(() => loadTrees(pk, scene, space, token)); await step(() => upgradePictures(pk, scene, scene.hdLater || [], hdPackages(pk, /^(shared|\d)/).filter(n => !/^\d/.test(n) || n.startsWith(map)), token)); emu.mapHD = true; } })();
     $('emuSeek').max = b.end;
-    $('emuKills').innerHTML = b.kills.map(k => `<i style="left:${Math.min(100, k.t / b.end * 100)}%;background:${k.killer === b.own ? '#ffd84d' : b.V.get(k.victim).team === b.myTeam ? '#ff6450' : '#7fe36b'}"></i>`).join('');
-    setEmuCamera(b.cam.T.length ? 'player' : 'follow'); emuSay(''); setEmuPlaying(true);
+    setEmuCamera(b.cam.T.length ? 'player' : 'follow'); emuSay(''); setEmuPlaying(!emu.resume); emu.resume = 0;
   } catch (e) { if (token === emu.token) emuSay(`<h2>This battle can't be shown in 3D</h2><p>${escapeHtml(e.message)}</p>`); }
 }
 function askGameFolder(note){
@@ -3625,17 +4009,17 @@ async function loadLooks(pk, space, token){
     if (!s.m.look) { const k = materialLook(s.m), id = k.name + k.tint + k.cut + k.color + k.detail + k.scale; if (!looks.has(id)) looks.set(id, k); s.m.look = looks.get(id); }
     for (const n of [s.m.look.name, ...s.m.look.detail]) if (n) uses.set(n, (uses.get(n) || 0) + 1);
   }
-  let want = [...uses].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  const by = new Map(); for (const k of looks.values()) [k.name, ...k.detail].forEach((n, i) => { if (!n) return; if (!by.has(n)) by.set(n, []); by.get(n).push(i === 0 ? (x) => { k.tex = x; } : i === 1 ? (x) => { k.det = x; } : (x) => { k.det = k.det || x; }); });
+  const got = []; let want = [...uses].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const by = new Map(); for (const k of looks.values()) [k.name, ...k.detail].forEach((n, i) => { if (!n) return; if (!by.has(n)) by.set(n, []); by.get(n).push(i === 0 ? (x) => { k.tex = x; } : i === 1 ? (x) => { k.det = x; } : (x) => { if (!k.det || k.det === k.det2) k.det = k.det2 = x; }); });
   const take = async () => { const left = want.filter(n => !pk.has(n)), todo = want.filter(n => pk.has(n)); let next = 0;
-    const work = async () => { while (next < todo.length && token === emu.token) { const n = todo[next++]; try { const d = await pk.read(n); if (token !== emu.token) return; const t = emu.scene.texture(d, 1024); if (t) for (const set of by.get(n)) set(t); wakeEmu(); } catch (e) {} } };
+    const work = async () => { while (next < todo.length && token === emu.token) { const n = todo[next++]; try { const d = await pk.read(n); if (token !== emu.token) return; const t = emu.scene.texture(d, 1024); if (t) { for (const set of by.get(n)) set(t); got.push({ n, t, set: by.get(n) }); } wakeEmu(); } catch (e) {} } };
     await Promise.all(Array.from({ length: 8 }, work)); want = left;
   };
   await take();
   // The rest sits in packages that several maps share
   const shared = sharedPackages(pk);
-  for (const n of shared) { if (!want.length || token !== emu.token) return; await pk.open(n); await take(); }
-  emu.missing = want.length;
+  for (const n of shared) { if (!want.length || token !== emu.token) break; await pk.open(n); await take(); } if (token !== emu.token) return; const scene = emu.scene;
+  emu.missing = want.length; scene.hdLater = got;
 }
 
 function closeEmulator(){
@@ -3643,14 +4027,14 @@ function closeEmulator(){
   if (emu.scene) { emu.scene.dispose(); emu.scene = null; } emu.b = null; emu.keys.clear();
   $('emu').classList.remove('show'); document.body.style.overflow = ''; if (emu.back && emu.back.isConnected) emu.back.focus();
 }
-function setEmuPlaying(on){ if (on && emu.b && emu.t >= emu.b.end) emu.t = 0; emu.playing = !!(on && emu.b); $('emuPlay').textContent = emu.playing ? 'Pause' : 'Play'; if (emu.b) { cancelAnimationFrame(emu.raf); emu.last = performance.now(); wakeEmu(); emu.raf = requestAnimationFrame(emuFrame); } }
+function setEmuPlaying(on){ if (on && emu.b && emu.t >= emu.b.end) emu.t = 0; emu.playing = !!(on && emu.b); $('emuPlay').textContent = emu.playing ? 'Pause' : 'Play'; emu.hudKey = ''; if (emu.b) { cancelAnimationFrame(emu.raf); emu.last = performance.now(); wakeEmu(); emu.raf = requestAnimationFrame(emuFrame); } }
 function setEmuCamera(mode){
   if (mode === 'player' && !(emu.b && emu.b.cam.T.length)) mode = 'follow';
   const c = emu.scene && emu.scene.cam;
   if (c && mode !== emu.cam) { const f = V3.norm(c.fwd); if (mode === 'free') emu.free = { pos: c.pos.slice(), yaw: Math.atan2(f[0], f[2]), pitch: -Math.asin(f[1]) }; else if (mode === 'follow') { emu.yaw = Math.atan2(f[0], f[2]); emu.pitch = Math.max(.12, -Math.asin(f[1])); } }
   if (mode === 'free' && !emu.free) emu.free = { pos: [0, 80, 0], yaw: 0, pitch: .4 };
-  emu.cam = mode; document.querySelectorAll('.emu-cams button').forEach(b => b.classList.toggle('on', b.dataset.cam === mode));
-  $('emuHint').textContent = { player: 'Exactly what the player saw', follow: 'Drag to look around, scroll to zoom, Tab for the next tank', free: 'Drag to look, W A S D to fly, E and Q for up and down, Shift for speed' }[mode];
+  emu.cam = mode; $('emuCam').value = mode; emu.hudKey = '';
+  $('emuHint').textContent = { player: 'Exactly what the player saw. Drag to look around yourself', follow: 'Drag to look around, scroll to zoom, Tab for the next tank', free: 'Drag to look, W A S D to fly, E and Q for up and down, Shift for speed' }[mode] + ' · Space: play · , and .: 5 seconds · + and −: minimap size';
 }
 // A tank's place in 3D; far-away tanks have no recorded height, so they stand on the ground
 function pose3D(v, t){
@@ -3686,7 +4070,7 @@ function drawEmu(dt){
   for (const v of b.V.values()) {
     const dead = v.deadAt <= t, p = pose3D(v, dead ? Math.min(t, v.deadAt + 1) : t); if (!p) continue; if (v.id === b.own) ownPose = p;
     if (!dead && v.team !== b.myTeam && !isVisible(v, t)) continue;
-    if (!v.cls) { const e = Object.values(tankClassByName())[0] && tankClassByName()[v.tank]; v.cls = e || 'M'; }
+    if (!v.cls) { v.cls = tankClassByName()[v.tank] || 'M'; }
     const hull = poseMatrix(p.p, p.yaw, p.pitch, p.roll), tint = [...(dead ? [.13, .12, .11] : rgb[v.id === b.own ? 'own' : v.team === b.myTeam ? 'ally' : 'enemy']), 1];
     tanks.push({ cls: v.cls, hull, gun: mulMat(hull, poseMatrix([0, 0, 0], gunYaw(v, dead ? v.deadAt : t), 0, 0)), tint, v, dead });
     const M = scene.models && scene.models.get(v.id), T0 = tanks[tanks.length - 1];
@@ -3711,14 +4095,8 @@ function drawEmu(dt){
   scene.setCamera(cam);
   // In the sniper scope the camera sits inside your own tank
   const inside = ownPose && Math.hypot(cam.pos[0] - ownPose.p[0], cam.pos[1] - ownPose.p[1] - 1.8, cam.pos[2] - ownPose.p[2]) < 3.4;
-  // Shells in flight: a real arc from the gun to where the shell ended
-  const tracers = [];
-  for (let i = countAt(b.shots, t) - 1; i >= 0 && b.shots[i].t > t - 9; i--) {
-    const s = b.shots[i], life = s.known ? Math.max(.02, s.t2 - s.t) : .9, a = t - s.t; if (a > life + .12) continue;
-    const pt = (q) => { q = Math.max(0, Math.min(life, q)); const p = [s.x + s.v[0] * q, s.y + s.v[1] * q - s.g * q * q / 2, s.z + s.v[2] * q]; if (s.known) { const e = [s.x + s.v[0] * life, s.y + s.v[1] * life - s.g * life * life / 2, s.z + s.v[2] * life], k = q / life; p[0] += (s.x2 - e[0]) * k; p[1] += (s.y2 - e[1]) * k; p[2] += (s.z2 - e[2]) * k; } return p; };
-    tracers.push({ a: pt(a - .12), b: pt(a), c: s.by === b.own ? [1, .86, .35] : b.V.get(s.by).team === b.myTeam ? [.6, 1, .5] : [1, .5, .38] });
-  }
-  scene.draw({ tanks: inside ? tanks.filter(x => x.v.id !== b.own) : tanks, tracers, trees: $('emuTrees').checked });
+  const fx = $('emuFx').checked ? battleEffects(b, t, scene, inside) : { list: [], bits: [] };
+  scene.scope = inside && emu.cam === 'player'; scene.draw({ tanks: inside ? tanks.filter(x => x.v.id !== b.own) : tanks, fx: fx.list, bits: fx.bits, trees: $('emuTrees').checked });
   drawEmuLabels(shown, dpr, inside); emuHud();
 }
 let tankClassTable = null;
@@ -3726,8 +4104,17 @@ function tankClassByName(){ if (!tankClassTable) { tankById(0, 0); tankClassTabl
 function drawEmuLabels(shown, dpr, inside){
   const c = $('emuLabels'), g = c.getContext('2d'), m = emu.scene.vp, b = emu.b, t = emu.t; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.scale(dpr, dpr);
   const W = c.width / dpr, H = c.height / dpr; g.textAlign = 'center'; g.lineJoin = 'round';
-  if (emu.cam === 'player' && inside) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(W / 2, H / 2, 26, 0, 7); g.moveTo(W / 2 - 5, H / 2); g.lineTo(W / 2 + 5, H / 2); g.moveTo(W / 2, H / 2 - 5); g.lineTo(W / 2, H / 2 + 5); g.stroke(); }
-  if (!$('emuNames').checked) return;
+const me = b.V.get(b.own), S = emu.cam === 'player' && me.deadAt > t ? gunState(b, t) : null, note = (s, x, y, col, size, al) => { g.font = `600 ${size}px 'Inter', sans-serif`; g.textAlign = al || 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); };
+  if (emu.cam === 'player' && me.deadAt > t) {
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3.4; g.beginPath(); g.arc(W / 2, H / 2, 26, 0, 7); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.4; g.beginPath(); g.arc(W / 2, H / 2, 26, 0, 7); g.moveTo(W / 2 - 6, H / 2); g.lineTo(W / 2 + 6, H / 2); g.moveTo(W / 2, H / 2 - 6); g.lineTo(W / 2, H / 2 + 6); g.stroke();
+    if (S) { if (S.left === null) {} else if (S.left > 0) { g.strokeStyle = '#ffd84d'; g.lineWidth = 2.6; g.beginPath(); g.arc(W / 2, H / 2, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * S.share); g.stroke(); note(S.left.toFixed(1), W / 2 - 38, H / 2 + 5, '#ffd84d', 15, 'right'); } else note('ready', W / 2 - 38, H / 2 + 5, '#7fe36b', 13, 'right'); if (S.size > 1) note(`${S.clip}/${S.size}`, W / 2 - 38, H / 2 + 22, '#fff', 12, 'right'); }
+    if ($('emuDmg').checked) { let k = 0; for (let i = countAt(b.dmg, t) - 1; i >= 0 && b.dmg[i].t > t - 2.2 && k < 3; i--) { const d = b.dmg[i]; if (d.from !== b.own || d.target === b.own) continue; g.globalAlpha = Math.min(1, (d.t + 2.2 - t) * 2); note('−' + d.amt, W / 2 + 40, H / 2 + 6 - 21 * k++, '#ffd84d', 17, 'left'); g.globalAlpha = 1; } }
+  }
+  if ($('emuDmg').checked) for (let i = countAt(b.dmg, t) - 1; i >= 0 && b.dmg[i].t > t - 1.5; i--) {
+    const d = b.dmg[i], q = shown.find(x => x.v.id === d.target); if (!q || d.target === b.own && emu.cam === 'player' || d.from === b.own && emu.cam === 'player') continue; const a = t - d.t, x = q.p.p[0], y = q.p.p[1] + 3.2, z = q.p.p[2], w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < 1 || w * emu.scene.cam.fov > 450) continue;
+    g.globalAlpha = Math.min(1, (1.5 - a) * 2); note('−' + d.amt, ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2 * W + 44, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2 * H - a * 22, d.from === b.own ? '#ffd84d' : '#fff', 13); g.globalAlpha = 1;
+  }
+  g.textAlign = 'center'; if (!$('emuNames').checked) return;
   for (const { v, p, dead } of shown) {
     if (dead || (v.id === b.own && emu.cam === 'player')) continue;
     const [x, y, z] = [p.p[0], p.p[1] + (emu.scene.models && emu.scene.models.has(v.id) ? emu.scene.models.get(v.id).top : emu.scene.tanks[v.cls].top) + 1.4, p.p[2]], w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < 1) continue;
@@ -3737,16 +4124,7 @@ function drawEmuLabels(shown, dpr, inside){
     g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(sx - bw / 2 - 1, sy - 7, bw + 2, 6); g.fillStyle = col; g.fillRect(sx - bw / 2, sy - 6, bw * (v.max ? Math.min(1, hp / v.max) : 1), 4);
   }
 }
-function emuHud(){
-  const { b, t } = emu; $('emuSeek').value = t; $('emuClock').textContent = `${mmss(t)} / ${mmss(b.end)}`;
-  const n = countAt(emu.feed, t), key = n + ':' + Math.floor(t); if (key === emu.feedN) return; emu.feedN = key;
-  $('emuFeed').innerHTML = emu.feed.slice(0, n).filter(e => e.t > t - 14).slice(-7).map(e => `<div class="${e.cls}">${escapeHtml(e.text)}</div>`).join('');
-  let a = 0, e = 0, dealt = 0; for (let i = countAt(b.kills, t) - 1; i >= 0; i--) b.V.get(b.kills[i].victim).team === b.myTeam ? e++ : a++;
-  for (let i = countAt(b.dmg, t) - 1; i >= 0; i--) { const d = b.dmg[i]; if (d.from === b.own && b.V.get(d.target).team !== b.myTeam) dealt += d.amt; }
-  $('emuScore').innerHTML = `<b class="a">${a}</b> : <b class="e">${e}</b>`;
-  const me = b.V.get(b.own); $('emuStats').innerHTML = `<b>${me.hp[Math.max(0, lastAt(me.hpT, t))].toLocaleString()}</b> / ${me.max.toLocaleString()} HP<br>${dealt.toLocaleString()} damage`;
-}
-function seekEmu(t){ if (!emu.b) return; emu.t = Math.max(0, Math.min(emu.b.end, t)); emu.feedN = -1; wakeEmu(); }
+function seekEmu(t){ if (!emu.b) return; emu.t = Math.max(0, Math.min(emu.b.end, t)); emu.hudKey = emu.mapKey = ''; wakeEmu(); }
 
 // ---- Controls ----
 function bindEmuPointer(cv){
@@ -3764,7 +4142,20 @@ $('emuPlay').addEventListener('click', () => setEmuPlaying(!emu.playing));
 $('emuSpeed').addEventListener('change', (e) => { emu.speed = Number(e.target.value); e.target.blur(); });
 $('emuSeek').addEventListener('input', (e) => seekEmu(Number(e.target.value)));
 $('emuSeek').addEventListener('change', (e) => e.target.blur());
-document.querySelector('.emu-cams').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setEmuCamera(b.dataset.cam); b.blur(); } });
+$('emuCam').addEventListener('change', (e) => { setEmuCamera(e.target.value); e.target.blur(); });
+document.querySelector('.emu-row').addEventListener('click', (e) => { const b = e.target.closest('[data-jump]'); if (!b || !emu.b) return; seekEmu(b.dataset.jump === 'start' ? 0 : emu.t + Number(b.dataset.jump)); b.blur(); });
+$('emuFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else if ($('emu').requestFullscreen) $('emu').requestFullscreen().catch(() => {}); $('emuFull').blur(); });
+for (const id of ['emuAllies', 'emuEnemies']) $(id).addEventListener('click', (e) => { const r = e.target.closest('button'); if (r) { followTank(Number(r.dataset.id)); r.blur(); } });
+$('emuMap').addEventListener('click', (e) => {
+  const { b, t, mini } = emu; if (!b) return; const q = $('emuMap').getBoundingClientRect(), [wx, sz, ex, nz] = mini.box, span = Math.max(ex - wx, nz - sz), x = (e.clientX - q.left) / q.width * span + wx - (span - (ex - wx)) / 2, z = nz + (span - (nz - sz)) / 2 - (e.clientY - q.top) / q.height * span; let best = span / 14, id = 0;
+  for (const v of b.V.values()) { if (v.deadAt <= t || (v.team !== b.myTeam && !isVisible(v, t))) continue; const p = placeAt(v, t); if (!p) continue; const d = Math.hypot(p.x - x, p.z - z); if (d < best) { best = d; id = v.id; } } if (id) followTank(id);
+});
+$('emuShow').addEventListener('change', (e) => {
+  emu.hudKey = emu.mapKey = ''; e.target.blur(); try { localStorage.setItem('emuShow', JSON.stringify(Object.fromEntries([...document.querySelectorAll('#emuShow input')].map(i => [i.id, i.checked])))); } catch (x) {}
+  if (e.target.id === 'emuHD' && emu.b) { emu.resume = Math.max(.01, emu.t); startEmulator(); }   // loads the other pictures and carries on at the same moment
+});
+try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('emuShow')) || {})) if (/^emu\w+$/.test(k) && $(k)) $(k).checked = !!v; } catch (e) {}
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#emuShow')) $('emuShow').open = false; });
 $('emuMessage').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-emu]'); if (!b) return;
   if (b.dataset.emu === 'file') return $('emuFile').click();
@@ -3782,7 +4173,7 @@ document.addEventListener('keydown', (e) => {
   if (k === 'escape') return closeEmulator();
   if (!emu.b || /^(SELECT|INPUT)$/.test(e.target.tagName) && k !== ' ') return;
   if (k === ' ' && e.target.type !== 'checkbox') { e.preventDefault(); if (!e.repeat) setEmuPlaying(!emu.playing); }
-  else if (k === 'arrowleft') seekEmu(emu.t - 5); else if (k === 'arrowright') seekEmu(emu.t + 5);
+  else if (k === 'arrowleft' || k === ',') seekEmu(emu.t - 5); else if (k === 'arrowright' || k === '.') seekEmu(emu.t + 5); else if (k === '+' || k === '=') resizeEmuMap(40); else if (k === '-') resizeEmuMap(-40);
   else if (k === 'tab' && emu.cam === 'follow' && e.target === document.body) { e.preventDefault(); const l = emu.b.ids.filter(id => { const v = emu.b.V.get(id); return v.deadAt > emu.t && (v.team === emu.b.myTeam || isVisible(v, emu.t)); }), i = l.indexOf(emu.target); if (l.length) emu.target = l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length]; }
   else if (/^[wasdeq]$/.test(k) || k === 'shift') { if (k !== 'shift' && emu.cam !== 'free') setEmuCamera('free'); emu.keys.add(k); }
 });
