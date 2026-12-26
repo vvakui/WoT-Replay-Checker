@@ -340,7 +340,7 @@
   .rp-total{font-family:'IBM Plex Mono',monospace;font-size:12.5px;} .rp-total.e{text-align:right;}
   .rp-total div{height:7px;background:var(--panel-2);border-radius:2px;margin-top:5px;overflow:hidden;display:flex;}
   .rp-total.a div{justify-content:flex-end;} .rp-total i{display:block;background:var(--win);} .rp-total.e i{background:var(--loss);}
-  .rp-stats{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+  .rp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
   .rp-stats div{background:var(--panel);padding:8px 10px;} .rp-stats span{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);}
   .rp-stats b{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;} .rp-stats small{font-size:12px;color:var(--text-dim);font-weight:400;}
   .rp-rosters{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
@@ -1244,7 +1244,7 @@ async function handleFiles(rawFiles){
   const files = rawFiles.filter(isReplay);
   if (files.length === 0){ fileStatus.textContent = 'No .wotreplay / .mtreplay files found in that folder.'; return; }
 
-  busy = true;
+  busy = true; earlyRun++;
   files.forEach(f => fileByKey.set(fileCacheKey(f), f));
   $('selectBtn').style.pointerEvents = 'none'; $('selectBtn').style.opacity = '.5';
   hideBanner();
@@ -1324,6 +1324,7 @@ async function handleFiles(rawFiles){
 
   if (rememberToggle.checked) await persist();
   busy = false;
+  readEarlyBattles();
   $('selectBtn').style.pointerEvents = ''; $('selectBtn').style.opacity = '';
 }
 
@@ -1338,7 +1339,7 @@ function setRecords(records){
   drill = null;
   const completeCount = records.filter(r => r.hasResult).length;
   footerNote.textContent = `${records.length.toLocaleString()} replay(s) · ${completeCount.toLocaleString()} with full battle results · ` +
-    `${(records.length - completeCount).toLocaleString()} incomplete (watched partially or left early: map/tank shown, no damage stats). ` +
+    `${(records.length - completeCount).toLocaleString()} incomplete (left early: stats up to that point, not counted in the averages). ` +
     'Parsed entirely in your browser; no data leaves your computer. "died*" = incomplete replay, assumed not survived.';
   emptyState.style.display = records.length ? 'none' : '';
   resultsEl.style.display = records.length ? 'block' : 'none';
@@ -1661,7 +1662,7 @@ function renderCell(row, col){
       if (v === 'n/a') return `<td><span class="pill draw">n/a</span></td>`;
       return `<td><span class="pill ${v}">${v}</span></td>`;
     case 'survived':
-      if (!row.hasResult) return `<td><span class="pill loss">died*</span></td>`;
+      if (!row.hasResult) return row.early && row.leftAlive ? `<td><span class="pill incomplete">left alive</span></td>` : row.early ? `<td><span class="pill loss">died</span></td>` : `<td><span class="pill loss">died*</span></td>`;
       if (v === null) return `<td>${DASH}</td>`;
       return v ? `<td><span class="pill win">survived</span></td>` : `<td><span class="pill loss">died</span></td>`;
     case 'medals': {
@@ -1684,6 +1685,58 @@ function renderCell(row, col){
 
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================= BATTLES LEFT EARLY ============================= */
+// No results are saved when you leave before the end, but the recording holds everything
+// up to that moment: hits, kills, shots, and the ribbons for spotting, assists and blocking.
+
+function battleSoFar(b){
+  const me = b.V.get(b.own), died = me.deadAt < Infinity, end = died ? me.deadAt : b.end, foe = (id) => b.V.has(id) && b.V.get(id).team !== b.myTeam, sum = (k) => b.ribbons.reduce((s, r) => s + (r.kind === k ? r.amt : 0), 0);
+  const per = new Map(), of = (id) => { let p = per.get(id); if (!p) per.set(id, p = { dmg: 0, kills: 0, taken: 0, hit: new Set() }); return p; };
+  for (const d of b.dmg) { of(d.target).taken += d.amt; if (d.from && b.V.has(d.from) && b.V.get(d.from).team !== b.V.get(d.target).team) { of(d.from).dmg += d.amt; of(d.from).hit.add(d.target); } }
+  for (const k of b.kills) if (k.killer && b.V.get(k.killer).team !== b.V.get(k.victim).team) of(k.killer).kills++;
+  const mine = of(b.own); let dist = 0; for (let i = 1; i < me.T.length && me.T[i] <= end; i++) if (me.T[i] > 0 && me.T[i] - me.T[i - 1] < 3) dist += Math.hypot(me.X[i] - me.X[i - 1], me.Z[i] - me.Z[i - 1]);
+  const radio = sum('radio'), track = sum('track'), stun = sum('stun'), blocked = sum('blocked'), spotted = b.ribbons.filter(r => r.kind === 'spotted').reduce((s, r) => s + r.n, 0), shots = b.shots.filter(s => s.by === b.own).length, killer = (b.kills.find(k => k.victim === b.own) || {}).killer || 0;
+  const list = b.ids.map(id => { const v = b.V.get(id), p = of(id), dead = v.deadAt < Infinity ? 1 : 0, own = id === b.own;
+    return [id, v.name, v.clan || '', v.since < Infinity ? v.tank : '', 0, v.team, 0, p.dmg, p.kills, own ? radio + track + stun : null, own ? spotted : null, null, null, null, own ? blocked : null, Math.round(dead ? v.deadAt : b.end), null, dead, dead ? (b.kills.find(k => k.victim === id) || {}).killer || 0 : 0]; });
+  return { tank: me.tank, died, killer, damage: mine.dmg, assisted: radio + track + stun, blocked, kills: mine.kills, spotted, shots,
+    detail: { early: true, died, dur: Math.round(b.end), own: b.own, team: b.myTeam, list, me: { dmg: mine.dmg, kills: mine.kills, damaged: mine.hit.size, shots, spotted, radio, track, stun, blocked, taken: mine.taken, dist: Math.round(dist), life: Math.round(Math.max(0, end)) } } };
+}
+function applyEarly(rec, s){
+  Object.assign(rec, { early: 1, leftAlive: !s.died, damage: s.damage, damageAssisted: s.assisted, damageBlocked: s.blocked, kills: s.kills, spotted: s.spotted, shots: s.shots });
+  if (isOnslaught(rec) && s.tank && s.tank !== 'Unknown tank') rec.vehicleDisplay = s.tank;
+}
+// Unpacking a whole battle takes a moment, so it happens in background threads
+function earlyWorker(){
+  const parts = [piWords, getBlowfish, decryptReplay, inflate, unpickle, readAnnouncements, tankById, tankFromDescr, decodeBattle, listTanks, buildBattle, isWargaming, prettyVehicleName, lastAt, battleSoFar];
+  const src = `const REPLAY_KEY=${JSON.stringify(REPLAY_KEY)},TANK_IDS=${JSON.stringify(TANK_IDS)},utf8=new TextDecoder();let blowfishTables=null,tankTables=null;${parts.map(f => f.toString()).join('\n')}
+    onmessage=async(e)=>{let r=null;try{r=battleSoFar(await decodeBattle(e.data.file));}catch(x){}postMessage({key:e.data.key,r});};`;
+  const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); try { return new Worker(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 10000); }
+}
+let earlyRun = 0;
+async function readEarlyBattles(){
+  const run = ++earlyRun, todo = allRecords.filter(r => !r.hasResult && r.early === undefined && r.cacheKey && fileByKey.has(r.cacheKey)); if (!todo.length) return;
+  const status = fileStatus.textContent; let next = 0, done = 0, shown = performance.now(), changed = [], notes = [];
+  const store = async () => { const c = changed.splice(0), n = notes.splice(0); if (!rememberToggle.checked) return; await saveDetails(n); try { const tx = (await openDB()).transaction('records', 'readwrite'), st = tx.objectStore('records'); for (const r of c) st.put(r); await txDone(tx); } catch (e) {} };
+  const finish = async (rec, r) => {
+    if (r) { applyEarly(rec, r); notes.push([rec.cacheKey, r.detail]); detailCache.delete(rec.cacheKey); } else rec.early = 0;
+    changed.push(rec); done++; if (changed.length >= 100) await store();
+    fileStatus.textContent = `${status} · Reading battles you left early: ${done.toLocaleString()} of ${todo.length.toLocaleString()}`;
+    if (performance.now() - shown > 6000) { shown = performance.now(); if (currentTab === 'all' && !document.body.classList.contains('col-dragging')) renderTable(); }
+  };
+  const lane = async () => {
+    let w = null; try { w = earlyWorker(); } catch (e) {}
+    while (next < todo.length && run === earlyRun) {
+      const rec = todo[next++], file = fileByKey.get(rec.cacheKey); let r = null;
+      if (w) r = await new Promise(res => { w.onmessage = (e) => res(e.data.r); w.onerror = () => { w = null; res(undefined); }; w.postMessage({ key: rec.cacheKey, file }); });
+      if (r === undefined || !w) { try { r = battleSoFar(await decodeBattle(file)); } catch (e) { r = null; } await new Promise(q => setTimeout(q, 0)); }
+      if (run === earlyRun) await finish(rec, r);
+    }
+    if (w) w.terminate();
+  };
+  await Promise.all(Array.from({ length: Math.min(6, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), todo.length) }, lane));
+  if (run !== earlyRun) return; await store(); fileStatus.textContent = status; updateTabCounts(); renderSummary(); renderTable();
 }
 
 /* ============================= BATTLE STATS ============================= */
@@ -1754,7 +1807,7 @@ async function loadDetail(key){
     const tx = (await openDetailDB()).transaction('battles', 'readonly'), rq = tx.objectStore('battles').get(key);
     await txDone(tx); d = rq.result || null;
   } catch (e) {}
-  if (!d && fileByKey.has(key)) { try { d = (await parseReplayFile(fileByKey.get(key))).detail || null; } catch (e) {} }
+  if (!d && fileByKey.has(key)) { try { const r = await parseReplayFile(fileByKey.get(key)); d = r.detail || (r.hasResult ? null : battleSoFar(await decodeBattle(fileByKey.get(key))).detail); } catch (e) {} }
   detailCache.set(key, d || 'none');
   document.querySelectorAll('.battle').forEach(el => {
     if (el.dataset.key !== key) return;
@@ -1770,11 +1823,10 @@ function renderBattlePanel(row, key){
   let body;
   if (tab === 'map') body = `<p class="b-note">Watch the battle on the minimap: tank movements, shots, hit points and score, with a time slider.</p><button class="btn small" data-do="map">Play Minimap Replay</button>`;
   else if (tab === 'full') body = `<p class="b-note">Watch the battle in 3D on the real map, through your own camera or flying around freely. The maps are read from your game folder, and nothing is uploaded.</p><button class="btn small" data-do="full">Emulate Replay</button>`;
-  else if (!row.hasResult) body = `<p class="b-note">You left this battle before it ended, so the replay has no scoreboard. The Minimap Replay tab still works.</p>`;
   else {
     const d = detailCache.get(key);
     if (!d) { loadDetail(key); body = '<p class="b-note">Loading…</p>'; }
-    else if (d === 'none') body = '<p class="b-note">The scoreboard for this battle isn\'t saved yet. Use Select Replays Folder once and it will be added.</p>' + (tab === 'me' ? renderMedals(row) : '');
+    else if (d === 'none') body = (row.early === 0 ? '<p class="b-note">This recording stops too soon to hold any stats.</p>' : '<p class="b-note">The stats for this battle aren\'t saved yet. Use Select Replays Folder once and they will be added.</p>') + (tab === 'me' && row.hasResult ? renderMedals(row) : '');
     else body = tab === 'team' ? renderTeamScore(d) : renderPersonal(d, row);
   }
   return `<div class="battle" data-key="${escapeHtml(key)}"><div class="b-tabs" role="tablist">` +
@@ -1798,24 +1850,25 @@ const SCORE_COLS = [['tank', 'Tank'], ['name', 'Player'], ['dmg', 'Damage'], ['k
 function renderTeamScore(d){
   const all = d.list.map(a => Object.fromEntries(P_FIELDS.map((f, i) => [f, a[i]]))), byId = new Map(all.map(p => [p.vid, p]));
   const mine = all.filter(p => p.team === d.team), foes = all.filter(p => p.team !== d.team);
-  const sum = (l, k) => l.reduce((s, p) => s + p[k], 0), n = (v) => v.toLocaleString();
+  const sum = (l, k) => l.reduce((s, p) => s + p[k], 0), n = (v) => v === null || v === undefined ? '–' : v.toLocaleString();
   // Number platoons 1, 2, 3… within each team
   const platoon = new Map();
   for (const team of [mine, foes]) { let k = 0; for (const p of team) if (p.platoon && !platoon.has(p.platoon) && team.filter(q => q.platoon === p.platoon).length > 1) platoon.set(p.platoon, ++k); }
   const { col, dir } = scoreSort;
-  const cmp = (a, b) => (typeof a[col] === 'string' ? a[col].localeCompare(b[col]) : a[col] - b[col]) * dir || b.dmg - a.dmg;
+  const cmp = (a, b) => (typeof a[col] === 'string' ? a[col].localeCompare(b[col]) : (a[col] === null ? -1 : a[col]) - (b[col] === null ? -1 : b[col])) * dir || b.dmg - a.dmg;
   const table = (team, title, cls) => `<div class="b-team ${cls}"><h4>${title}</h4><table class="score"><thead><tr>` +
     SCORE_COLS.map(([k, name, tip], i) => `<th data-sort="${k}" class="${i > 1 ? 'r ' : ''}${k === col ? 'sorted' : ''}" title="${tip || ''}">${name}${k === col ? `<span class="arrow">${dir < 0 ? '▼' : '▲'}</span>` : ''}</th>`).join('') + '</tr></thead><tbody>' +
     team.slice().sort(cmp).map(p => {
-      const t = tankById(p.cd >> 4 & 15, p.cd >> 8), known = t && t.name === p.tank, by = byId.get(p.killer);
-      return `<tr class="${p.vid === d.own ? 'me' : ''}${p.dead ? ' dead' : ''}"><td class="t" title="${escapeHtml(p.tank)}"><small>${known ? `${ROMAN[t.tier] || t.tier} ${CLASS_NAMES[t.cls] || ''}` : ''}</small>${escapeHtml(p.tank || 'Unknown tank')}</td>` +
+      const t = p.cd ? tankById(p.cd >> 4 & 15, p.cd >> 8) : { name: p.tank, tier: tankTierByName(p.tank), cls: tankClassByName()[p.tank] }, known = t && t.tier && t.name === p.tank, by = byId.get(p.killer);
+      return `<tr class="${p.vid === d.own ? 'me' : ''}${p.dead ? ' dead' : ''}"><td class="t" title="${escapeHtml(p.tank)}"><small>${known ? `${ROMAN[t.tier] || t.tier} ${CLASS_NAMES[t.cls] || ''}` : ''}</small>${escapeHtml(p.tank || (d.early ? 'Never spotted' : 'Unknown tank'))}</td>` +
         `<td class="t" title="${escapeHtml(p.name + (p.clan ? ` [${p.clan}]` : ''))}">${platoon.has(p.platoon) ? `<span class="plat" title="Platoon">${platoon.get(p.platoon)}</span>` : ''}${escapeHtml(p.name)}${p.clan ? ` <span class="clan">[${escapeHtml(p.clan)}]</span>` : ''}</td>` +
-        `<td class="r">${n(p.dmg)}</td><td class="r">${p.kills}</td><td class="r">${n(p.assist)}</td><td class="r">${p.spotted}</td><td class="r">${p.shots}/${p.hits}/${p.pens}</td><td class="r">${n(p.blocked)}</td>` +
+        `<td class="r">${n(p.dmg)}</td><td class="r">${p.kills}</td><td class="r">${n(p.assist)}</td><td class="r">${n(p.spotted)}</td><td class="r">${p.shots === null ? '–' : `${p.shots}/${p.hits}/${p.pens}`}</td><td class="r">${n(p.blocked)}</td>` +
         `<td class="r life" title="${p.dead ? 'Destroyed' + (by && by !== p ? ' by ' + escapeHtml(`${by.tank} (${by.name})`) : '') : 'Survived'}">${mmss(p.life)}</td><td class="r">${n(p.xp)}</td></tr>`;
     }).join('') + '</tbody></table></div>';
-  const res = d.winner === 0 ? ['draw', 'draw'] : d.winner === d.team ? ['win', 'loss'] : ['loss', 'win'], da = sum(mine, 'dmg'), de = sum(foes, 'dmg');
+  const res = d.early ? ['incomplete', 'incomplete'] : d.winner === 0 ? ['draw', 'draw'] : d.winner === d.team ? ['win', 'loss'] : ['loss', 'win'], da = sum(mine, 'dmg'), de = sum(foes, 'dmg');
   const why = { 1: 'All tanks destroyed', 2: 'Base captured', 3: 'Time ran out' }[d.why];
-  return `<div class="b-score"><div><h4>Allies</h4><span class="pill ${res[0]}">${res[0]}</span><div class="dmg">${n(da)} <small>damage</small></div></div>
+  const note = d.early ? `<p class="b-note">You left this battle after ${mmss(d.dur)}, so this is the score at that point. Damage by other players only counts what your game could see.</p>` : '';
+  return note + `<div class="b-score"><div><h4>Allies</h4><span class="pill ${res[0]}">${res[0]}</span><div class="dmg">${n(da)} <small>damage</small></div></div>
     <div class="mid">${sum(foes, 'dead')} – ${sum(mine, 'dead')}<small>${mmss(d.dur)}${why ? ' · ' + why : ''}</small></div>
     <div class="right"><span class="pill ${res[1]}">${res[1]}</span><h4>Enemies</h4><div class="dmg"><small>damage</small> ${n(de)}</div></div>
     <div class="b-split"><i style="width:${da + de ? da / (da + de) * 100 : 50}%"></i></div></div>
@@ -1828,6 +1881,13 @@ function renderPersonal(d, row){
   const line = (k, v, side, cls) => `<div class="${v === 0 || v === '0' ? 'zero' : ''}"><dt>${k}</dt><dd class="${cls || ''}">${side ? `<small>${side}</small>` : ''}${typeof v === 'number' ? n(v) : v}</dd></div>`;
   const box = (title, lines) => `<section><h4>${title}</h4><dl>${lines.join('')}</dl></section>`;
   const secs = (s) => `${Math.floor(s / 60)} min ${s % 60} s`, signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(v));
+  if (d.early) return `<p class="b-note">${d.died ? 'Your stats up to when you were destroyed.' : 'Your stats up to when you left, still alive.'} The result, experience and credits aren't in the recording.</p>
+    <div class="p-grid">` + [
+    box('Attack', [line('Damage dealt', m.dmg), line('Kills', m.kills), line('Enemies damaged', m.damaged), line('Shots fired', m.shots)]),
+    box('Assist', [line('Spotted', m.spotted), line('From spotting', m.radio), line('From tracking', m.track), line('From stunning', m.stun)]),
+    box('Defence', [line('Damage received', m.taken), line('Damage blocked', m.blocked)]),
+    box('Battle', [line(d.died ? 'Survived' : 'Played', secs(m.life)), line('Recording length', secs(d.dur)), line('Distance', (m.dist / 1000).toFixed(2) + ' km'), line('Average speed', (m.life ? m.dist / m.life * 3.6 : 0).toFixed(1) + ' km/h')]),
+  ].join('') + '</div>';
   return `<div class="p-top"><div><small>Damage dealt</small><b>${n(m.dmg)}</b><small>${pct(m.dmg, team)} of team</small></div>
       <div class="mid"><small>Ratio</small><b>${m.taken ? (m.dmg / m.taken).toFixed(2) : '–'}</b></div>
       <div class="right"><small>Damage received</small><b>${n(m.taken)}</b><small>${n(m.unseen)} from unspotted enemies</small></div>
@@ -2061,12 +2121,12 @@ function listTanks(blocks, news, wg){
     let v = V.get(id);
     if (!v) V.set(id, v = { id, name: '', tank: '', team: 0, max: 0, since: Infinity,
       T: [], X: [], Z: [], Y: [], H: [], P: [], R: [], gunT: [], gunA: [], gunE: [], visT: [], visS: [], hpT: [], hp: [], deadAt: Infinity });
-    v.name = v.name || i.name || ''; v.tank = v.tank || i.tank || ''; v.type = v.type || i.type || ''; v.team = v.team || i.team || 0; v.max = v.max || i.max || 0;
+    v.name = v.name || i.name || ''; v.clan = v.clan || i.clan || ''; v.tank = v.tank || i.tank || ''; v.type = v.type || i.type || ''; v.team = v.team || i.team || 0; v.max = v.max || i.max || 0;
     return v;
   };
   // During Onslaught preparation players can still switch tanks: the latest news counts
   const pick = (id, i) => { const v = add(id, i); if (i.tank && i.tank !== v.tank) { v.tank = i.tank; v.type = ''; } if (i.type) v.type = i.type; if (i.max) v.max = i.max; return v; };
-  const fromJson = (i) => ({ name: i.name, team: i.team, max: i.maxHealth, tank: i.vehicleType ? prettyVehicleName(String(i.vehicleType).replace(':', '-')) : '', type: i.vehicleType || '' });
+  const fromJson = (i) => ({ name: i.name, clan: i.clanAbbrev, team: i.team, max: i.maxHealth, tank: i.vehicleType ? prettyVehicleName(String(i.vehicleType).replace(':', '-')) : '', type: i.vehicleType || '' });
   for (const id in known) add(Number(id), fromJson(known[id])).since = -Infinity;
   // Full lists and single tanks announced during the battle
   for (const m of news) {
@@ -2098,7 +2158,7 @@ function buildBattle(blocks, data, news, wg){
   /* --- Pass 1: read all messages, grouping the ones that need recognising --- */
   const dv = new DataView(data.buffer, data.byteOffset, data.length);
   const msgs = new Map();              // 'P7' tank property, 'M3' tank method, 'A66' player method
-  const moves = [], areas = [], cams = [];
+  const moves = [], areas = [], cams = [], notes = [], views = [];
   let t0 = null, tEnd = null, last = 0, clock = 0;
   const attached = new Map();
   for (let p = 0; p + 12 <= data.length;) {
@@ -2109,7 +2169,7 @@ function buildBattle(blocks, data, news, wg){
     if (type === 0x0a && size >= 44) {
       const id = dv.getUint32(d, true);
       if (V.has(id)) moves.push(d, t);
-      else { const on = dv.getUint32(d + 4, true); if (V.has(on)) attached.set(on, (attached.get(on) || 0) + 1); }
+      else { const on = dv.getUint32(d + 4, true); if (V.has(on)) { attached.set(on, (attached.get(on) || 0) + 1); if (!views.length || views[views.length - 1].id !== on) views.push({ t, id: on }); } }
     } else if ((type === 7 || type === 8) && size >= 12) {
       const id = dv.getUint32(d, true), tank = V.has(id);
       const len = Math.min(dv.getUint32(d + 8, true), size - 12);
@@ -2121,6 +2181,8 @@ function buildBattle(blocks, data, news, wg){
     } else if ((type === 4 || type === 5) && size >= 4) {
       const id = dv.getUint32(d, true);
       if (V.has(id)) areas.push({ t, id, enter: type === 5, o: d, n: size });
+    } else if (type === 0x37 && size >= 20) {
+      notes.push(t, d, size);
     } else if (type === 0x26 && size === 40) {
       cams.push(t, d);   // the player's own camera, relative to the tank
     } else if (type === 0x16 && size >= 4) {
@@ -2267,6 +2329,22 @@ function buildBattle(blocks, data, news, wg){
     else if (!v.revealed && h.hp < v.hp[v.hp.length - 1]) v.revealed = h.t;
     addHp(v, h.t, h.hp);
   });
+  // Ribbons: 16 bytes each (1, kind, tank, packed details, count) inside mixed messages
+  const ribbons = [], KINDS = { 0: 'spotted', 1: 'radio', 2: 'track', 5: 'blocked', 7: 'damage', 10: 'taken', 11: 'stun', 18: 'stun', 19: 'stun' };
+  for (let i = 0; i < notes.length; i += 3) {
+    const end = notes[i + 1] + notes[i + 2] - 15;
+    for (let q = notes[i + 1] + 4; q < end;) {
+      const kind = KINDS[data[q + 1]], id = u32(q + 2), n = u16(q + 14), lo = u32(q + 6), hi = u32(q + 10);
+      if (data[q] === 1 && kind && V.has(id) && n > 0 && n < 100 && hi < 1024) {
+        const amt = (lo >>> 25) + (hi & 511) * 128;
+        if (kind === 'spotted' ? lo === 0 && hi === 0 : amt > 0 && (lo >>> 17 & 255) < 60) { ribbons.push({ t: T(notes[i]), kind, id, amt, n }); q += 16; continue; }
+      }
+      q++;
+    }
+  }
+  // Hits the game reported to you on tanks that weren't being drawn at that moment
+  { const seen = new Map(), told = new Map(), add = (m, k, a) => m.set(k, (m.get(k) || 0) + a); for (const d of dmg) if (d.from === own) add(seen, d.target, d.amt);
+    for (const r of ribbons) if (r.kind === 'damage') { add(told, r.id, r.amt); const miss = told.get(r.id) - (seen.get(r.id) || 0); if (miss > 0 && !dmg.some(d => d.from === own && d.target === r.id && d.t > r.t)) { dmg.push({ t: r.t, target: r.id, from: own, amt: miss, reason: 0, unseen: true }); add(seen, r.id, miss); } } }
   // Your damage to a tank that was out of view isn't in the recording. The battle
   // results say how much is missing per tank, so add it when that tank next turned up
   // with fewer hit points, or was destroyed.
@@ -2308,7 +2386,7 @@ function buildBattle(blocks, data, news, wg){
   }
   const cam = { T: new Float32Array(cams.length / 2), D: new Float32Array(cams.length / 2 * 8) };
   for (let i = 0; i < cams.length; i += 2) { cam.T[i / 2] = T(cams[i]); for (let k = 0; k < 8; k++) cam.D[i * 4 + k] = f32(cams[i + 1] + k * 4); }
-  return { cam, map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
+  return { cam, ribbons, views: views.map(x => ({ t: T(x.t), id: x.id })), map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
     winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots, lead, end, partial: !health.length || !news.length };
 }
 
@@ -2742,8 +2820,9 @@ function drawHud(){
   let dealt = 0, taken = 0, pens = 0, shots = 0;
   for (let i = countAt(b.dmg, t) - 1; i >= 0; i--) { const d = b.dmg[i]; if (d.target === b.own) taken += d.amt; else if (d.from === b.own && b.V.get(d.target).team !== b.myTeam) { dealt += d.amt; if (!d.unseen) pens++; } }
   for (let i = countAt(b.shots, t) - 1; i >= 0; i--) if (b.shots[i].by === b.own) shots++;
+  const rb = { assist: 0, blocked: 0, spotted: 0 }; for (const r of b.ribbons) if (r.t <= t) { if (r.kind === 'blocked') rb.blocked += r.amt; else if (r.kind === 'spotted') rb.spotted += r.n; else if (/radio|track|stun/.test(r.kind)) rb.assist += r.amt; }
   const me = b.V.get(b.own), hp = me.hp[Math.max(0, lastAt(me.hpT, t))];
-  $('rpStats').innerHTML = [['Hit points', `${hp.toLocaleString()} <small>/ ${me.max.toLocaleString()}</small>`], ['Damage', dealt.toLocaleString()], ['Kills', by.get(b.own) || 0], ['Shots', shots], ['Taken', taken.toLocaleString()]]
+  $('rpStats').innerHTML = [['Hit points', `${hp.toLocaleString()} <small>/ ${me.max.toLocaleString()}</small>`], ['Damage', dealt.toLocaleString()], ['Kills', by.get(b.own) || 0], ['Shots', shots], ['Taken', taken.toLocaleString()], ['Assist', rb.assist.toLocaleString()], ['Blocked', rb.blocked.toLocaleString()], ['Spotted', rb.spotted]]
     .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
   $('rpClock').textContent = `${mmss(t)} / ${mmss(b.end)}`;
   const n = countAt(rp.feed, t);
@@ -3616,7 +3695,8 @@ function drawEmu(dt){
   }
   // Camera
   const T = scene.T, target = (() => { const v = b.V.get(emu.target) || b.V.get(b.own); return pose3D(v, t) || ownPose || { p: [0, T.at(0, 0), 0] }; })(); let cam;
-  if (emu.cam === 'player' && ownPose) cam = playerCamera(t, ownPose.p);
+  const vi = countAt(b.views, t) - 1, seen = vi >= 0 && b.views[vi].id !== b.own ? pose3D(b.V.get(b.views[vi].id), t) : ownPose;
+  if (emu.cam === 'player' && seen) cam = playerCamera(t, seen.p);
   else if (emu.cam === 'free') {
     const c = emu.free, f = [Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)], r = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)], K = emu.keys, sp = (K.has('shift') ? 160 : 45) * dt, go = (d, s) => { for (let i = 0; i < 3; i++) c.pos[i] += d[i] * s * sp; };
     if (K.has('w')) go(f, 1); if (K.has('s')) go(f, -1); if (K.has('d')) go(r, 1); if (K.has('a')) go(r, -1); if (K.has('e')) go([0, 1, 0], 1); if (K.has('q')) go([0, 1, 0], -1);
