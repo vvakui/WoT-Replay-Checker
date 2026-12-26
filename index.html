@@ -3122,8 +3122,8 @@ async function decodePng(b){
 // Ground heights: one small zip per 100 m square, heights stored in millimetres
 async function loadTerrain(pk, space, step){
   const list = [], s16 = (h) => { const n = parseInt(h, 16); return n > 32767 ? n - 65536 : n; };
-  for (const k of pk.index.keys()) { const m = k.match(/^spaces\/([^/]+)\/([0-9a-f]{4})([0-9a-f]{4})o\.cdata_processed$/); if (m && m[1] === space) list.push({ k, x: s16(m[2]), z: s16(m[3]) }); }
-  if (!list.length) throw new Error('No terrain found for this map.');
+  for (const k of pk.index.keys()) { const m = k.match(/^spaces\/([^/]+)\/([0-9a-f]{4})([0-9a-f]{4})o\.cdata(?:_processed)?$/); if (m && m[1] === space) list.push({ k, x: s16(m[2]), z: s16(m[3]) }); }
+  if (!list.length) throw new Error('This map package has no ground in a format this page can read. It is probably from an older version of the game.');
   let done = 0, next = 0;
   const work = async () => { while (next < list.length) {
     const c = list[next++], b = await pk.read(c.k), inner = await zipIndex(new File([b], c.k)), e = inner.get('terrain2/heights');
@@ -4082,7 +4082,7 @@ function setupHud(){
   const info = mapInfo(b), gp = info && info.g && info.g[b.gameplay], token = emu.token; emu.mini = { bases: gp || null, box: (gp && gp.b) || (info && info.b) || guessBox(b), img: null, imgBox: null };
   mapPictureFor(b, emu.mini.box, emu.mini.bases).then(async ({ img, box }) => {
     // No picture stored: the game folder that is open anyway has one
-    if (!img && token === emu.token) try { const f = gameFolders[emu.game].files.get(b.map.toLowerCase() + '.pkg'), l = f ? await readMinimapsFromPackage(await f()) : [], m = l.find(x => x.name.toLowerCase() === b.map.toLowerCase()) || l[0]; if (m) { const u = URL.createObjectURL(await decodeDDS(m.dds)); img = await loadImage(u); URL.revokeObjectURL(u); box = (info && info.b) || emu.mini.box; } } catch (e) {}
+    if (!img && token === emu.token) try { const f = emu.pk.files.get(b.map.toLowerCase() + '.pkg'), l = f ? await readMinimapsFromPackage(await f()) : [], m = l.find(x => x.name.toLowerCase() === b.map.toLowerCase()) || l[0]; if (m) { const u = URL.createObjectURL(await decodeDDS(m.dds)); img = await loadImage(u); URL.revokeObjectURL(u); box = (info && info.b) || emu.mini.box; } } catch (e) {}
     if (token === emu.token) { emu.mini.img = img; emu.mini.imgBox = box; emu.hudKey = ''; wakeEmu(); }
   });
 }
@@ -4165,10 +4165,15 @@ async function startEmulator(){
   try {
     emuStep('Reading the replay…', .03);
     const b = await decodeBattle(file); if (token !== emu.token) return;
-    const pk = gameFolders[emu.game], names = [...pk.files.keys()], map = b.map.toLowerCase();
+    let pk = gameFolders[emu.game]; const map = b.map.toLowerCase(), own = [map + '.pkg', map + '_bin.pkg', map + '_hd.pkg'];
     emuStep('Opening the map…', .08);
-    for (const n of names) if (n === map + '.pkg' || n === map + '_bin.pkg' || n === map + '_hd.pkg') await pk.open(n);
-    if (!pk.has(`spaces/${map}/space.settings`)) return askGameFolder(`${b.map}.pkg isn't in that folder's packages, so this battle's map can't be loaded.`);
+    // Battles from before 1.0 were fought on the old maps, so the copy next to this page goes first there
+    const ancient = (b.version.match(/(\d+)\.\d+/) || [])[1] === '0', here = pk.files.has(map + '.pkg'), fromRepo = async () => { emuStep('Looking for this map in your repo…', .08); const r = await withRepoMap(pk, map); if (token === emu.token && r) { pk = r; emuStep('Downloading the map from your repo…', .1); } return !!r; };
+    if (ancient || !here) await fromRepo(); if (token !== emu.token) return;
+    for (const n of own) await pk.open(n); const ready = () => [...pk.index.keys()].some(k => k.startsWith(`spaces/${map}/`));
+    if (!ready() && !pk.repo && here && await fromRepo()) for (const n of own) await pk.open(n);
+    if (token !== emu.token) return; if (!ready()) return askGameFolder(`${b.map}.pkg is neither in your game folder nor in ${REPO_PACKAGES} next to this page, so this battle's map can't be loaded.`);
+    emu.pk = pk;
     const terrain = await loadTerrain(pk, map, s => { if (token === emu.token) emuStep('Building the ground…', .1 + s * .5); }); if (token !== emu.token) return;
     emuStep('Reading buildings and rocks…', .65);
     const ground = await pk.read(`spaces/${map}/global_am.dds`), bin = await pk.read(`spaces/${map}/space.bin`); if (token !== emu.token) return;
@@ -4187,6 +4192,54 @@ async function startEmulator(){
     setEmuCamera(b.cam.T.length ? 'player' : 'follow'); emuSay(''); setEmuPlaying(!emu.resume); emu.resume = 0;
   } catch (e) { if (token === emu.token) emuSay(`<h2>This battle can't be shown in 3D</h2><p>${escapeHtml(e.message)}</p>`); }
 }
+/* ============================= 3D: OLD MAPS KEPT NEXT TO THIS PAGE ============================= */
+
+// Maps that are no longer in the game can sit in res/packages next to this page. Only the parts
+// that are needed are downloaded. A big package may be split: name.pkg.001, name.pkg.002, ...
+const REPO_PACKAGES = 'res/packages/';
+class WebFile {
+  constructor(name, parts){ this.name = name; this.parts = parts; this.size = parts.reduce((s, p) => s + p.size, 0); this.blocks = new Map(); this.loaded = 0; }
+  static async part(url){
+    try {
+      const r = await fetch(url, { headers: { Range: 'bytes=0-15' } }); if (!r.ok) { if (r.body) r.body.cancel(); return null; }
+      if (r.status === 206) { const n = Number((r.headers.get('Content-Range') || '').split('/')[1]); await r.arrayBuffer(); return n > 0 ? { url, size: n } : null; }
+      if (/text\/html/.test(r.headers.get('Content-Type') || '')) { r.body.cancel(); return null; }
+      const all = new Uint8Array(await r.arrayBuffer()); return { url, size: all.length, all };   // this server only hands out whole files
+    } catch (e) { return null; }
+  }
+  static async find(name){
+    const one = await WebFile.part(REPO_PACKAGES + name); if (one) return new WebFile(name, [one]);
+    const parts = []; for (let i = 1; i < 100; i++) { const p = await WebFile.part(REPO_PACKAGES + name + '.' + String(i).padStart(3, '0')); if (!p) break; parts.push(p); } return parts.length ? new WebFile(name, parts) : null;
+  }
+  // Pieces of 1 MB, neighbours fetched together and kept, because a map is read in thousands of small bits
+  async piece(p, a, b){ if (p.all) return p.all.subarray(a, b); for (let k = 0; ; k++) { try { const r = await fetch(p.url, { headers: { Range: `bytes=${a}-${b - 1}` } }); if (r.status !== 206) throw new Error('The server did not send part of ' + this.name); const d = new Uint8Array(await r.arrayBuffer()); if (d.length !== b - a) throw new Error('The download of ' + this.name + ' was cut short'); this.loaded += d.length; return d; } catch (e) { if (k > 1) throw e; await new Promise(q => setTimeout(q, 400 * (k + 1))); } } }
+  async range(a, b){ const out = new Uint8Array(b - a); let at = 0; const jobs = []; for (const p of this.parts) { const s = Math.max(a, at), e = Math.min(b, at + p.size), base = at; if (e > s) jobs.push(this.piece(p, s - base, e - base).then(d => out.set(d, s - a))); at += p.size; } await Promise.all(jobs); return out; }
+  slice(a, b){ return { arrayBuffer: () => this.get(Math.max(0, a), Math.min(this.size, b)) }; }
+  async get(a, b){
+    const M = 1 << 20, first = Math.floor(a / M), last = Math.floor(Math.max(a, b - 1) / M); if (b <= a) return new ArrayBuffer(0);
+    for (let i = first; i <= last; i++) if (!this.blocks.has(i)) { const at = i; let j = i; while (j < last && !this.blocks.has(j + 1) && j - i < 15) j++; const whole = this.range(i * M, Math.min(this.size, (j + 1) * M)); for (let k = i; k <= j; k++) { const q = whole.then(d => d.slice((k - at) * M, (k - at + 1) * M)); q.catch(() => this.blocks.delete(k)); this.blocks.set(k, q); } i = j; }
+    const out = new Uint8Array(b - a), mine = []; for (let i = first; i <= last; i++) { const q = this.blocks.get(i); mine.push(q); this.blocks.delete(i); this.blocks.set(i, q); }
+    for (let i = first; i <= last; i++) { const d = await mine[i - first], s = Math.max(a, i * M), e = Math.min(b, i * M + d.length); out.set(d.subarray(s - i * M, e - i * M), s - a); }
+    while (this.blocks.size > 160) this.blocks.delete(this.blocks.keys().next().value); return out.buffer;
+  }
+}
+// What lies in that folder. GitHub can list it; anywhere else the map's own file names are tried.
+let repoList = null;
+function listRepo(){
+  if (!repoList) repoList = (async () => { const h = location.hostname.match(/^([\w-]+)\.github\.io$/i); if (!h) return null; const first = location.pathname.split('/')[1] || '', repo = first && !/\.html?$/i.test(first) ? first : h[0];
+    try { const r = await fetch(`https://api.github.com/repos/${h[1]}/${repo}/contents/${REPO_PACKAGES.slice(0, -1)}`); if (!r.ok) return null; const l = await r.json(); return Array.isArray(l) ? l.filter(f => f.type === 'file').map(f => f.name) : null; } catch (e) { return null; } })();
+  return repoList;
+}
+// The game's packages plus this map's from the repo, which come first. null if the repo doesn't have it.
+async function withRepoMap(pk, map){
+  const list = await listRepo(), real = (n) => { const q = list && list.find(f => f.toLowerCase() === n || f.toLowerCase() === n + '.001'); return q ? q.replace(/\.001$/, '') : n; }, found = new Map(); let bytes = 0;
+  for (const n of [map + '.pkg', map + '_bin.pkg', map + '_hd.pkg']) { const f = await WebFile.find(real(n)); if (f) { found.set(n, async () => f); bytes += f.size; } else if (n === map + '.pkg') return null; }
+  const files = new Map(found); for (const [n, f] of pk.files) if (!files.has(n) && !n.startsWith(map + '_') && n !== map + '.pkg') files.set(n, f);
+  // Other old packages there (shared pictures, for example) are searched last
+  for (const n of new Set((list || []).filter(f => /\.pkg(\.001)?$/i.test(f) && !/^\d/.test(f)).map(f => f.replace(/\.001$/, '')))) files.set('x_repo_' + n.toLowerCase(), async () => await WebFile.find(n) || new File([], n));
+  const out = new GamePackages(files, pk.loose); out.whole = pk.whole; out.repo = [...found.keys()]; return out;
+}
+
 function askGameFolder(note){
   const name = emu.game === 'wg' ? 'World of Tanks' : 'Mir Tankov', direct = 'showDirectoryPicker' in window;
   emuSay(`<h2>Where is ${name} installed?</h2>${note ? `<p>${escapeHtml(note)}</p>` : ''}<p>Everything is read from your own game files. Choose the <code>res</code> folder inside your ${name} folder. Nothing is uploaded or changed.</p>
@@ -4341,7 +4394,7 @@ $('emuSeek').addEventListener('change', (e) => e.target.blur());
 $('emuCam').addEventListener('change', (e) => { setEmuCamera(e.target.value); e.target.blur(); });
 document.querySelector('.emu-row').addEventListener('click', (e) => { const b = e.target.closest('[data-jump]'); if (!b || !emu.b) return; seekEmu(b.dataset.jump === 'start' ? 0 : emu.t + Number(b.dataset.jump)); b.blur(); });
 $('emuRes').addEventListener('click', async () => { $('emuShow').open = false; emu.resume = Math.max(.01, emu.t); delete gameFolders[emu.game]; setEmuPlaying(false); askGameFolder(); });
-$('emuShow').addEventListener('toggle', () => { const pk = gameFolders[emu.game]; $('emuResNote').textContent = !pk ? '' : pk.whole ? `Reading the whole res folder: ${pk.files.size} packages and ${pk.loose.size} separate files.` : 'Reading the packages folder only. Choose res to include the files next to it.'; });
+$('emuShow').addEventListener('toggle', () => { const pk = emu.b && emu.pk || gameFolders[emu.game]; $('emuResNote').textContent = (pk && pk.repo ? `This map comes from your repo: ${pk.repo.join(', ')}. ` : '') + (!pk ? '' : pk.whole ? `Reading the whole res folder: ${pk.files.size} packages and ${pk.loose.size} separate files.` : 'Reading the packages folder only. Choose res to include the files next to it.'); });
 $('emuFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else if ($('emu').requestFullscreen) $('emu').requestFullscreen().catch(() => {}); $('emuFull').blur(); });
 for (const id of ['emuAllies', 'emuEnemies']) $(id).addEventListener('click', (e) => { const r = e.target.closest('button'); if (r) { followTank(Number(r.dataset.id)); r.blur(); } });
 $('emuMap').addEventListener('click', (e) => {
