@@ -288,6 +288,54 @@
     color:var(--text-faint);text-align:center;line-height:1.7;
   }
 
+  /* ---- Replay player ---- */
+  .medal-detail-row .replay-bar{margin-bottom:10px;}
+  #replayPlayer{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;padding:12px 18px 14px;gap:10px;}
+  #replayPlayer.show{display:flex;}
+  .rp-head{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;}
+  .rp-head h2{font-family:'Oswald',sans-serif;font-weight:600;font-size:20px;margin:0;}
+  .rp-head .rp-meta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .rp-message{margin:auto;max-width:560px;text-align:center;color:var(--text-dim);line-height:1.6;font-size:14px;}
+  .rp-message h2{font-family:'Oswald',sans-serif;font-weight:500;color:var(--text);margin:0 0 8px;}
+  .rp-message code{overflow-wrap:anywhere;}
+  .rp-stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,560px);gap:18px;}
+  .rp-left{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  #rpMapHolder{position:relative;} #rpMapHolder canvas,#rpGraph{display:block;}
+  #rpGraph{cursor:pointer;touch-action:none;}
+  #rpSeek{width:100%;margin:4px 0 6px;accent-color:var(--brass);display:block;}
+  .rp-controls{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .rp-controls label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .rp-controls select{padding:5px 6px;}
+  #rpPlay{min-width:84px;justify-content:center;}
+  #rpClock{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums;}
+  .rp-side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;}
+  .rp-side > *{flex-shrink:0;}
+  .rp-score{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;}
+  #rpScore{font-family:'Oswald',sans-serif;font-size:30px;line-height:1;display:flex;gap:8px;font-variant-numeric:tabular-nums;}
+  #rpScore i{font-style:normal;color:var(--text-faint);} #rpScore .a{color:var(--win);} #rpScore .e{color:var(--loss);}
+  .rp-total{font-family:'IBM Plex Mono',monospace;font-size:12.5px;} .rp-total.e{text-align:right;}
+  .rp-total div{height:7px;background:var(--panel-2);border-radius:2px;margin-top:5px;overflow:hidden;display:flex;}
+  .rp-total.a div{justify-content:flex-end;} .rp-total i{display:block;background:var(--win);} .rp-total.e i{background:var(--loss);}
+  .rp-stats{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+  .rp-stats div{background:var(--panel);padding:8px 10px;} .rp-stats span{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);}
+  .rp-stats b{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;} .rp-stats small{font-size:12px;color:var(--text-dim);font-weight:400;}
+  .rp-rosters{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .rp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 7px;width:100%;background:none;border:none;color:var(--text);text-align:left;padding:3px 6px;cursor:pointer;font-family:'Inter',sans-serif;font-size:12.5px;border-radius:3px;}
+  .rp-row:hover,.rp-row.focus{background:var(--panel-2);} .rp-row.own .rp-tank{color:var(--brass);font-weight:600;}
+  .rp-tank{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .rp-kills{color:var(--brass);} .rp-kills,.rp-hp{font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+  .rp-hp{min-width:32px;text-align:right;} .rp-bar{grid-column:1/-1;height:3px;background:var(--panel-2);margin-top:2px;} .rp-bar i{display:block;height:100%;background:var(--win);}
+  #rpEnemies .rp-bar i{background:var(--loss);} .rp-row.hidden-now{opacity:.6;} .rp-row.dead{opacity:.38;} .rp-row.dead .rp-tank{text-decoration:line-through;}
+  .rp-side > .rp-feed{flex:1 0 90px;min-height:90px;overflow:auto;border-top:1px solid var(--line);padding-top:6px;}
+  .rp-feed button{display:block;width:100%;background:none;border:none;text-align:left;color:var(--win);font-family:'Inter',sans-serif;font-size:12.5px;padding:3px 6px;cursor:pointer;border-radius:3px;}
+  .rp-feed button:hover{background:var(--panel-2);} .rp-feed .bad{color:var(--loss);} .rp-feed .kill{font-weight:600;}
+  .rp-feed span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);margin-right:9px;font-weight:400;}
+  .rp-maphelp{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--text-dim);line-height:1.5;}
+  .rp-maphelp p{margin:0 0 8px;} .rp-maphelp .btn{margin-right:8px;}
+  #rpNote:empty{display:none;}
+  @media (max-width:980px){
+    #replayPlayer{overflow:auto;} .rp-stage{flex:none;grid-template-columns:minmax(0,1fr);} .rp-side > .rp-feed{max-height:260px;}
+  }
+
   @media (max-width:640px){
     h1{font-size:26px;}
     .search{max-width:none;}
@@ -401,6 +449,50 @@
 
   <footer id="footerNote"></footer>
 </div>
+
+<div id="replayPlayer" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+  <div class="rp-head">
+    <h2 id="rpTitle"></h2><span id="rpResult"></span><span class="rp-meta" id="rpMeta"></span>
+    <span class="spacer"></span><button class="btn ghost small" id="rpClose">Close</button>
+  </div>
+  <div class="rp-message" id="rpMessage" style="display:none;"></div>
+  <div class="rp-stage" id="rpStage" style="display:none;">
+    <div class="rp-left">
+      <div id="rpMapHolder"><canvas id="rpMap"></canvas></div>
+      <div id="rpBelow">
+        <canvas id="rpGraph" title="Lead in known hit points. Dots are destroyed tanks. Click to jump."></canvas>
+        <input type="range" id="rpSeek" min="0" max="100" step="0.1" value="0" aria-label="Battle time">
+        <div class="rp-controls">
+          <button class="btn small" id="rpPlay">Play</button><span id="rpClock"></span>
+          <label>Speed <select id="rpSpeed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+          <label><input type="checkbox" id="rpNames" checked> Names</label>
+          <label><input type="checkbox" id="rpShots" checked> Shots</label>
+          <label><input type="checkbox" id="rpTrails"> Trails</label>
+          <label title="50 m, 445 m (maximum spotting) and 564 m (tanks are drawn)"><input type="checkbox" id="rpRanges"> Range circles</label>
+        </div>
+      </div>
+    </div>
+    <div class="rp-side">
+      <div class="rp-score">
+        <div class="rp-total a"><span id="rpHpA"></span><div><i id="rpBarA"></i></div></div>
+        <div id="rpScore"></div>
+        <div class="rp-total e"><span id="rpHpE"></span><div><i id="rpBarE"></i></div></div>
+      </div>
+      <div class="rp-stats" id="rpStats"></div>
+      <div class="hint" id="rpNote"></div>
+      <div class="rp-maphelp" id="rpMapHelp" style="display:none;">
+        <p><b>Want the real map behind this?</b> Pick the <code>packages</code> folder, found inside <code>res</code> in your <span id="rpGame">Mir Tankov</span> folder. The map pictures are read from there once and kept in this browser. Nothing is uploaded.</p>
+        <label class="btn small" for="rpMapFiles">Add map pictures</label><button class="btn ghost small" id="rpMapZip" style="display:none;" title="Unzip it next to index.html on your site, and every visitor gets the maps">Download maps.zip for the website</button>
+        <span id="rpMapStatus" role="status"></span>
+        <input type="file" id="rpMapFiles" webkitdirectory directory multiple>
+      </div>
+      <div class="rp-rosters"><div id="rpAllies"></div><div id="rpEnemies"></div></div>
+      <div class="rp-feed" id="rpFeed"></div>
+    </div>
+  </div>
+  <input type="file" id="rpFile" accept=".mtreplay,.wotreplay">
+</div>
+
 
 <script>
 // Captured before anything renders, so "Download This App" always saves a
@@ -1012,6 +1104,8 @@ tableHead.addEventListener('click', (e) => {
   renderTable();
 });
 tableBody.addEventListener('click', (e) => {
+  const play = e.target.closest('.load-replay');
+  if (play) return openReplay(play.dataset.key);
   const tr = e.target.closest('tr'); if (!tr) return;
   if (tr.classList.contains('replay-row')) {
     const key = tr.dataset.key;
@@ -1068,6 +1162,7 @@ async function handleFiles(rawFiles){
   if (files.length === 0){ fileStatus.textContent = 'No .wotreplay / .mtreplay files found in that folder.'; return; }
 
   busy = true;
+  files.forEach(f => fileByKey.set(fileCacheKey(f), f));
   $('selectBtn').style.pointerEvents = 'none'; $('selectBtn').style.opacity = '.5';
   hideBanner();
   emptyState.style.display = 'none';
@@ -1431,8 +1526,8 @@ function renderTable(keepScroll, keepPage){
   for (const row of rows) {
     if (isAll) {
       const key = row.cacheKey || (row.fileName + '|' + row.dateTimeSort);
-      html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show medals">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
-      if (expandedMedalRows.has(key)) html.push(`<tr class="medal-detail-row"><td colspan="${span}">${renderMedalDetail(row)}</td></tr>`);
+      html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show medals and the replay">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
+      if (expandedMedalRows.has(key)) html.push(`<tr class="medal-detail-row"><td colspan="${span}">${renderMedalDetail(row, key)}</td></tr>`);
     } else {
       html.push(`<tr class="agg-row clickable" data-label="${escapeHtml(row.label)}" title="Show these battles">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
     }
@@ -1441,7 +1536,10 @@ function renderTable(keepScroll, keepPage){
   if (keepScroll) $('tableWrap').scrollTop = 0;
 }
 
-function renderMedalDetail(row){
+function renderMedalDetail(row, key){
+  return `<div class="replay-bar"><button class="btn small load-replay" data-key="${escapeHtml(key)}">Load replay</button></div>` + renderMedalList(row);
+}
+function renderMedalList(row){
   const medals = row.medals || [];
   if (!row.hasResult) return '<div class="medal-detail-empty">Incomplete replay: no battle results recorded.</div>';
   if (medals.length === 0) return '<div class="medal-detail-empty">No medals earned this battle.</div>';
@@ -1502,6 +1600,847 @@ function renderCell(row, col){
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+
+/* ============================= REPLAY DECODING ============================= */
+// After the JSON blocks a replay holds the battle itself: every network message
+// the game client received, zlib-compressed and then Blowfish-encrypted with a
+// fixed key. Message numbers shift between game versions, so the messages needed
+// here are recognised by their shape instead of by hard-coded numbers.
+
+const REPLAY_KEY = [0xDE,0x72,0xBE,0xA0,0xDE,0x04,0xBE,0xB1,0xDE,0xFE,0xBE,0xEF,0xDE,0xAD,0xBE,0xEF];
+let blowfishTables = null;
+
+// Blowfish's starting tables are simply the binary digits of pi (Machin's formula).
+function piWords(count){
+  const bits = BigInt(count * 32 + 64), one = 1n << bits;
+  const arctanInv = (x) => {
+    let term = one / x, sum = term, n = 3n, sign = -1n;
+    const x2 = x * x;
+    while (term) { term /= x2; sum += sign * (term / n); sign = -sign; n += 2n; }
+    return sum;
+  };
+  const pi = 4n * (4n * arctanInv(5n) - arctanInv(239n));
+  const hex = ((pi - 3n * one) >> 64n).toString(16).padStart(count * 8, '0');
+  const out = new Uint32Array(count);
+  for (let i = 0; i < count; i++) out[i] = parseInt(hex.substr(i * 8, 8), 16);
+  return out;
+}
+function getBlowfish(){
+  if (blowfishTables) return blowfishTables;
+  const words = piWords(18 + 1024);
+  const P = words.slice(0, 18), S = words.slice(18);
+  for (let i = 0, k = 0; i < 18; i++) {
+    let w = 0;
+    for (let j = 0; j < 4; j++) { w = (w << 8) | REPLAY_KEY[k]; k = (k + 1) % REPLAY_KEY.length; }
+    P[i] ^= w;
+  }
+  let l = 0, r = 0;
+  const step = () => {
+    for (let i = 0; i < 16; i += 2) {
+      l ^= P[i];     r ^= ((S[l >>> 24] + S[256 + (l >>> 16 & 255)] ^ S[512 + (l >>> 8 & 255)]) + S[768 + (l & 255)]) | 0;
+      r ^= P[i + 1]; l ^= ((S[r >>> 24] + S[256 + (r >>> 16 & 255)] ^ S[512 + (r >>> 8 & 255)]) + S[768 + (r & 255)]) | 0;
+    }
+    const t = l ^ P[16]; l = r ^ P[17]; r = t;
+  };
+  for (const T of [P, S]) for (let i = 0; i < T.length; i += 2) { step(); T[i] = l; T[i + 1] = r; }
+  return (blowfishTables = { P, S });
+}
+function decryptReplay(bytes){
+  const { P, S } = getBlowfish();
+  const n = bytes.length & ~7;
+  const src = new DataView(bytes.buffer, bytes.byteOffset, n);
+  const out = new Uint8Array(n), dst = new DataView(out.buffer);
+  let pl = 0, pr = 0;   // every block is also XORed with the previous plain block
+  for (let o = 0; o < n; o += 8) {
+    let l = src.getInt32(o), r = src.getInt32(o + 4);
+    for (let i = 17; i > 1; i -= 2) {
+      l ^= P[i];     r ^= ((S[l >>> 24] + S[256 + (l >>> 16 & 255)] ^ S[512 + (l >>> 8 & 255)]) + S[768 + (l & 255)]) | 0;
+      r ^= P[i - 1]; l ^= ((S[r >>> 24] + S[256 + (r >>> 16 & 255)] ^ S[512 + (r >>> 8 & 255)]) + S[768 + (r & 255)]) | 0;
+    }
+    pl ^= r ^ P[0]; pr ^= l ^ P[1];
+    dst.setInt32(o, pl); dst.setInt32(o + 4, pr);
+  }
+  return out;
+}
+// Keeps whatever was unpacked before an error, so a cut-off replay still plays.
+async function inflate(bytes, format){
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader();
+  const parts = []; let size = 0;
+  try {
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); size += value.length; }
+  } catch (e) { if (!size) throw e; }
+  const out = new Uint8Array(size);
+  let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+// Just enough of Python's pickle format for flat tuples of numbers.
+function unpickleTuple(b){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length), st = [];
+  for (let i = 2; i < b.length;) {
+    const op = b[i++];
+    if (op === 0x4b) st.push(b[i++]);
+    else if (op === 0x4d) { st.push(dv.getUint16(i, true)); i += 2; }
+    else if (op === 0x4a) { st.push(dv.getInt32(i, true)); i += 4; }
+    else if (op === 0x47) { st.push(dv.getFloat64(i)); i += 8; }
+    else if (op === 0x8a) { const n = b[i++]; let v = 0; for (let k = n - 1; k >= 0; k--) v = v * 256 + b[i + k]; st.push(v); i += n; }
+    else if (op === 0x88 || op === 0x89) st.push(op === 0x88 ? 1 : 0);
+    else if (op === 0x4e) st.push(null);
+    else if (op === 0x71) i++;
+    else if (op === 0x28) { /* mark */ }
+    else if (op === 0x74 || (op >= 0x85 && op <= 0x87) || op === 0x2e) return st;
+    else return null;
+  }
+  return st;
+}
+
+async function decodeBattle(file){
+  const raw = new Uint8Array(await file.arrayBuffer());
+  const rdv = new DataView(raw.buffer);
+  const nBlocks = rdv.getUint32(4, true);
+  if (nBlocks < 1 || nBlocks > 4) throw new Error('This file does not look like a replay.');
+  let o = 8; const blocks = [];
+  for (let i = 0; i < nBlocks; i++) {
+    const len = rdv.getUint32(o, true); o += 4;
+    blocks.push(JSON.parse(utf8.decode(raw.subarray(o, o + len)))); o += len;
+  }
+  if (raw.length < o + 24) throw new Error('This replay has no recorded battle in it.');
+  const packed = rdv.getUint32(o + 4, true); o += 8;
+  let data;
+  try {
+    const plain = decryptReplay(raw.subarray(o));
+    data = await inflate(plain.subarray(0, packed > 0 && packed <= plain.length ? packed : plain.length), 'deflate');
+  } catch (e) { throw new Error('The battle recording in this replay could not be unpacked.'); }
+  const b = buildBattle(blocks, data);
+  b.wg = isWargaming(blocks[0], file.name);
+  return b;
+}
+
+function buildBattle(blocks, data){
+  const start = blocks[0], vehInfo = start.vehicles || {};
+  const res = Array.isArray(blocks[1]) ? blocks[1][0] : (blocks[1] || null);
+  const ids = Object.keys(vehInfo).map(Number).sort((a, b) => a - b);
+  if (!ids.length) throw new Error('This replay does not list the tanks in the battle.');
+  const V = new Map(ids.map(id => {
+    const i = vehInfo[id];
+    return [id, { id, name: i.name || '', tank: prettyVehicleName(String(i.vehicleType || '').replace(':', '-')), team: i.team, max: i.maxHealth || 0,
+      T: [], X: [], Z: [], Y: [], gunT: [], gunA: [], visT: [], visS: [], hpT: [], hp: [], deadAt: Infinity }];
+  }));
+
+  /* --- Pass 1: read all messages, grouping the ones that need recognising --- */
+  const dv = new DataView(data.buffer, data.byteOffset, data.length);
+  const msgs = new Map();              // 'P7' tank property, 'M3' tank method, 'A66' player method
+  const moves = [], areas = [];
+  let t0 = null, tEnd = null, last = 0, clock = 0;
+  const attached = new Map();
+  for (let p = 0; p + 12 <= data.length;) {
+    const size = dv.getUint32(p, true), type = dv.getUint32(p + 4, true), t = dv.getFloat32(p + 8, true);
+    const d = p + 12;
+    if (type === 0xffffffff || d + size > data.length) break;
+    clock = Math.max(clock, t); last = clock;
+    if (type === 0x0a && size >= 44) {
+      const id = dv.getUint32(d, true);
+      if (V.has(id)) moves.push(d, t);
+      else { const on = dv.getUint32(d + 4, true); if (V.has(on)) attached.set(on, (attached.get(on) || 0) + 1); }
+    } else if ((type === 7 || type === 8) && size >= 12) {
+      const id = dv.getUint32(d, true), tank = V.has(id);
+      const len = Math.min(dv.getUint32(d + 8, true), size - 12);
+      if (type === 8 || tank) {
+        const k = (type === 7 ? 'P' : tank ? 'M' : 'A') + dv.getUint32(d + 4, true);
+        let g = msgs.get(k); if (!g) msgs.set(k, g = []);
+        g.push({ t, id, o: d + 12, n: len });
+      }
+    } else if ((type === 4 || type === 5) && size >= 4) {
+      const id = dv.getUint32(d, true);
+      if (V.has(id)) areas.push({ t, id, enter: type === 5, o: d, n: size });
+    } else if (type === 0x16 && size >= 4) {
+      const period = dv.getUint32(d, true);
+      if (period === 3 && t0 === null) t0 = t;
+      if (period === 4 && tEnd === null) tEnd = t;
+    }
+    p = d + size;
+  }
+  if (!moves.length) throw new Error('No tank movements were found in this replay.');
+  if (t0 === null) t0 = 0;
+
+  const own = [...attached].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || ids.find(id => vehInfo[id].name === start.playerName);
+  if (!own) throw new Error('Your own tank could not be found in this replay.');
+  const myTeam = V.get(own).team;
+
+  // Picks the message kind whose contents pass `test` most often.
+  const recognise = (prefix, minShare, minCount, test) => {
+    let best = null, bestN = 0;
+    for (const [k, g] of msgs) {
+      if (k[0] !== prefix || g.length < minCount) continue;
+      let ok = 0; for (const m of g) if (test(m)) ok++;
+      if (ok / g.length >= minShare && ok > bestN) { best = k; bestN = ok; }
+    }
+    return best ? msgs.get(best) : [];
+  };
+  const u32 = (x) => dv.getUint32(x, true), u16 = (x) => dv.getUint16(x, true), i16 = (x) => dv.getInt16(x, true), f32 = (x) => dv.getFloat32(x, true);
+  const maxHp = Math.max(...ids.map(id => V.get(id).max), 1);
+
+  const health = recognise('M', .95, 1, m => {
+    if (m.n !== 9 && m.n !== 7) return false;
+    const by = u32(m.o + m.n - 5), hp = i16(m.o);
+    return (by === 0 || V.has(by)) && hp > -50 && hp <= maxHp * 1.5 && (m.n === 7 || i16(m.o + 2) >= hp);
+  });
+  const arena = recognise('A', .5, 5, m => m.n > 8 && data[m.o] < 64 && data[m.o + 1] === m.n - 2 &&
+    ((data[m.o + 2] === 0x80 && data[m.o + 3] === 2) || (data[m.o + 2] === 0x78 && data[m.o + 3] === 0x9c)));
+  const farPos = recognise('A', 1, 5, m => {
+    const n = data[m.o];
+    if (m.n !== 2 + 5 * n || data[m.o + 1 + n] !== 2 * n) return false;
+    for (let i = 0; i < n; i++) if (data[m.o + 1 + i] >= ids.length) return false;
+    return true;
+  });
+  const okPoint = (o) => Math.abs(f32(o)) < 2500 && Math.abs(f32(o + 8)) < 2500;
+  const tracers = recognise('A', .95, 1, m => m.n >= 42 && m.n < 80 && V.has(u32(m.o)) && okPoint(m.o + 10) && Math.hypot(f32(m.o + 22), f32(m.o + 30)) > 1);
+  const guns = recognise('P', 1, 200, m => m.n === 2 && u16(m.o) > 1100);
+  const gunsAll = guns.length ? guns : recognise('P', 1, 500, m => m.n === 2);
+
+  /* --- Pass 2: turn them into a timeline, in battle seconds --- */
+  const T = (t) => t - t0;
+  // Visibility: tanks near you are sent in full, far ones as short position lists.
+  const near = new Set(), far = new Set();
+  const setVis = (id, t) => {
+    const v = V.get(id), s = near.has(id) || far.has(id);
+    if (v.visS.length ? v.visS[v.visS.length - 1] !== s : s) { v.visT.push(t); v.visS.push(s); }
+  };
+  const healthProp = (() => {   // the property that changes together with the health message
+    const seen = new Set(health.map(m => m.id + ':' + i16(m.o)));
+    let best = -1, n = 0;
+    for (const [k, g] of msgs) {
+      if (k[0] !== 'P' || g[0].n !== 2) continue;
+      const hit = g.filter(m => seen.has(m.id + ':' + i16(m.o))).length;
+      if (hit > n && hit / g.length > .8) { best = +k.slice(1); n = hit; }
+    }
+    return best;
+  })();
+  const stream = [];
+  for (let i = 0; i < moves.length; i += 2) stream.push({ t: moves[i + 1], k: 0, o: moves[i] });
+  for (const a of areas) stream.push({ t: a.t, k: 1, a });
+  for (const m of farPos) stream.push({ t: m.t, k: 2, m });
+  stream.sort((a, b) => a.t - b.t);
+  const addHp = (v, t, hp) => {
+    hp = Math.max(0, hp);
+    if (v.hp.length && v.hp[v.hp.length - 1] === hp) return;
+    v.hpT.push(t); v.hp.push(hp);
+  };
+  const enterHp = [];
+  for (const e of stream) {
+    const t = T(e.t);
+    if (e.k === 0) {
+      const v = V.get(u32(e.o)), n = v.T.length;
+      if (n && t - v.T[n - 1] < .09) continue;
+      v.T.push(t); v.X.push(f32(e.o + 8)); v.Z.push(f32(e.o + 16)); v.Y.push(f32(e.o + 32));
+    } else if (e.k === 1) {
+      const { id, enter, o, n } = e.a;
+      if (enter) {
+        near.add(id);
+        // The "tank appeared" message carries its current hit points.
+        if (healthProp > 2) for (let q = o + 37; q < Math.min(o + 72, o + n - 6); q++) {
+          if (data[q] === healthProp - 1 && data[q + 3] === healthProp && u16(q + 4) <= V.get(id).max && u16(q + 4) > 0) { enterHp.push({ t, id, hp: u16(q + 4) }); break; }
+        }
+      } else near.delete(id);
+      setVis(id, t);
+    } else {
+      const m = e.m, n = data[m.o], was = [...far];
+      far.clear();
+      for (let i = 0; i < n; i++) {
+        const id = ids[data[m.o + 1 + i]], v = V.get(id);
+        far.add(id);
+        if (near.has(id)) continue;
+        const x = i16(m.o + 2 + n + i * 4), z = i16(m.o + 4 + n + i * 4), k = v.T.length - 1;
+        let yaw = k >= 0 ? v.Y[k] : 0;
+        if (k >= 0 && Math.hypot(x - v.X[k], z - v.Z[k]) > 4) yaw = Math.atan2(x - v.X[k], z - v.Z[k]);
+        v.T.push(t); v.X.push(x); v.Z.push(z); v.Y.push(yaw);
+      }
+      for (const id of new Set([...was, ...far])) setVis(id, t);
+    }
+  }
+  for (const m of gunsAll) {
+    const v = V.get(m.id);
+    v.gunT.push(T(m.t)); v.gunA.push(((u16(m.o) >> 6) & 1023) / 1024 * 2 * Math.PI - Math.PI);
+  }
+
+  // Kills and base capture
+  const kills = [], caps = [];
+  for (const m of arena) {
+    const kind = data[m.o];
+    if ((kind !== 6 && kind !== 8) || data[m.o + 2] !== 0x80) continue;
+    const a = unpickleTuple(data.subarray(m.o + 2, m.o + m.n));
+    if (!a) continue;
+    if (kind === 6 && V.has(a[0])) {
+      const v = V.get(a[0]);
+      if (v.deadAt < Infinity) continue;
+      v.deadAt = T(m.t);
+      kills.push({ t: T(m.t), victim: a[0], killer: V.has(a[1]) ? a[1] : 0, reason: a[3] || 0 });
+    } else if (kind === 8 && a.length >= 3) caps.push({ t: T(m.t), team: a[0], base: a[1], pts: a[2] });
+  }
+
+  // Hit points and damage, merged in time order
+  const hits = health.map(m => ({ t: T(m.t), id: m.id, hp: i16(m.o), old: m.n === 9 ? i16(m.o + 2) : null, by: u32(m.o + m.n - 5), reason: data[m.o + m.n - 1] }));
+  const dmg = [];
+  for (const id of ids) { const v = V.get(id); v.hpT.push(-1e9); v.hp.push(v.max); }
+  [...hits, ...enterHp, ...kills.map(k => ({ t: k.t, id: k.victim, hp: 0 }))].sort((a, b) => a.t - b.t).forEach(h => {
+    const v = V.get(h.id);
+    if (h.by !== undefined) {
+      const amt = Math.max(0, h.old === null ? v.hp[v.hp.length - 1] : h.old) - Math.max(0, h.hp);
+      if (amt > 0) dmg.push({ t: h.t, target: h.id, from: h.by, amt, reason: h.reason, hp: Math.max(0, h.hp) });
+    }
+    else if (!v.revealed && h.hp < v.hp[v.hp.length - 1]) v.revealed = h.t;
+    addHp(v, h.t, h.hp);
+  });
+  // Your damage to a tank that was out of view isn't in the recording. The battle
+  // results say how much is missing per tank, so add it when that tank next turned up
+  // with fewer hit points, or was destroyed.
+  const personal = res && res.personal && Object.entries(res.personal).filter(([k, v]) => k !== 'avatar' && v && v.details).map(e => e[1])[0];
+  const lastT = T(last), end = tEnd !== null ? T(tEnd) : (res && res.common && res.common.duration) || lastT;
+  if (personal) for (const k in personal.details) {
+    const id = Number((k.match(/\d+/) || [])[0]), v = V.get(id);
+    if (!v || v.team === myTeam) continue;
+    const seen = dmg.reduce((s, x) => s + (x.from === own && x.target === id ? x.amt : 0), 0);
+    const miss = (personal.details[k].damageDealt || 0) - seen;
+    if (miss > 0) dmg.push({ t: Math.min(v.revealed || Infinity, v.deadAt, end), target: id, from: own, amt: miss, reason: 0, unseen: true });
+  }
+  dmg.sort((a, b) => a.t - b.t);
+
+  // Shots: start from the tracer, end from the message that ends the same shot
+  const shotIds = new Set(tracers.map(m => u32(m.o + 4))), ends = new Map();
+  for (const [k, g] of msgs) {
+    if (k[0] !== 'A' || g === tracers) continue;
+    const hit = g.filter(m => m.n >= 16 && shotIds.has(u32(m.o))).length;
+    if (hit < 3 || hit / g.length < .7) continue;
+    for (const m of g) {
+      const at = m.o + (m.n === 16 ? 4 : 6);
+      if (m.n >= 16 && okPoint(at) && !ends.has(u32(m.o))) ends.set(u32(m.o), { t: T(m.t), x: f32(at), z: f32(at + 8) });
+    }
+  }
+  const shots = tracers.map(m => {
+    const s = { t: T(m.t), by: u32(m.o), x: f32(m.o + 10), z: f32(m.o + 18) }, e = ends.get(u32(m.o + 4));
+    if (e && e.t >= s.t - .1) { s.x2 = e.x; s.z2 = e.z; s.known = true; }
+    else { const vx = f32(m.o + 22), vz = f32(m.o + 30), l = Math.hypot(vx, vz); s.x2 = s.x + vx / l * 90; s.z2 = s.z + vz / l * 90; }
+    return s;
+  });
+
+  // Lead in hit points, once per second
+  const len = Math.max(1, Math.ceil(end)), lead = new Float32Array(len + 1);
+  for (const v of V.values()) {
+    const sign = v.team === myTeam ? 1 : -1; let k = 0;
+    for (let s = 0; s <= len; s++) { while (k + 1 < v.hpT.length && v.hpT[k + 1] <= s) k++; lead[s] += sign * v.hp[k]; }
+  }
+  return { map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
+    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots, lead, end, partial: !health.length || !arena.length };
+}
+
+/* ============================= MAP PICTURES ============================= */
+// The minimap pictures belong to the game, so they aren't part of this page. They come
+// from (1) this browser, after reading them once from the game folder, or (2) a "maps"
+// folder next to this page. Without either, a plain grid is shown.
+
+// b: map area [west, south, east, north] in metres; g: per battle type, base positions
+// by team, c = neutral base, m = separate minimap picture, b = different area.
+const MAPS = {"01_karelia":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[398,403]],"2":[[-401,-400]]},"domination":{"c":[[-284,227]]},"assault":{"1":[[-279,213]]},"assault2":{"m":"mmap_comp7","1":[[44,445],[-375,157]]},"comp7":{"m":"mmap_comp7","1":[[44,445],[-375,157]]},"bob":{"b":[-500,-350,350,500],"m":"mmap_comp7","c":[[-242,246]]}}},"01_karelia_ny":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[398,403]],"2":[[-401,-400]]},"domination":{"c":[[-284,227]]},"assault":{"1":[[-279,213]]},"comp7":{"1":[[44,445],[-375,157]]}}},"02_malinovka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[76,-392]],"2":[[-372,108]]},"domination":{"c":[[-44,-87]]},"comp7":{"m":"mmap_comp7","1":[[254,212],[-336,-65]]},"bob":{"b":[-300,-300,500,500],"m":"mmap_comp7","c":[[311,306]]},"assault2":{"m":"mmap_comp7","1":[[254,212],[-336,-65]]}}},"02_malinovka_ny":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[76,-392]],"2":[[-372,108]]},"domination":{"c":[[-44,-87]]},"comp7":{"1":[[254,212],[-336,-65]]}}},"03_campania_big":{"b":[-400,-400,450,450],"g":{"ctf":{"1":[[22,-256]],"2":[[-15,284]]}}},"04_himmelsdorf":{"b":[-300,-300,400,400],"g":{"ctf":{"1":[[2,-253]],"2":[[69,349]]},"domination":{"c":[[-223,65]]},"assault2":{"1":[[-214,18],[103,336]]},"comp7":{"1":[[-214,18],[103,336]]}}},"05_prohorovka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-125,448]],"2":[[52,-447]]},"domination":{"c":[[171,16]]},"assault2":{"1":[[-164,256],[157,152]]},"comp7":{"1":[[-164,256],[157,152]]},"bootcamp":{"b":[-350,-500,100,500],"m":"mmap_bootcamp","1":[[-129,-332]],"2":[[-152,346]]}}},"05_prohorovka_ny":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-125,448]],"2":[[52,-447]]},"domination":{"c":[[171,16]]},"comp7":{"1":[[-164,256],[157,152]]}}},"06_ensk":{"b":[-300,-300,300,300],"g":{"ctf":{"1":[[20,250]],"2":[[19,-249]]},"domination":{"c":[[-83,1]]},"comp7":{"m":"mmap_comp7","1":[[-224,-250],[219,12]]},"bob":{"m":"mmap_comp7","c":[[6,10]]},"assault2":{"m":"mmap_assault2","1":[[-224,-250],[219,12]]}}},"07_lakeville":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[-170,319]],"2":[[-170,-319]]},"domination":{"c":[[259,-4]]},"assault2":{"1":[[-265,-289],[225,-205]]},"comp7":{"1":[[-265,-289],[225,-205]]},"bob":{"c":[[270,7]]}}},"08_ruinberg":{"b":[-425,-400,425,450],"g":{"ctf":{"1":[[-66,306]],"2":[[-83,-291]]},"domination":{"c":[[-346,-60]]},"assault2":{"1":[[-64,-262],[196,101]]},"bootcamp":{"b":[-200,-400,350,400],"m":"mmap_bootcamp","1":[[-64,-262]],"2":[[-83,-291]]},"comp7":{"1":[[-64,-262],[196,101]]}}},"1006_3d_styles_test":{"b":[-500,-500,500,500]},"101_dday":{"b":[-400,-500,600,500],"g":{"ctf":{"1":[[146,-399]],"2":[[151,398]]},"comp7":{"c":[[3,9]]}}},"105_germany":{"b":[-525,-550,525,500],"g":{"ctf":{"1":[[-351,-115]],"2":[[336,-92]]}}},"108_normandy_nom":{"b":[-200,-535,300,515]},"10_hills":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[176,-306]],"2":[[-237,330]]},"domination":{"c":[[258,132]]},"assault2":{"1":[[195,-19],[-223,-81]]},"bootcamp":{"1":[[176,-306]],"2":[[-237,330]]},"comp7":{"m":"mmap_comp7","1":[[195,-19],[-235,-92]]},"bob":{"m":"mmap_comp7","c":[[-66,13]]},"domination3":{"b":[-300,-200,200,300],"m":"mmap_domination3","c":[[-69,17]]}}},"112_eiffel_tower_ctf":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-346,-123]],"2":[[341,-120]]}}},"114_czech":{"b":[-400,-500,600,500],"g":{"ctf":{"1":[[31,406]],"2":[[28,-413]]},"domination":{"c":[[-83,-3]]},"comp7":{"b":[-400,-350,450,500],"m":"mmap_comp7","1":[[186,237],[-167,-141]]},"bob":{"m":"mmap_comp7","c":[[-141,-7]]},"domination3":{"b":[-250,-300,300,250],"m":"mmap_domination3","c":[[-92,-9]]},"assault2":{"b":[-400,-350,450,500],"m":"mmap_assault2","1":[[186,237],[-167,-141]]}}},"115_sweden":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-303,-346]],"2":[[356,246]]},"comp7":{"c":[[-149,139]]}}},"11_murovanka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-55,417]],"2":[[-55,-407]]},"domination":{"c":[[-373,10]]},"assault2":{"1":[[-123,332],[315,12]]},"comp7":{"1":[[-123,332],[315,12]]},"bob":{"c":[[-282,5]]}}},"121_lost_paradise_v":{"b":[-600,-600,700,700],"g":{"ctf":{"1":[[-309,-296]],"2":[[371,431]]},"domination":{"c":[[23,61]]}}},"127_japort":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-367,156]],"2":[[337,152]]},"assault2":{"1":[[-133,198],[49,-142]]},"domination":{"c":[[37,-207]]}}},"128_last_frontier_v":{"b":[-400,-600,600,400],"g":{"ctf":{"1":[[333,178]],"2":[[-199,-276]]}}},"13_erlenberg":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[101,-412]],"2":[[-99,404]]},"assault":{"1":[[81,440]]},"comp7":{"1":[[186,415],[-190,8]]},"assault2":{"1":[[186,415],[-190,8]]}}},"14_siegfried_line":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[256,-440]],"2":[[284,435]]},"domination":{"c":[[335,43]]},"assault":{"1":[[176,9]]},"assault2":{"m":"mmap_assault2","1":[[-118,355],[290,-12]]},"comp7":{"1":[[-118,355],[290,-12]]}}},"14_siegfried_line_nom":{"b":[-550,-250,550,250]},"17_munchen":{"b":[-300,-300,300,300],"g":{"ctf":{"1":[[-84,-197]],"2":[[62,243]]},"comp7":{"m":"mmap_comp7","1":[[78,50],[-235,-251]]}}},"18_cliff":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-274,-437]],"2":[[-252,435]]},"domination":{"c":[[-7,0]]},"assault2":{"1":[[-252,435],[228,177]]},"comp7":{"1":[[-252,435],[228,177]]},"bob":{"c":[[-7,0]]}}},"19_monastery":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[20,-388]],"2":[[0,397]]},"bootcamp":{"b":[-50,-500,150,500]},"domination3":{"b":[-345,-295,295,345],"m":"mmap_domination3","c":[[-86,-5]]}}},"208_bf_epic_normandy":{"b":[-1500,-1500,1500,1500]},"209_epic_suburbia":{"b":[-1500,-1500,1500,1500]},"210_bf_epic_desert":{"b":[-1500,-1500,1500,1500]},"212_epic_random_valley":{"b":[-700,-700,700,700],"g":{"ctf30x30":{"1":[[211,257]],"2":[[-238,-239]]}}},"217_er_alaska":{"b":[-700,-700,700,700],"g":{"ctf30x30":{"1":[[300,299]],"2":[[-299,-301]]},"comp7":{"b":[-300,-700,700,300],"m":"mmap_comp7","c":[[155,-152]]},"bob":{"b":[-300,-700,700,300],"m":"mmap_comp7","c":[[155,-152]]}}},"222_er_clime":{"b":[-700,-800,700,600],"g":{"ctf30x30":{"1":[[69,-529]],"2":[[-81,337]]},"assault2":{"b":[-700,-700,200,200],"m":"mmap_assault2","1":[[-441,-510],[51,-192]]}}},"23_westfeld":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-300,-340]],"2":[[339,300]]},"domination":{"c":[[58,-27]]},"comp7":{"c":[[-290,276]]},"bob":{"c":[[-290,276]]}}},"23_westfeld_ny":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-300,-340]],"2":[[339,300]]},"domination":{"c":[[58,-27]]},"comp7":{"c":[[-290,276]]},"bob":{"c":[[-290,276]]}}},"250_br_battle_city2-1":{"b":[-500,-500,1500,1500]},"251_br_battle_city3":{"b":[-1000,-1000,1000,1000]},"252_br_battle_city4":{"b":[-1000,-1000,1000,1000]},"280_cosmic_2026":{"b":[-400,-400,400,400]},"28_desert":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[373,-179]],"2":[[-405,138]]},"domination":{"c":[[-90,-324]]},"assault2":{"1":[[250,-209],[117,310]]},"comp7":{"m":"mmap_comp7","1":[[250,-209],[117,310]]}}},"29_el_hallouf":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[301,316]],"2":[[-339,-320]]},"domination":{"c":[[-195,204]]},"comp7":{"m":"mmap_comp7","c":[[-195,204]]},"bob":{"c":[[-195,204]]}}},"31_airfield":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[393,27]],"2":[[-394,27]]}}},"33_fjord":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[399,-42]],"2":[[-392,128]]}}},"34_redshire":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-3,-426]],"2":[[0,410]]},"domination":{"c":[[-200,40]]},"assault":{"1":[[-264,14]]},"assault2":{"1":[[-410,-156],[196,351]]},"comp7":{"1":[[-443,-143],[196,366]]}}},"34_redshire_ny":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-3,-426]],"2":[[0,410]]},"domination":{"c":[[-200,40]]},"assault":{"1":[[-264,14]]},"assault2":{"1":[[-410,-156],[196,351]]},"comp7":{"1":[[-443,-143],[196,366]]}}},"35_steppes":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[228,-342]],"2":[[-89,362]]},"domination":{"c":[[386,214]]},"assault":{"1":[[-247,-362]]},"assault2":{"1":[[-245,245],[278,151]]},"comp7":{"1":[[-245,245],[278,151]]}}},"36_fishing_bay":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-85,398]],"2":[[-17,-396]]},"domination3":{"b":[-400,-250,200,350],"m":"mmap_domination3","c":[[-45,16]]},"assault2":{"1":[[-212,-38],[88,323]]}}},"37_caucasus":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-377,371]],"2":[[346,-399]]}}},"38_mannerheim_line":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[398,294]],"2":[[-338,-306]]},"assault2":{"1":[[-129,142],[130,-257]]},"comp7":{"1":[[-129,142],[130,-257]]}}},"44_north_america":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-357,-330]],"2":[[301,362]]},"assault2":{"1":[[-295,131],[251,187]]}}},"45_north_america":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[196,353]],"2":[[-343,-327]]},"assault2":{"1":[[-262,19],[210,342]]}}},"47_canada_a":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-127,-306]],"2":[[213,328]]},"assault2":{"1":[[-110,397],[44,72]]},"comp7":{"1":[[-110,397],[44,72]]},"domination":{"c":[[-133,88]]}}},"500_stalingrad":{"b":[-500,-500,450,450],"g":{"ctf":{"1":[[-106,309]],"2":[[-104,-406]]},"domination":{"c":[[131,-30]]}}},"502_kamchatka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-278,-286]],"2":[[276,298]]},"domination":{"c":[[130,-114]]}}},"503_kaliningrad":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-45,398]],"2":[[-78,-427]]},"assault2":{"1":[[258,-128],[-6,303]]}}},"505_caucasus":{"b":[-500,-550,700,650],"g":{"ctf":{"1":[[27,440]],"2":[[46,-337]]}}},"506_battle_for_moscow":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[195,350]],"2":[[-348,-194]]},"assault2":{"1":[[-213,131],[414,168]]}}},"59_asia_great_wall":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-339,388]],"2":[[397,-377]]}}},"60_asia_miao":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-318,300]],"2":[[301,-304]]},"domination":{"c":[[-266,-303]]},"assault2":{"m":"mmap_assault2","1":[[-63,170],[-112,-165]]}}},"63_tundra":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[85,-167]],"2":[[-72,141]]},"assault2":{"1":[[-41,224],[-215,-235]]},"comp7":{"1":[[-205,-238],[8,242]]}}},"83_kharkiv":{"b":[-550,-500,450,500],"g":{"ctf":{"1":[[-3,-436]],"2":[[-9,419]]}}},"90_minsk":{"b":[-506,-521,527,513],"g":{"ctf":{"1":[[133,400]],"2":[[100,-424]]},"assault2":{"1":[[-189,204],[372,24]]}}},"95_lost_city_ctf":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[0,-350]],"2":[[-1,350]]},"domination":{"c":[[0,0]]},"assault":{"1":[[112,0]]},"assault2":{"1":[[53,292],[0,0]]},"comp7":{"m":"mmap_comp7","1":[[53,292],[0,0]]},"bob":{"m":"mmap_comp7","c":[[0,0]]},"domination3":{"b":[-300,-300,300,300],"m":"mmap_domination3","c":[[-3,1]]}}},"99_poland":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-391,-33]],"2":[[404,-44]]},"domination":{"c":[[13,203]]},"comp7":{"c":[[10,198]]},"bob":{"c":[[10,198]]}}}};
+// Where Wargaming's World of Tanks differs from Mir Tankov (area, bases, extra maps).
+const MAPS_WG = {"01_karelia":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[398,403]],"2":[[-401,-400]]},"domination":{"c":[[-284,227]]},"assault":{"1":[[-279,213]]}}},"02_malinovka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[76,-392]],"2":[[-372,108]]},"domination":{"c":[[-44,-87]]}}},"04_himmelsdorf":{"b":[-300,-300,400,400],"g":{"ctf":{"1":[[2,-253]],"2":[[69,349]]},"domination":{"c":[[-223,65]]},"assault2":{"1":[[-214,18],[103,336]]},"comp7":{"m":"mmap_comp7","c":[[-140,74]]}}},"05_prohorovka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-125,448]],"2":[[52,-447]]},"domination":{"c":[[171,16]]},"assault2":{"1":[[-164,256],[157,152]]},"comp7":{"b":[-500,-400,300,400],"m":"mmap_comp7","c":[[87,13]]}}},"06_ensk":{"b":[-300,-300,300,300],"g":{"ctf":{"1":[[20,250]],"2":[[19,-249]]},"domination":{"c":[[-83,1]]},"comp7":{"m":"mmap_comp7","c":[[6,10]]}}},"06_ensk_big":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-82,236]],"2":[[-85,-253]]},"domination":{"c":[[-183,1]]}}},"07_lakeville":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[-170,319]],"2":[[-170,-319]]},"domination":{"c":[[259,-4]]},"assault2":{"1":[[-265,-289],[225,-205]]}}},"08_ruinberg":{"b":[-425,-400,425,450],"g":{"ctf":{"1":[[-66,306]],"2":[[-83,-291]]},"domination":{"c":[[-346,-60]]},"assault2":{"1":[[-66,306],[218,-89]]},"comp7":{"b":[-600,-400,250,450],"m":"mmap_comp7","c":[[-166,-13]]}}},"08_ruinberg_sm24":{"b":[-400,-400,400,500]},"101_dday":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-154,-399]],"2":[[-149,398]]},"comp7":{"m":"mmap_comp7","c":[[-40,-4]]}}},"101_dday_sm24":{"b":[-500,-350,600,500]},"105_germany_sm24":{"b":[-600,-500,500,500]},"10_hills":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[176,-306]],"2":[[-237,330]]},"domination":{"c":[[258,132]]},"assault2":{"1":[[195,-19],[-223,-81]]},"comp7":{"m":"mmap_comp7","c":[[-73,12]]}}},"112_eiffel_tower_ctf":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[-346,-23]],"2":[[341,-20]]}}},"114_czech":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-69,406]],"2":[[-72,-413]]},"domination":{"c":[[-183,-3]]},"comp7":{"m":"mmap_comp7","c":[[-240,-11]]}}},"115_sweden":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-303,-346]],"2":[[356,246]]},"comp7":{"m":"mmap_comp7","c":[[-149,139]]}}},"115_sweden_comp7_nb":{"b":[-500,-500,500,500],"g":{"comp7":{"m":"mmap_comp7","c":[[-149,139]]}}},"11_murovanka":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-55,417]],"2":[[-55,-407]]},"domination":{"c":[[-373,10]]},"assault2":{"1":[[-379,6],[132,-308]]},"comp7":{"m":"mmap_comp7","c":[[-326,6]]}}},"120_graf_zeppelin":{"b":[-525,-550,575,550],"g":{"ctf":{"1":[[-71,-402]],"2":[[-40,394]]}}},"120_graf_zeppelin_ls26_2":{"b":[-600,-600,600,600]},"120_graf_zeppelin_scc":{"b":[-500,-500,600,700]},"121_lost_paradise_v":{"b":[-600,-600,700,700],"g":{"ctf":{"1":[[-309,-296]],"2":[[371,431]]},"comp7":{"m":"mmap_comp7","c":[[183,-96]]}}},"127_japort":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-367,156]],"2":[[337,152]]},"comp7":{"m":"mmap_comp7","c":[[46,-98]]}}},"128_last_frontier_v":{"b":[-400,-600,600,400],"g":{"ctf":{"1":[[333,178]],"2":[[-199,-276]]},"comp7":{"m":"mmap_comp7","c":[[60,-45]]}}},"128_last_frontier_v_comp7_nb":{"b":[-400,-600,600,400],"g":{"comp7":{"m":"mmap_comp7","c":[[60,-45]]}}},"13_erlenberg":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[101,-412]],"2":[[-99,404]]},"assault":{"1":[[-99,-3]]},"comp7":{"b":[-500,-450,400,450],"m":"mmap_comp7","c":[[84,10]]}}},"14_siegfried_line":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[256,-440]],"2":[[284,435]]},"comp7":{"b":[-200,-350,500,350],"m":"mmap_comp7","c":[[228,21]]},"domination":{"c":[[335,43]]},"assault":{"1":[[176,9]]},"assault2":{"1":[[-69,5],[307,43]]}}},"14_siegfried_line_ls26_1":{"b":[-600,-600,600,600]},"17_munchen":{"b":[-300,-300,300,300],"g":{"ctf":{"1":[[-84,-197]],"2":[[62,243]]}}},"18_cliff":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-274,-437]],"2":[[-252,435]]},"domination":{"c":[[-7,0]]},"assault2":{"1":[[-252,435],[228,177]]},"comp7":{"m":"mmap_comp7","c":[[-7,0]]}}},"19_monastery":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[20,-388]],"2":[[0,397]]}}},"209_wg_epic_suburbia":{"b":[-1500,-1500,1500,1500]},"212_epic_random_valley":{"b":[-500,-475,500,525],"g":{"ctf":{"1":[[175,329]],"2":[[-264,-193]]}}},"212_epic_random_valley_sm25":{"b":[-700,-700,700,700]},"217_er_alaska":{"b":[-500,-500,600,600],"g":{"ctf":{"1":[[378,267]],"2":[[-151,-324]]},"comp7":{"b":[-300,-700,700,300],"m":"mmap_comp7","c":[[155,-52]]}}},"227_gift_defend":{"b":[-500,-500,500,500]},"229_last_gift_standing_improved":{"b":[-500,-500,500,500]},"23_westfeld":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-300,-340]],"2":[[339,300]]},"domination":{"c":[[58,-27]]},"comp7":{"m":"mmap_comp7","c":[[-290,276]]}}},"28_desert":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[373,-179]],"2":[[-405,138]]},"domination":{"c":[[-90,-324]]},"assault2":{"1":[[250,-209],[117,310]]},"comp7":{"m":"mmap_comp7","c":[[-78,-259]]}}},"28_desert_comp7_nb":{"b":[-500,-500,500,500],"g":{"comp7":{"m":"mmap_comp7","c":[[-6,-71]]}}},"29_el_hallouf":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[301,316]],"2":[[-339,-320]]},"domination":{"c":[[-195,204]]},"comp7":{"m":"mmap_comp7","c":[[-195,204]]}}},"31_airfield":{"b":[-500,-600,500,400],"g":{"ctf":{"1":[[439,28]],"2":[[-384,7]]},"comp7":{"m":"mmap_comp7","c":[[9,16]]}}},"34_redshire":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-3,-426]],"2":[[0,410]]},"domination":{"c":[[-200,40]]},"assault":{"1":[[-264,14]]},"comp7":{"c":[[-200,40]]}}},"35_steppes":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[228,-342]],"2":[[-89,362]]},"domination":{"c":[[386,214]]},"assault":{"1":[[-247,-362]]},"assault2":{"1":[[-245,245],[278,151]]},"comp7":{"m":"mmap_comp7","c":[[-230,-105]]}}},"35_steppes_comp7_nb":{"b":[-500,-500,500,500],"g":{"comp7":{"m":"mmap_comp7","c":[[-230,-105]]}}},"36_fishing_bay":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-85,398]],"2":[[-17,-396]]}}},"38_mannerheim_line":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[398,294]],"2":[[-338,-306]]},"assault2":{"1":[[-129,142],[130,-257]]}}},"44_north_america":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-357,-330]],"2":[[301,362]]},"comp7":{"m":"mmap_comp7","c":[[-147,157]]}}},"45_north_america":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[196,353]],"2":[[-343,-327]]}}},"47_canada_a":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-127,-306]],"2":[[213,328]]}}},"60_asia_miao":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-318,300]],"2":[[301,-304]]},"domination":{"c":[[-266,-303]]}}},"63_tundra":{"b":[-400,-400,400,400],"g":{"ctf":{"1":[[85,-167]],"2":[[-72,141]]},"assault2":{"1":[[-41,224],[-215,-235]]},"comp7":{"m":"mmap_comp7","c":[[-39,-15]]}}},"95_lost_city_ctf":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[0,-350]],"2":[[-1,350]]},"domination":{"c":[[0,0]]},"assault":{"1":[[112,0]]},"assault2":{"1":[[53,292],[0,0]]},"comp7":{"m":"mmap_comp7","c":[[0,0]]}}},"99_poland":{"b":[-500,-500,500,500],"g":{"ctf":{"1":[[-391,-33]],"2":[[404,-44]]},"domination":{"c":[[13,203]]},"comp7":{"m":"mmap_comp7","c":[[12,184]]}}}};
+const mapInfo = (b) => (b.wg && MAPS_WG[b.map]) || MAPS[b.map] || MAPS_WG[b.map];
+// Mir Tankov replays name that client, or come from an RU server (this also covers
+// replays from before the two games split). Everything else is Wargaming's.
+function isWargaming(start, fileName){
+  const client = String(start.clientVersionFromXml || '');
+  if (/tankov|\u0442\u0430\u043d\u043a\u043e\u0432/i.test(client) || /\.mtreplay$/i.test(fileName)) return false;
+  return !(/^RU/i.test(start.regionCode || '') || /^RU\d*/i.test(start.serverName || ''));
+}
+
+let mapDbPromise = null;
+function openMapDB(){
+  if (!mapDbPromise) {
+    mapDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('replayLedgerMaps', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('maps');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    mapDbPromise.catch(() => { mapDbPromise = null; });
+  }
+  return mapDbPromise;
+}
+async function getStoredMap(name){
+  try {
+    const tx = (await openMapDB()).transaction('maps', 'readonly');
+    const rq = tx.objectStore('maps').get(name);
+    await txDone(tx);
+    return rq.result || null;
+  } catch (e) { return null; }
+}
+function loadImage(src){ return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+async function loadMapPicture(name){
+  const blob = await getStoredMap(name);
+  if (blob) {
+    const url = URL.createObjectURL(blob), img = await loadImage(url);
+    URL.revokeObjectURL(url);
+    if (img) return img;
+  }
+  return loadImage('maps/' + encodeURIComponent(name) + '.png');
+}
+
+// Game packages are ordinary zip files; only their index and the minimaps are read.
+async function readMinimapsFromPackage(file){
+  const read = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+  const view = (b) => new DataView(b.buffer);
+  const tailAt = Math.max(0, file.size - 66000), tail = await read(tailAt, file.size), tv = view(tail);
+  let e = tail.length - 22;
+  while (e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) return [];
+  let cdSize = tv.getUint32(e + 12, true), cdAt = tv.getUint32(e + 16, true);
+  if (cdAt === 0xffffffff && e >= 20 && tv.getUint32(e - 20, true) === 0x07064b50) {
+    const at = Number(tv.getBigUint64(e - 12, true)), z = view(await read(at, at + 56));
+    cdSize = Number(z.getBigUint64(40, true)); cdAt = Number(z.getBigUint64(48, true));
+  }
+  const cd = await read(cdAt, cdAt + cdSize), cv = view(cd), found = [];
+  for (let p = 0; p + 46 <= cd.length && cv.getUint32(p, true) === 0x02014b50;) {
+    const nameLen = cv.getUint16(p + 28, true), extra = cv.getUint16(p + 30, true), comment = cv.getUint16(p + 32, true);
+    const name = utf8.decode(cd.subarray(p + 46, p + 46 + nameLen)).replace(/\\/g, '/');
+    const m = name.match(/(?:^|\/)spaces\/([^/]+)\/(mmap[^/]*)\.dds$/i);
+    const at = cv.getUint32(p + 42, true);
+    if (m && at !== 0xffffffff) {
+      const size = cv.getUint32(p + 20, true), method = cv.getUint16(p + 10, true);
+      const head = view(await read(at, at + 30));
+      const from = at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+      let dds = await read(from, from + size);
+      if (method === 8) dds = await inflate(dds, 'deflate-raw');
+      found.push({ name: m[1] + (m[2].toLowerCase() === 'mmap' ? '' : '__' + m[2]), dds });
+    }
+    p += 46 + nameLen + extra + comment;
+  }
+  return found;
+}
+function decodeDDS(b){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length);
+  if (dv.getUint32(0, true) !== 0x20534444) throw new Error('not a DDS picture');
+  const h = dv.getUint32(12, true), w = dv.getUint32(16, true);
+  const code = String.fromCharCode(...b.subarray(84, 88)); let at = 128, kind = code;
+  if (code === 'DX10') { const f = dv.getUint32(128, true); at = 148; kind = { 70: 'DXT1', 71: 'DXT1', 72: 'DXT1', 74: 'DXT3', 75: 'DXT3', 77: 'DXT5', 78: 'DXT5', 28: 'RGBA', 29: 'RGBA', 87: 'BGRA', 91: 'BGRA' }[f] || 'format ' + f; }
+  else if (dv.getUint32(80, true) & 0x40) kind = dv.getUint32(88, true) === 32 ? (dv.getUint32(92, true) === 0xff ? 'RGBA' : 'BGRA') : 'RGB' + dv.getUint32(88, true);
+  const px = new Uint8ClampedArray(w * h * 4);
+  if (kind === 'RGBA' || kind === 'BGRA') {
+    const r = kind === 'RGBA' ? 0 : 2;
+    for (let i = 0; i < w * h * 4; i += 4) { px[i] = b[at + i + r]; px[i + 1] = b[at + i + 1]; px[i + 2] = b[at + i + 2 - r]; px[i + 3] = 255; }
+  } else if (/^DXT[135]$/.test(kind)) {
+    const size = kind === 'DXT1' ? 8 : 16, c = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+    const rgb = (v, o) => { o[0] = (v >> 11) * 255 / 31; o[1] = (v >> 5 & 63) * 255 / 63; o[2] = (v & 31) * 255 / 31; };
+    for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4, at += size) {
+      const q = at + size - 8, a = dv.getUint16(q, true), z = dv.getUint16(q + 2, true), bits = dv.getUint32(q + 4, true);
+      rgb(a, c[0]); rgb(z, c[1]);
+      for (let k = 0; k < 3; k++) {
+        if (size === 16 || a > z) { c[2][k] = (2 * c[0][k] + c[1][k]) / 3; c[3][k] = (c[0][k] + 2 * c[1][k]) / 3; }
+        else { c[2][k] = (c[0][k] + c[1][k]) / 2; c[3][k] = 0; }
+      }
+      for (let k = 0; k < 16; k++) {
+        const X = x + (k & 3), Yy = y + (k >> 2); if (X >= w || Yy >= h) continue;
+        const s = c[bits >>> (2 * k) & 3], i = (Yy * w + X) * 4;
+        px[i] = s[0]; px[i + 1] = s[1]; px[i + 2] = s[2]; px[i + 3] = 255;
+      }
+    }
+  } else throw new Error('unsupported picture type (' + kind + ')');
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+async function importMapPictures(files, suffix, onStep){
+  let pkgs = files.filter(f => /^\d+_.*\.pkg$/i.test(f.name));
+  if (!pkgs.length) pkgs = files.filter(f => /\.pkg$/i.test(f.name));
+  if (!pkgs.length) throw new Error('No .pkg files there. Pick the "packages" folder, inside "res" in your game folder.');
+  const done = new Set(); let problem = '';
+  for (let i = 0; i < pkgs.length; i++) {
+    onStep(`Reading ${i + 1} of ${pkgs.length}: ${pkgs[i].name}`);
+    try {
+      for (const { name, dds } of await readMinimapsFromPackage(pkgs[i])) {
+        const png = await decodeDDS(dds);
+        const tx = (await openMapDB()).transaction('maps', 'readwrite');
+        tx.objectStore('maps').put(png, name + suffix);
+        await txDone(tx);
+        done.add(name);
+      }
+    } catch (e) { problem = `${pkgs[i].name}: ${e.message}`; }
+  }
+  if (!done.size) throw new Error('No map pictures found' + (problem ? ` (${problem})` : '.'));
+  return { count: done.size, problem };
+}
+// A plain (uncompressed) zip with maps/<name>.png, ready to put next to the page.
+async function downloadMapPictures(){
+  const tx = (await openMapDB()).transaction('maps', 'readonly'), st = tx.objectStore('maps');
+  const keys = st.getAllKeys(), vals = st.getAll();
+  await txDone(tx);
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const parts = [], index = []; let at = 0, idxLen = 0;
+  for (let i = 0; i < keys.result.length; i++) {
+    const name = new TextEncoder().encode('maps/' + keys.result[i] + '.png');
+    const body = new Uint8Array(await vals.result[i].arrayBuffer());
+    let crc = -1; for (const x of body) crc = table[(crc ^ x) & 255] ^ (crc >>> 8);
+    crc = ~crc >>> 0;
+    const common = [20, 0, 0, 0, 0x21, crc, body.length, body.length, name.length, 0];
+    const write = (dv, o) => { let p = o; common.forEach((v, k) => { if (k >= 5 && k <= 7) { dv.setUint32(p, v, true); p += 4; } else { dv.setUint16(p, v, true); p += 2; } }); };
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); write(lh, 4);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); write(ch, 6); ch.setUint32(42, at, true);
+    parts.push(lh.buffer, name, body); index.push(ch.buffer, name);
+    at += 30 + name.length + body.length; idxLen += 46 + name.length;
+  }
+  const n = keys.result.length, eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, n, true); eo.setUint16(10, n, true); eo.setUint32(12, idxLen, true); eo.setUint32(16, at, true);
+  downloadBlob(new Blob([...parts, ...index, eo.buffer]), 'application/zip', 'maps.zip');
+}
+
+/* ============================= REPLAY PLAYER ============================= */
+
+const fileByKey = new Map();     // replays picked in this visit, so they can be read again
+const rp = { open: false, token: 0, b: null, t: 0, playing: false, speed: 4, focus: null, img: null, imgBox: null, box: null, raf: 0, feedN: -1 };
+const REASONS = { 1: 'fire', 2: 'ramming', 3: 'crash', 5: 'drowning' };
+const mmss = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+// Index of the last value <= t, or -1
+function lastAt(arr, t){ let a = 0, b = arr.length; while (a < b) { const m = (a + b) >> 1; if (arr[m] <= t) a = m + 1; else b = m; } return a - 1; }
+function countAt(list, t){ let a = 0, b = list.length; while (a < b) { const m = (a + b) >> 1; if (list[m].t <= t) a = m + 1; else b = m; } return a; }
+
+function openReplay(key){
+  const rec = allRecords.find(r => (r.cacheKey || (r.fileName + '|' + r.dateTimeSort)) === key);
+  if (!rec) return;
+  rp.rec = rec; rp.open = true; rp.back = document.activeElement;
+  $('rpTitle').textContent = `${rec.vehicleDisplay} · ${rec.mapDisplay}`;
+  $('rpMeta').textContent = [rec.modeDisplay, rec.dateTime].filter(Boolean).join(' · ');
+  $('replayPlayer').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  $('rpClose').focus();
+  const f = fileByKey.get(rec.cacheKey);
+  if (f) playFile(f); else askForFile();
+}
+function rpMessage(html){ $('rpMessage').innerHTML = html; $('rpMessage').style.display = html ? '' : 'none'; $('rpStage').style.display = html ? 'none' : ''; }
+function askForFile(note){
+  stopReplay();
+  const path = String(rp.rec.cacheKey || '').split('|')[0] || rp.rec.fileName;
+  rpMessage(`<h2>Where is this replay?</h2>${note ? `<p>${escapeHtml(note)}</p>` : ''}
+    <p>Your saved results hold the stats but not the battle itself, so the file has to be read again:</p>
+    <p><code>${escapeHtml(path)}</code></p>
+    <button class="btn" id="rpPick">Choose this file</button>
+    <p class="hint">To skip this step, use Select Replays Folder once per visit. After that every replay opens straight away.</p>`);
+}
+async function playFile(file){
+  const token = ++rp.token;
+  stopReplay();
+  rpMessage('<p>Decoding the battle…</p>');
+  await new Promise(r => setTimeout(r, 30));
+  let b;
+  try { b = await decodeBattle(file); }
+  catch (e) {
+    if (token !== rp.token || !rp.open) return;
+    if (e.name === 'NotReadableError' || e.name === 'NotFoundError') return askForFile('The file has moved or changed since the folder was read.');
+    return rpMessage(`<h2>This replay can't be played</h2><p>${escapeHtml(e.message)}</p>`);
+  }
+  if (token !== rp.token || !rp.open) return;
+  Object.assign(rp, { b, t: 0, focus: null, img: null, imgBox: null, feedN: -1 });
+  const info = mapInfo(b), gp = info && info.g && info.g[b.gameplay];
+  rp.bases = gp || null;
+  rp.box = (gp && gp.b) || (info && info.b) || guessBox(b);
+  rpMessage('');
+  $('rpSeek').max = b.end; 
+  const winner = b.winner === null ? '' : b.winner === 0 ? 'draw' : b.winner === b.myTeam ? 'win' : 'loss';
+  $('rpResult').innerHTML = winner ? `<span class="pill ${winner}">${winner}</span>` : '<span class="pill incomplete">incomplete</span>';
+  $('rpMeta').textContent = [rp.rec.modeDisplay, rp.rec.dateTime, b.version].filter(Boolean).join(' · ');
+  rp.baseNote = b.partial ? 'Hit points or kills could not be read from this game version, so only movement is shown.' : '';
+  buildRosters();
+  sizeReplay();
+  await refreshMapPicture(token);
+  if (token === rp.token && rp.open) setPlaying(true);
+}
+function guessBox(b){
+  let m = 100; for (const v of b.V.values()) for (let i = 0; i < v.X.length; i += 10) m = Math.max(m, Math.abs(v.X[i]), Math.abs(v.Z[i]));
+  m = Math.ceil(m / 50) * 50; return [-m, -m, m, m];
+}
+async function refreshMapPicture(token){
+  const b = rp.b, info = mapInfo(b), wg = b.wg ? '_wg' : ''; let img = null, box = null, note = '';
+  if (/^[\w.-]+$/.test(b.map)) {
+    if (rp.bases && rp.bases.m) { img = await loadMapPicture(b.map + '__' + rp.bases.m + wg); box = rp.box; }
+    if (!img) { img = await loadMapPicture(b.map + wg); box = (info && info.b) || rp.box; }
+    // No _wg picture: fall back to the Mir Tankov one, placed by its own map area
+    if (!img && wg) {
+      img = await loadMapPicture(b.map); box = (MAPS[b.map] && MAPS[b.map].b) || box;
+      if (img) note = `Showing the Mir Tankov map, because maps/${b.map}_wg.png was not found.`;
+    }
+  }
+  if (token !== rp.token) return;
+  rp.img = img; rp.imgBox = box;
+  $('rpNote').textContent = [rp.baseNote, note].filter(Boolean).join(' ');
+  $('rpGame').textContent = b.wg ? 'World of Tanks' : 'Mir Tankov';
+  $('rpMapHelp').style.display = img ? 'none' : '';
+  sizeReplay();
+}
+function stopReplay(){ setPlaying(false); rp.b = null; }
+function closeReplay(){
+  rp.open = false; rp.token++; stopReplay();
+  $('replayPlayer').classList.remove('show'); document.body.style.overflow = '';
+  if (rp.back && rp.back.isConnected) rp.back.focus();
+}
+function setPlaying(on){
+  if (on && rp.b && rp.t >= rp.b.end) rp.t = 0;
+  rp.playing = !!(on && rp.b);
+  $('rpPlay').textContent = rp.playing ? 'Pause' : 'Play';
+  cancelAnimationFrame(rp.raf);
+  if (rp.playing) { let prev = performance.now(); const tick = (now) => {
+    rp.t = Math.min(rp.b.end, rp.t + Math.min(.25, (now - prev) / 1000) * rp.speed); prev = now;
+    drawReplay();
+    if (rp.t >= rp.b.end) return setPlaying(false);
+    rp.raf = requestAnimationFrame(tick);
+  }; rp.raf = requestAnimationFrame(tick); }
+}
+function seekReplay(t){ if (!rp.b) return; rp.t = Math.max(0, Math.min(rp.b.end, t)); drawReplay(); }
+
+function buildRosters(){
+  const b = rp.b;
+  for (const [el, mine] of [['rpAllies', true], ['rpEnemies', false]]) {
+    const list = b.ids.map(id => b.V.get(id)).filter(v => (v.team === b.myTeam) === mine)
+      .sort((x, y) => (y.id === b.own) - (x.id === b.own) || y.max - x.max);
+    $(el).innerHTML = list.map(v => `<button class="rp-row${v.id === b.own ? ' own' : ''}" data-id="${v.id}" title="${escapeHtml(v.name)}">
+      <span class="rp-tank">${escapeHtml(v.tank)}</span><span class="rp-kills"></span><span class="rp-hp"></span>
+      <span class="rp-bar"><i></i></span></button>`).join('');
+  }
+  rp.rows = new Map([...document.querySelectorAll('.rp-row')].map(r => [Number(r.dataset.id), { r, k: r.querySelector('.rp-kills'), h: r.querySelector('.rp-hp'), i: r.querySelector('i') }]));
+  // Everything that concerns you, plus every kill
+  const name = (id) => id === b.own ? 'You' : id ? b.V.get(id).tank : '';
+  rp.feed = [
+    ...b.dmg.filter(d => d.from === b.own && d.target !== b.own).map(d => ({ t: d.t, cls: 'good', text: `${name(d.target)} −${d.amt}${REASONS[d.reason] ? ` (${REASONS[d.reason]})` : ''}${d.unseen ? ' (out of view)' : ''}` })),
+    ...b.dmg.filter(d => d.target === b.own).map(d => ({ t: d.t, cls: 'bad', text: `You −${d.amt}${d.from && d.from !== b.own ? ` from ${name(d.from)}` : ''}${REASONS[d.reason] ? ` (${REASONS[d.reason]})` : ''}` })),
+    ...b.kills.map(k => ({ t: k.t + .001, cls: b.V.get(k.victim).team === b.myTeam ? 'bad kill' : 'good kill',
+      text: k.killer && k.killer !== k.victim ? `${name(k.killer)} destroyed ${k.victim === b.own ? 'you' : name(k.victim)}${REASONS[k.reason] ? ` (${REASONS[k.reason]})` : ''}` : `${name(k.victim)} ${k.victim === b.own ? 'were' : 'was'} destroyed${REASONS[k.reason] ? ` (${REASONS[k.reason]})` : ''}` })),
+  ].sort((x, y) => x.t - y.t);
+}
+
+function sizeReplay(){
+  if (!rp.b) return;
+  const holder = $('rpMapHolder'), wide = window.innerWidth > 980;
+  const size = Math.floor(wide ? Math.min(holder.parentElement.clientWidth, Math.max(280, $('rpStage').clientHeight - $('rpBelow').offsetHeight - 10)) : holder.parentElement.clientWidth);
+  const dpr = window.devicePixelRatio || 1;
+  const fit = (c, w, h) => { c.style.width = w + 'px'; c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); };
+  holder.style.width = size + 'px'; $('rpBelow').style.width = size + 'px';
+  fit($('rpMap'), size, size); fit($('rpGraph'), size, 74);
+  rp.size = size; rp.dpr = dpr;
+  const cs = getComputedStyle(document.documentElement), c = (n) => cs.getPropertyValue('--' + n).trim();
+  rp.col = { ally: c('win'), enemy: c('loss'), own: c('brass'), text: c('text'), dim: c('text-dim'), faint: c('text-faint'), line: c('line'), panel: c('panel-2'), bg: c('bg') };
+  drawGraphBase(); drawReplay();
+}
+function placeAt(v, t){
+  const i = lastAt(v.T, t);
+  if (i < 0) return v.T.length && v.T[0] < t + 1 ? { x: v.X[0], z: v.Z[0], yaw: v.Y[0] } : null;
+  const j = i + 1;
+  if (j < v.T.length && v.T[j] - v.T[i] < 3 && v.T[j] > v.T[i]) {
+    const f = (t - v.T[i]) / (v.T[j] - v.T[i]);
+    let dy = v.Y[j] - v.Y[i]; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    return { x: v.X[i] + (v.X[j] - v.X[i]) * f, z: v.Z[i] + (v.Z[j] - v.Z[i]) * f, yaw: v.Y[i] + dy * f };
+  }
+  return { x: v.X[i], z: v.Z[i], yaw: v.Y[i] };
+}
+function isVisible(v, t){ const i = lastAt(v.visT, t); return i >= 0 && v.visS[i]; }
+
+function drawReplay(){
+  const b = rp.b; if (!b) return;
+  // Fixed bright colours on the map itself, so tanks stand out on any terrain and theme
+  const { size, dpr, t } = rp, col = { ...rp.col, ally: '#7fe36b', enemy: '#ff6450', own: '#ffd84d' }, g = $('rpMap').getContext('2d');
+  const [wx, sz, ex, nz] = rp.box, span = Math.max(ex - wx, nz - sz), k = size / span;
+  const ox = (span - (ex - wx)) / 2, oz = (span - (nz - sz)) / 2;
+  const PX = (x) => (x - wx + ox) * k, PY = (z) => (nz - z + oz) * k;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = 'round';
+  g.fillStyle = col.panel; g.fillRect(0, 0, size, size);
+  g.save(); g.beginPath(); g.rect(PX(wx), PY(nz), (ex - wx) * k, (nz - sz) * k); g.clip();
+  if (rp.img) { const q = rp.imgBox; g.drawImage(rp.img, PX(q[0]), PY(q[3]), (q[2] - q[0]) * k, (q[3] - q[1]) * k); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, size, size); }
+  // Grid, lettered and numbered as in the game
+  const cw = (ex - wx) * k / 10, ch = (nz - sz) * k / 10, gx = PX(wx), gy = PY(nz);
+  g.strokeStyle = rp.img ? 'rgba(255,255,255,.14)' : col.line; g.lineWidth = 1; g.beginPath();
+  for (let i = 1; i < 10; i++) { g.moveTo(gx + i * cw, gy); g.lineTo(gx + i * cw, gy + ch * 10); g.moveTo(gx, gy + i * ch); g.lineTo(gx + cw * 10, gy + i * ch); }
+  g.stroke();
+  g.font = "500 11px 'IBM Plex Mono', monospace"; g.fillStyle = rp.img ? 'rgba(255,255,255,.65)' : col.dim; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 10; i++) { g.fillText('1234567890'[i], gx + (i + .5) * cw, gy + 9); g.fillText('ABCDEFGHJK'[i], gx + 9, gy + (i + .5) * ch); }
+
+  const label = (s, x, y, color, align) => { g.textAlign = align || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
+  // Bases, with capture progress
+  if (rp.bases) for (const key of ['1', '2', 'c']) (rp.bases[key] || []).forEach((p, i) => {
+    const color = key === 'c' ? '#fff' : Number(key) === b.myTeam ? col.ally : col.enemy;
+    g.strokeStyle = color; g.globalAlpha = .75; g.lineWidth = 1.5; g.setLineDash([5, 4]);
+    g.beginPath(); g.arc(PX(p[0]), PY(p[1]), 50 * k, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  });
+
+  const me = b.V.get(b.own), mp = placeAt(me, t);
+  if (mp && $('rpRanges').checked) for (const [r, a] of [[50, .5], [445, .75], [564, .35]]) {
+    g.strokeStyle = '#fff'; g.globalAlpha = a; g.lineWidth = 1; g.beginPath(); g.arc(PX(mp.x), PY(mp.z), r * k, 0, 7); g.stroke(); g.globalAlpha = 1;
+  }
+  // Trails: the last 30 seconds
+  if ($('rpTrails').checked) for (const v of b.V.values()) {
+    if (v.deadAt <= t) continue;
+    const color = v.id === b.own ? col.own : v.team === b.myTeam ? col.ally : col.enemy;
+    g.strokeStyle = color; g.globalAlpha = .5; g.lineWidth = 1.5; g.beginPath();
+    let pen = false, lt = -99;
+    for (let i = Math.max(0, lastAt(v.T, t - 30)); i < v.T.length && v.T[i] <= t; i += 3) {
+      if (pen && v.T[i] - lt < 7) g.lineTo(PX(v.X[i]), PY(v.Z[i])); else g.moveTo(PX(v.X[i]), PY(v.Z[i]));
+      pen = true; lt = v.T[i];
+    }
+    g.stroke(); g.globalAlpha = 1;
+  }
+  // Shots fade out; at high speed they stay a little longer so they can be seen
+  const fade = Math.max(1, rp.speed * .35);
+  if ($('rpShots').checked) for (let i = countAt(b.shots, t) - 1; i >= 0 && b.shots[i].t > t - fade; i--) {
+    const s = b.shots[i], v = b.V.get(s.by), a = 1 - (t - s.t) / fade;
+    g.strokeStyle = s.by === b.own ? col.own : v.team === b.myTeam ? col.ally : col.enemy;
+    g.globalAlpha = a; g.lineWidth = s.by === b.own ? 2.2 : 1.5;
+    g.beginPath(); g.moveTo(PX(s.x), PY(s.z)); g.lineTo(PX(s.x2), PY(s.z2)); g.stroke();
+    if (s.known) { g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(PX(s.x2), PY(s.z2), 2.5, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+  }
+  // Tanks: wrecks first, then out of sight, then visible, your own on top
+  const list = [];
+  for (const v of b.V.values()) {
+    const p = placeAt(v, t); if (!p) continue;
+    const dead = v.deadAt <= t, vis = !dead && (v.team === b.myTeam || isVisible(v, t));
+    list.push({ v, p, dead, vis, z: dead ? 0 : vis ? (v.id === b.own ? 3 : 2) : 1 });
+  }
+  list.sort((x, y) => x.z - y.z);
+  const R = Math.max(6, size / 90), names = $('rpNames').checked;
+  g.font = "600 11px 'Inter', sans-serif";
+  for (const { v, p, dead, vis } of list) {
+    const x = PX(p.x), y = PY(p.z), color = v.id === b.own ? col.own : v.team === b.myTeam ? col.ally : col.enemy;
+    if (dead) {
+      g.globalAlpha = .55; g.strokeStyle = '#000'; g.lineWidth = 4;
+      for (let q = 0; q < 2; q++) { g.beginPath(); g.moveTo(x - 4, y - 4); g.lineTo(x + 4, y + 4); g.moveTo(x + 4, y - 4); g.lineTo(x - 4, y + 4); g.stroke(); g.strokeStyle = color; g.lineWidth = 2; }
+      g.globalAlpha = 1; continue;
+    }
+    g.globalAlpha = vis ? 1 : .6;
+    const hp = v.hp[Math.max(0, lastAt(v.hpT, t))], share = v.max ? Math.min(1, hp / v.max) : 1;
+    if (vis) {
+      const gi = lastAt(v.gunT, t), i = lastAt(v.T, t);
+      if (gi >= 0 && i >= 0 && t - v.gunT[gi] < 60) { const a = p.yaw + v.gunA[gi]; g.strokeStyle = color; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * R * 2.2, y - Math.cos(a) * R * 2.2); g.stroke(); }
+    }
+    g.save(); g.translate(x, y); g.rotate(p.yaw);
+    g.beginPath(); g.moveTo(0, -R * .8); g.lineTo(R * .6, R * .65); g.lineTo(0, R * .3); g.lineTo(-R * .6, R * .65); g.closePath();
+    g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); g.fillStyle = color; if (vis) g.fill(); else { g.strokeStyle = color; g.lineWidth = 1.2; g.stroke(); }
+    g.restore();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(x, y, R * 1.25, 0, 7); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = color; g.beginPath(); g.arc(x, y, R * 1.25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share); g.stroke();
+    if (rp.focus === v.id) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R * 1.9, 0, 7); g.stroke(); }
+    if (names || rp.focus === v.id) { const right = x > size - 90; label(v.tank, x + (right ? -1 : 1) * (R * 1.25 + 5), y, color, right ? 'right' : 'left'); }
+    g.globalAlpha = 1;
+  }
+  // Base capture, while points are being earned
+  const latest = new Map();
+  for (let i = countAt(b.caps, t) - 1; i >= 0 && b.caps[i].t > t - 5; i--) { const c = b.caps[i], id = c.team + ':' + c.base; if (!latest.has(id)) latest.set(id, c); }
+  let line = 0;
+  for (const c of latest.values()) if (c.pts > 0) label(`${c.team === b.myTeam ? 'Enemies are' : 'Your team is'} capturing: ${Math.min(100, c.pts)}%`, size / 2, 28 + 18 * line++, c.team === b.myTeam ? col.enemy : col.ally, 'center');
+  g.restore();
+
+  drawHud(); drawPlayhead();
+}
+
+function drawHud(){
+  const b = rp.b, t = rp.t; let hpA = 0, hpE = 0, maxA = 0, maxE = 0, kA = 0, kE = 0;
+  const nk = countAt(b.kills, t), by = new Map();
+  for (let i = 0; i < nk; i++) { const k = b.kills[i], vt = b.V.get(k.victim).team; if (vt === b.myTeam) kE++; else kA++; if (k.killer && b.V.get(k.killer).team !== vt) by.set(k.killer, (by.get(k.killer) || 0) + 1); }
+  for (const v of b.V.values()) {
+    const hp = v.hp[Math.max(0, lastAt(v.hpT, t))];
+    if (v.team === b.myTeam) { hpA += hp; maxA += v.max; } else { hpE += hp; maxE += v.max; }
+    const row = rp.rows.get(v.id), dead = v.deadAt <= t;
+    row.r.classList.toggle('dead', dead);
+    row.r.classList.toggle('hidden-now', !dead && v.team !== b.myTeam && !isVisible(v, t));
+    row.r.classList.toggle('focus', rp.focus === v.id);
+    row.h.textContent = dead ? '' : hp; row.k.textContent = by.has(v.id) ? '×' + by.get(v.id) : '';
+    row.i.style.width = (v.max ? Math.min(100, hp / v.max * 100) : 0) + '%';
+  }
+  $('rpScore').innerHTML = `<b class="a">${kA}</b><i>:</i><b class="e">${kE}</b>`;
+  $('rpHpA').textContent = hpA.toLocaleString(); $('rpHpE').textContent = hpE.toLocaleString();
+  $('rpBarA').style.width = (maxA ? hpA / maxA * 100 : 0) + '%'; $('rpBarE').style.width = (maxE ? hpE / maxE * 100 : 0) + '%';
+  let dealt = 0, taken = 0, pens = 0, shots = 0;
+  for (let i = countAt(b.dmg, t) - 1; i >= 0; i--) { const d = b.dmg[i]; if (d.target === b.own) taken += d.amt; else if (d.from === b.own && b.V.get(d.target).team !== b.myTeam) { dealt += d.amt; if (!d.unseen) pens++; } }
+  for (let i = countAt(b.shots, t) - 1; i >= 0; i--) if (b.shots[i].by === b.own) shots++;
+  const me = b.V.get(b.own), hp = me.hp[Math.max(0, lastAt(me.hpT, t))];
+  $('rpStats').innerHTML = [['Hit points', `${hp.toLocaleString()} <small>/ ${me.max.toLocaleString()}</small>`], ['Damage', dealt.toLocaleString()], ['Kills', by.get(b.own) || 0], ['Shots', shots], ['Taken', taken.toLocaleString()]]
+    .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  $('rpClock').textContent = `${mmss(t)} / ${mmss(b.end)}`;
+  const n = countAt(rp.feed, t);
+  if (n !== rp.feedN) {
+    rp.feedN = n;
+    $('rpFeed').innerHTML = rp.feed.slice(0, n).reverse().map(e => `<button class="${e.cls}" data-t="${e.t}"><span>${mmss(e.t)}</span>${escapeHtml(e.text)}</button>`).join('') || '<p class="hint">Hits and kills appear here as they happen.</p>';
+  }
+}
+
+function drawGraphBase(){
+  const b = rp.b, w = rp.size, h = 74, c = rp.graphBase = document.createElement('canvas');
+  c.width = w * rp.dpr; c.height = h * rp.dpr;
+  const g = c.getContext('2d'); g.scale(rp.dpr, rp.dpr);
+  const top = 12, bot = h - 12, mid = h / 2, max = Math.max(1000, ...Array.from(b.lead, Math.abs)), X = (s) => s / b.end * w;
+  g.fillStyle = rp.col.panel; g.fillRect(0, top, w, bot - top);
+  for (const [clipY, clipH, color] of [[top, mid - top, rp.col.ally], [mid, bot - mid, rp.col.enemy]]) {
+    g.save(); g.beginPath(); g.rect(0, clipY, w, clipH); g.clip();
+    g.beginPath(); g.moveTo(0, mid);
+    b.lead.forEach((v, s) => g.lineTo(X(s), mid - v / max * (mid - top - 2)));
+    g.lineTo(X(b.lead.length - 1), mid); g.closePath(); g.globalAlpha = .45; g.fillStyle = color; g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = color; g.lineWidth = 1.3; g.stroke(); g.restore();
+  }
+  g.strokeStyle = rp.col.faint; g.lineWidth = 1; g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
+  for (const k of b.kills) {
+    const mine = b.V.get(k.victim).team === b.myTeam, y = mine ? h - 5 : 5;
+    g.fillStyle = k.killer === b.own ? rp.col.own : mine ? rp.col.enemy : rp.col.ally;
+    g.beginPath(); g.arc(Math.max(4, Math.min(w - 4, X(k.t))), y, k.victim === b.own || k.killer === b.own ? 4.5 : 3.2, 0, 7); g.fill();
+  }
+  g.font = "10.5px 'IBM Plex Mono', monospace"; g.fillStyle = rp.col.dim; g.fillText('Allies ahead', 6, top + 11); g.fillText('Enemies ahead', 6, bot - 4);
+}
+function drawPlayhead(){
+  const g = $('rpGraph').getContext('2d'), x = rp.t / rp.b.end * rp.size;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1e5, 1e5); g.drawImage(rp.graphBase, 0, 0);
+  g.scale(rp.dpr, rp.dpr); g.fillStyle = rp.col.text; g.fillRect(Math.min(rp.size - 2, Math.max(0, x - 1)), 0, 2, 74);
+  $('rpSeek').value = rp.t;
+}
+
+// ---- Player events ----
+$('rpClose').addEventListener('click', closeReplay);
+$('rpPlay').addEventListener('click', () => setPlaying(!rp.playing));
+$('rpSpeed').addEventListener('change', (e) => { rp.speed = Number(e.target.value); });
+$('rpSeek').addEventListener('input', (e) => seekReplay(Number(e.target.value)));
+['rpNames', 'rpTrails', 'rpShots', 'rpRanges'].forEach(id => $(id).addEventListener('change', drawReplay));
+$('rpGraph').addEventListener('pointerdown', (e) => {
+  const go = (ev) => { const r = $('rpGraph').getBoundingClientRect(); seekReplay((ev.clientX - r.left) / r.width * rp.b.end); };
+  const up = () => { document.removeEventListener('pointermove', go); document.removeEventListener('pointerup', up); };
+  go(e); document.addEventListener('pointermove', go); document.addEventListener('pointerup', up);
+});
+$('rpFeed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setPlaying(false); seekReplay(Number(b.dataset.t)); } });
+$('replayPlayer').addEventListener('click', (e) => {
+  const row = e.target.closest('.rp-row');
+  if (row && rp.b) { const id = Number(row.dataset.id); rp.focus = rp.focus === id ? null : id; drawReplay(); }
+  if (e.target.id === 'rpPick') $('rpFile').click();
+});
+$('rpFile').addEventListener('change', (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.name !== rp.rec.fileName) return askForFile(`You picked ${f.name}, which is a different battle.`);
+  fileByKey.set(rp.rec.cacheKey, f); playFile(f);
+});
+$('rpMapFiles').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files); e.target.value = '';
+  if (!files.length) return;
+  const say = (s) => { $('rpMapStatus').textContent = s; };
+  try {
+    const r = await importMapPictures(files, rp.b && rp.b.wg ? '_wg' : '', say);
+    say(`${r.count} map pictures saved in this browser.` + (r.problem ? ` Skipped ${r.problem}.` : ''));
+    $('rpMapZip').style.display = '';
+    if (rp.b) { await refreshMapPicture(rp.token); $('rpMapHelp').style.display = ''; sizeReplay(); }
+  } catch (err) { say(err.message); }
+});
+$('rpMapZip').addEventListener('click', downloadMapPictures);
+window.addEventListener('resize', debounce(sizeReplay, 100));
+document.addEventListener('keydown', (e) => {
+  if (!rp.open) return;
+  if (e.key === 'Escape') return closeReplay();
+  if (!rp.b || /^(SELECT|INPUT)$/.test(e.target.tagName) && e.key !== ' ') return;
+  if (e.key === ' ' && e.target.type !== 'checkbox' && e.target.tagName !== 'SELECT') { e.preventDefault(); setPlaying(!rp.playing); }
+  else if (e.key === 'ArrowLeft') seekReplay(rp.t - 5);
+  else if (e.key === 'ArrowRight') seekReplay(rp.t + 5);
+});
+// Space on a focused button would press it as well as play/pause
+document.addEventListener('keyup', (e) => { if (rp.open && e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
 
 /* ============================= EXPORT ============================= */
 
