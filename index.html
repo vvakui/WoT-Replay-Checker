@@ -1675,24 +1675,88 @@ async function inflate(bytes, format){
   return out;
 }
 
-// Just enough of Python's pickle format for flat tuples of numbers.
-function unpickleTuple(b){
-  const dv = new DataView(b.buffer, b.byteOffset, b.length), st = [];
-  for (let i = 2; i < b.length;) {
-    const op = b[i++];
-    if (op === 0x4b) st.push(b[i++]);
-    else if (op === 0x4d) { st.push(dv.getUint16(i, true)); i += 2; }
-    else if (op === 0x4a) { st.push(dv.getInt32(i, true)); i += 4; }
-    else if (op === 0x47) { st.push(dv.getFloat64(i)); i += 8; }
-    else if (op === 0x8a) { const n = b[i++]; let v = 0; for (let k = n - 1; k >= 0; k--) v = v * 256 + b[i + k]; st.push(v); i += n; }
-    else if (op === 0x88 || op === 0x89) st.push(op === 0x88 ? 1 : 0);
-    else if (op === 0x4e) st.push(null);
-    else if (op === 0x71) i++;
-    else if (op === 0x28) { /* mark */ }
-    else if (op === 0x74 || (op >= 0x85 && op <= 0x87) || op === 0x2e) return st;
-    else return null;
+// Reads the parts of Python's pickle format the game uses. Custom classes become
+// plain placeholders; text comes back as one character per byte.
+function unpickle(b){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length), st = [], memo = {}, MARK = {};
+  const str = (o, n) => { let s = ''; for (let k = 0; k < n; k++) s += String.fromCharCode(b[o + k]); return s; };
+  const toMark = () => st.splice(st.lastIndexOf(MARK)).slice(1);
+  const lineEnd = (o) => b.indexOf(10, o);
+  const put = (d, kv) => { if (d && typeof d === 'object') for (let k = 0; k + 1 < kv.length; k += 2) d[String(kv[k])] = kv[k + 1]; };
+  for (let i = 0; i < b.length;) {
+    const op = b[i++]; let n, a;
+    switch (op) {
+      case 0x80: i++; break;
+      case 0x2e: return st.pop();
+      case 0x28: st.push(MARK); break;
+      case 0x30: st.pop(); break;
+      case 0x31: toMark(); break;
+      case 0x32: st.push(st[st.length - 1]); break;
+      case 0x4e: st.push(null); break;
+      case 0x88: st.push(1); break;
+      case 0x89: st.push(0); break;
+      case 0x4b: st.push(b[i++]); break;
+      case 0x4d: st.push(dv.getUint16(i, true)); i += 2; break;
+      case 0x4a: st.push(dv.getInt32(i, true)); i += 4; break;
+      case 0x47: st.push(dv.getFloat64(i)); i += 8; break;
+      case 0x49: case 0x4c: case 0x46: n = lineEnd(i); st.push(parseFloat(str(i, n - i))); i = n + 1; break;
+      case 0x8a: n = b[i++]; a = 0; for (let k = n - 1; k >= 0; k--) a = a * 256 + b[i + k]; if (n && b[i + n - 1] > 127) a -= 256 ** n; st.push(a); i += n; break;
+      case 0x55: n = b[i++]; st.push(str(i, n)); i += n; break;
+      case 0x54: n = dv.getUint32(i, true); i += 4; st.push(str(i, n)); i += n; break;
+      case 0x58: n = dv.getUint32(i, true); i += 4; st.push(utf8.decode(b.subarray(i, i + n))); i += n; break;
+      case 0x5d: st.push([]); break;
+      case 0x29: st.push([]); break;
+      case 0x7d: st.push({}); break;
+      case 0x61: a = st.pop(); if (Array.isArray(st[st.length - 1])) st[st.length - 1].push(a); break;
+      case 0x65: a = toMark(); if (Array.isArray(st[st.length - 1])) st[st.length - 1].push(...a); break;
+      case 0x73: a = st.splice(-2); put(st[st.length - 1], a); break;
+      case 0x75: a = toMark(); put(st[st.length - 1], a); break;
+      case 0x74: st.push(toMark()); break;
+      case 0x85: case 0x86: case 0x87: st.push(st.splice(-(op - 0x84))); break;
+      case 0x71: memo[b[i++]] = st[st.length - 1]; break;
+      case 0x72: memo[dv.getUint32(i, true)] = st[st.length - 1]; i += 4; break;
+      case 0x68: st.push(memo[b[i++]]); break;
+      case 0x6a: st.push(memo[dv.getUint32(i, true)]); i += 4; break;
+      case 0x63: i = lineEnd(lineEnd(i) + 1) + 1; st.push({}); break;
+      case 0x52: case 0x81: st.pop(); st.pop(); st.push({}); break;
+      case 0x62: st.pop(); break;
+      default: return null;
+    }
   }
-  return st;
+  return null;
+}
+
+// Battle announcements ("arena updates"): a kind number, a length, then a pickle that
+// may be zlib-compressed. They are the same message in every version, whatever its number.
+function readAnnouncements(data){
+  const dv = new DataView(data.buffer, data.byteOffset, data.length), groups = new Map();
+  for (let p = 0; p + 12 <= data.length;) {
+    const size = dv.getUint32(p, true), type = dv.getUint32(p + 4, true), d = p + 12;
+    if (type === 0xffffffff || d + size > data.length) break;
+    if (type === 8 && size > 16) {
+      const k = dv.getUint32(d + 4, true), n = Math.min(dv.getUint32(d + 8, true), size - 12), o = d + 12;
+      let g = groups.get(k); if (!g) groups.set(k, g = { all: 0, ok: [] });
+      g.all++;
+      const long = data[o + 1] === 255, at = o + (long ? 5 : 2), len = long ? data[o + 2] | data[o + 3] << 8 | data[o + 4] << 16 : data[o + 1];
+      if (data[o] < 64 && at + len === o + n && ((data[at] === 0x80 && data[at + 1] === 2) || (data[at] === 0x78 && len > 8)))
+        g.ok.push({ t: dv.getFloat32(p + 8, true), kind: data[o], body: data.subarray(at, at + len) });
+    }
+    p = d + size;
+  }
+  let best = [];
+  for (const g of groups.values()) if (g.ok.length >= 5 && g.ok.length / g.all >= .5 && g.ok.length > best.length) best = g.ok;
+  return best;
+}
+
+// Tank names by nation and number, for enemies announced during a battle that has no results.
+const TANK_IDS = "0:T-34,1:SU-85,2:IS,3:BT-7,4:BT-2,5:KV,6:T-28,7:S-51,8:A-20,9:SU-152,10:T-34-85,11:KV85,12:T-46,13:MS-1,14:SU-100,15:SU-18,16:SU-14,17:T-44,18:T-26,19:SU-5,20:AT-1,21:IS-3,22:SU-8,23:KV-3,24:IS_4M,25:SU-76,26:T-43,27:GAZ-74b,28:IS-7,29:ISU-152,30:SU-26,31:T-54,32:Object_704,33:Object_212,34:Object_261,35:KV-13,36:Object252,37:T-50,38:T_50_2,39:SU-101,40:SU100M1,41:KV2,42:ST_I,43:KV4,44:T150,45:IS8,46:KV1,47:SU122_54,48:A43,49:A44,51:KV-13_SH,52:Object416,53:Object268,54:T62A,56:Object263B,59:T-70,60:T-60,61:Object_907,62:T80,63:SU14_1,64:SU122A,65:MT25,66:Object_140,67:Object_430B,69:Object_430_II,71:T54S,72:LTB,73:KV-1s,75:VNII_100LT,76:Tank_Gavalov,77:Object_257_2,78:Object_430_U,79:Object_268_4,80:IS_M,81:Object_705,82:Object_705_A,83:Object263,84:Object_430,85:K_91,86:Object_277,87:ST_II,88:IS_3_II,89:IS_2_II,90:BT-5,109:SU_130PM_DR,110:T80_MapsTraining_Dummy_LT_1,111:SU-5_MapsTraining_Dummy_SPG_1,112:T-34_MapsTraining_Player_MT_1,113:T-43_MapsTraining_Player_MT_2,114:T150_MapsTraining_Dummy_HT_2,115:SU_2_122,116:T-43_FL,117:LTS_85,118:K_91_2_122,119:Object_752,120:Object_703_II_2,121:K_91_2,122:IS_2_screen,123:IS_4M_7x7,124:ISU_152K_BL10,125:Object_780,126:Object_274_A,127:Object_274_A_MT_BF,128:K_91_PT,129:KV_1_Screened,130:T_34_L_11_1941,131:Object_259A,132:Object_590,133:Object_140_cl,134:M4A2_T_34,135:K_2,136:Object_283,137:T34M_54,138:ST_62_var_2,140:Tank_Rozanova,142:Object_261_4,143:Object_261_5,144:HT_130,145:Object_156O,147:T_115,148:KV_1S_MZ,149:T44_122_CN,150:T44_100_I,151:ISU-152_IGR,152:T-44_IGR,153:IS-3_IGR,154:KV85_IGR,155:KV2_IGR,156:SU-152_IGR,157:KV-5_IGR,158:Valentine_LL_IGR,159:IS-7_IGR,160:IT_3,163:SU_122,164:Object252_02,166:ISU_2SH,167:Object_715_G,170:Object252_FL,171:T54_45_FL,172:T-44_FL,173:Object_703_II,174:Object_777,175:T_116,176:SU_130PM,177:T_50_2,178:LT_432,179:IS-3_auto_test,180:T44_100_K,181:T44_100_U,182:IS_2M,183:Object_279R,184:T_34E_1943,185:STG_Tday,186:STG,187:T_29,188:M4_Loza,189:T_103,190:Object_252K,191:T44_100B,192:T44_100_M,193:Object252_BF,194:Object_252U,195:KV_122,197:Object_257,198:Object_730_5,199:T_45,200:KV-220_beta,201:Matilda_II_LL,202:Churchill_LL,204:BT-SV,205:Valentine_LL,206:M3_LL,207:A-32,208:KV-5,209:T-127,210:SU_85I,211:KV-220,212:SU76I,213:Tetrarch_LL,214:SU100Y,216:SU122_44,217:SU_D15,218:Object_452K,219:IS-3_auto_S,220:Waffentrager_E100_Gold,221:LTP,222:T44_122,223:T44_85,224:T44_85M,225:T-54_FL,227:T34_85M,228:Object_260,229:ISU130,230:Object_730,231:IS_2B,232:T34_85_Rudy,233:ISU122C_Berlin,234:T54_45,235:Object_244,236:IS-3_auto,237:Object_907A,238:BT_7A,239:Object_777C,240:T28_F30,241:T22SR_A22,242:T44_100,243:KV4_KTT,244:ISU-152_Zveroboj,245:Kirovets_1,246:T44_100_P,247:KV4_Kreslavskiy,248:Object263_FL,249:T62A_fallout,250:Object_259A_CN,251:IS-7_fallout,253:KV2_W,254:KV_4_Turchaninov,256:SU_122_54_2022,297:Object_451,300:T34_85M_NewOnBoarding,911:SU_122V,31001:U_18_T,31002:ABM_152,31003:Object_268_4_02,31004:Panther_N_518,31005:Object_279,31006:Object_265T,31007:ISU_152K_BL10_02,31008:IS_4M_T,31009:Object_120_Taran,31010:IS-7_02,31011:T54S_T,31012:Object_168N,31013:VNII_100LT_7x7,31014:Object_261_4_II,31015:ISU_2SH_II,31016:Object_430_U_bob,31017:Object_268_4_bob,31018:Merkava_LP_T,31019:M47_Romach_T,31020:T54D_T,31021:Vickers_MBT_EXP_T,31022:ISU_122_2,31023:Maus,31024:IS_3_T,31025:T_54B_1958,31026:IS_3_1945,31027:Object_407_MZ,31028:TET_100,31029:Object_718B,31030:IS-3_FL,31031:ISU-152_FL,31032:Object_757A,31034:Duplet,31035:Object_168_122,31036:T54_45_02,31037:T44_Storm,31038:Object_278,31039:KV4_Mikhailov,31040:KV_4_Zeitz,31041:BM_13_Katyusha,31042:ST_Molot,31043:KV_90,31044:Object_703_II_100,31045:KV_4_Fedorenko,31046:T_34_100,31047:T_55_SP_01,31048:Vasiliev_project,31049:Object_771,31050:ST_Molot_02,31051:IS_3_II_02,31052:Object_701,31053:SU_100i_TR,31054:NST_130,31055:ASU_85,31056:Object_277_S,31058:NST_130_03,31059:Object_440,31060:Object_430_IT,31063:IS-7_cl,31064:Object_268_4_cl,31065:Object_430_02,31066:PST_100,35001:Object_279R_T,35003:Object_279_T,35004:TET_100_T,35005:KV4_Mikhailov_T,40010:Baloon;0:Pz_IV_AusfGH,1:Hummel,2:PzVI_Tiger_I,3:Pz35t,4:StuG_40_AusfG,5:PzV_Panther,6:JagdPzIV,7:Hetzer,8:PzII,9:VK3601H,10:VK3001H,11:Bison_I,12:Ltraktor,13:Pz38t,14:PanzerJager_I,15:JagdPanther,16:VK3002DB,17:PzIII_AusfJ,18:Sturmpanzer_II,19:Pz_III,20:PzVIB_Tiger_II,21:VK1602,22:Grille,23:Wespe,24:PzII_Luchs,25:PzIII_IV,26:Marder_II,27:Maus,28:VK3001P,29:VK4502P,30:Ferdinand,31:JagdTiger,32:Pz38_NA,33:Panther_II,34:G_Tiger,35:G_Panther,36:G_E,37:E-100,38:E-75,39:VK2801,40:E-50,41:VK4502A,42:PzVI_Tiger_P,43:Sturer_Emil,44:Marder_III,45:JagdPantherII,46:Nashorn,47:JagdPz_E100,48:E50_Ausf_M,49:PzI_ausf_C,50:PzI,51:Pz_II_AusfG,52:DW_II,53:VK2001DB,54:Indien_Panzer,55:VK3002DB_V1,56:Auf_Panther,57:Leopard1,58:Pro_Ag_A,59:GW_Mk_VIe,60:GW_Tiger_P,61:Pz_Sfl_IVb,62:VK3002M,63:Pz_Sfl_IVc,64:Waffentrager_IV,65:RhB_Waffentrager,66:Waffentrager_E100,67:Pz_IV_AusfA,68:Pz_IV_AusfD,69:E77,70:StuG_III,71:Pz_IV_AusfH,72:RU_251,73:Typ_205,74:SP_I_C,75:Grille_15_L63,76:PzKpfw_VII,77:Typ_205B,78:Spz_57_Rh,79:HWK_12,81:Artilleriebunker,89:Project_Kpz_07P_E,90:Tiger_Maus_120t,100:VK2801_105_SPXXI,101:KPZ_3_Project_07_HK,102:LKpz_70_K,104:Erich_Konzept_I,105:PzVIB_Tiger_II_NewOnBoarding,110:DW_II_MapsTraining_Dummy_HT_1,111:Hetzer_MapsTraining_Dummy_ATSPG_1,112:PzVI_Tiger_I_MapsTraining_Player_HT_2,113:Nashorn_MapsTraining_Dummy_ATSPG_2,114:PzKpfw_VII_7x7,115:PzVI_Tiger_I_FL,116:E-75_FL,129:KJpz_T_III,146:Kpz_Pr_68_P,147:VK3601H_C,151:JagdTiger_SdKfz_185_IGR,152:Panther_II_IGR,153:PzVIB_Tiger_II_IGR,154:PzVI_Tiger_I_IGR,155:StuG_40_AusfG_IGR,156:E-25_IGR,157:PzV_Panther_IGR,158:Ferdinand_IGR,159:Maus_IGR,165:Pz_IV_AusfD_bootcamp,168:Leopard1_bob,169:Pz_Kpfw_35_R_mit_T_26_Turm,170:Pz_Kpfw_M15_38_t,171:VK3002DB_SH,173:Bomber_SH,175:PzII_Luchs_SHXXI_B,176:PzIV_Schmalturm_SHXXI_B,177:PzVI_Tiger_I_SHXXI_B,178:Pz_IV_AusfH_GuP,179:Kpz_07_RH,180:Pz_Sfl_IC,181:Kunze_Panzer,182:M48RPz,183:E75_TS,184:Kpz_50t,185:HWK_30,186:MKA,187:Aufklarungspanzer_V,188:VK168_02_Mauerbrecher,189:KanonenJagdPanzer_105,190:Waffentrager_E100_P,191:VK168_02,192:Tiger_131,193:JagdTigerH,194:PzVIB_Tiger_II_F,195:Panzer58_BF,196:Rheinmetall_Skorpian,197:PzV_PzIV_CN,198:PzV_PzIV_ausf_Alfa_CN,199:M41_90_GrandFinal,201:PzV_PzIV,202:PzII_J,203:S35_captured,204:B-1bis_captured,205:H39_captured,206:PzVI_Tiger_217,211:PzV_PzIV_ausf_Alfa,212:Lowe,213:T-25,214:T-15,215:PzIV_Hydro,216:JagdTiger_SdKfz_185,217:E-25,218:Ferdinand_FL,219:VK7501K,220:JagdTiger_FL,221:E-50_FL,222:Panzer58_FL,223:DickerMax,224:PzIV_Schmalturm,225:Panther_M10,228:E50_Ausf_M_7x7,229:VK7201,230:PzVIB_Tiger_II_FL,231:Pz_Kpfw_KW_Ir_mit_75mm_kwk40,232:VK6501H,233:Gtraktor_Krupp,235:PzKpfwPanther_AusfF,236:PzKpfwII_AusfD,237:Stug_IV,238:T-55_NVA_DDR,239:PzVI_Tiger_IA,240:PzKpfwIII_AusfK,241:Steyr_WT,242:KanonenJagdPanzer,243:VK4502P7,244:Skorpian,245:Typ_205_4_Jun,246:VK4503,247:Turan_III_prot,248:Toldi_III,249:Panzer58,250:M41_90,251:Pz58_Mutz,254:Artillery,255:Lowe_FL,400:Hummel_NewOnBoarding,401:PzIII_AusfJ_NewOnBoarding,402:Pz_IV_AusfH_NewOnBoarding,403:VK3001P_NewOnBoarding,406:PzVI_Tiger_P_NewOnBoarding,407:JagdPanther_NewOnBoarding,31001:E77_02,31002:Mausekonig,31003:Sturmtiger_V1,31004:EisBaer,31005:Panther_II_FL,31006:HWK_12_FL,31007:E100_02,31008:StuG_Maus_17cm,31009:Aufgabe_57,31010:E_75_Ausf_B_Doppel,31011:E_50_GT_Alkett_Prod,31013:E_94_Fechter,31014:E_50_GT_Alkett_Prod_02,31015:JgPz_VII_Waldkatze,31016:Atomic_Panzer,31017:Hauptpanzer_Gruppe_A,31018:Flakpanzer_5_5_cm_Coelian_Kr,31019:E-100_cl,31020:JagdPantherII_02,35001:T-55_NVA_DDR_T,60001:Startgestell,60002:Feuerbunker;0:T14,1:M3_Stuart,2:T1_Cunningham,3:M6,4:M4_Sherman,5:M4A3E8_Sherman,6:T20,7:M2_lt,8:T1_HMC,9:T23,10:T30,11:T34_hvy,12:M3_Grant,13:T1_hvy,14:M7_Priest,15:T29,16:M41,17:T32,18:M37,19:M2_med,20:M5_Stuart,21:M7_med,22:T2_med,23:Pershing,24:T3,25:T56_GMC,27:M10_Wolverine,28:M36_Slagger,29:M40M43,30:T40,31:M12,32:T28,33:T92,34:T95,35:M46_Patton,36:T25_AT,37:M103,38:M24_Chaffee,39:Sherman_Jumbo,40:M8A1,41:T67,42:T110E5,43:T25_2,44:T28_Prototype,45:M18_Hellcat,46:T23E3,49:M4_Improved,51:T110E4,52:T26_E4_SuperPershing,54:T110E3,55:M48A5,57:T69,58:T57_58,59:T21,60:T54E1,61:T71E1,62:M60,63:M53_55,64:M44,65:T37,70:M41_Bulldog,71:T49,72:T18_HMC,73:T82,74:T18,75:T57,76:XM551,77:T71E2R,79:T6_medium,80:Pawlack_Tank,81:M_II_Y,82:M_III_Y,83:M_VI_Y,84:M_V_Y,98:T25_AT_FL,110:T6_medium_MapsTraining_Dummy_MT_1,111:T14_MapsTraining_Player_HT_1,112:T21_MapsTraining_Dummy_LT_2,126:Convertible_Medium_Tank_T3E2,127:XM66F,128:M_Project_2,130:T54_2022,131:TS_60,132:MBT_B,133:AMBT,134:TL_7_120,135:Convertible_Medium_Tank_T3,136:TS_54,137:ASTRON_REX_105mm,138:T110E5_cl,139:ARMT,140:M_VII_Y,141:AEP_1_T,150:T110E5_7x7,151:T71E1_IGR,152:T69_IGR,153:T34_hvy_IGR,154:Sherman_Jumbo_IGR,155:T67_IGR,156:Pershing_IGR,157:T29_IGR,158:M4_Sherman_IGR,159:M48A5_IGR,165:Sherman_Jumbo_bootcamp,167:T25_2_SH,168:T32_M,170:M_IV_Y,171:M_IV_Y_MT_BF,172:M24_594,173:ATAC_II,174:XM57,198:T42,199:M24E2_SuperChaffee,200:T77,201:T2_lt,202:Ram-II,203:MTLS-1G14,204:M4A2E4,205:M6A2E1,206:M22_Locust,209:T1_E6,210:T95_E2,215:T7_Combat_Car,216:T110E4_7x7,218:T95_E6,219:M4A3E8A,220:M56,221:T28_concept,222:M48A2_120,223:M46_Patton_KR,224:T25_Pilot,225:T71E2,226:T92_LT,227:T30_FL,228:M46_Patton_FL,229:Chrysler_K_GF,230:T26E5,231:T26E5_Patriot,232:T34_hvy_BF,233:M4_Thunderbolt,234:M26_Cologne,235:Chrysler_K,236:TS-5,237:T34_hvy_FL,238:T26_E4_SuperPershing_FL,239:T78,240:PzVI_Tiger_II_capt,241:AEP_1,242:T54E2,243:TL_1_LPC,244:Super_Hellcat,245:concept_1b,246:T26E5_FL,247:T32_FL,248:M_V_Y_7x7,250:M41_Bulldog_FL,253:M48A5_7x7,31001:H_3,31002:TF_3,31003:ASTRON_FL,31004:M4A3FL,31005:TF_2_CLARK,31006:T57_58_T,31007:ASTRON_FL_T,31008:H_3_2,31009:TF_4,31010:TF_3_T,31011:M36B1_GMC,31012:TS_6,31013:T28_Prototype_FL,31014:Pershing_FL,31015:OTAC_MT_58,31016:M7_med_02,31017:OTAC_LK_7605,31018:OTAC_MT_58_02,31020:MBT_59,31021:ACIT_40t_Concept,31023:ALRS_M6,31026:HTPC,31027:T49_02,31028:M41_Bulldog_02,31029:MBT_Revised_V_E2,31030:T57_58_cl,31031:M103_Improved,31032:M_V_Y_cl,35001:MBT_B_T,35002:OTAC_MT_58_T;0:Type59,1:Type62,2:Type59_Gold,3:WZ-111,4:T34_1,5:Renault_NC31,6:T34_2,7:WZ-120,8:111_1_2_3,9:Vickers_MkE_Type_BT26,11:110,12:M5,13:WZ_131,14:IS2,15:WZ131_1_WZ132,16:121,17:Type97_Chi_Ha,18:T34,19:59_16,20:Type58,21:113,22:WZ_132A,23:Type_62C_prot,24:WZ_111_5A,25:T-26G_FT,26:M3G_FT,27:SU-76G_FT,28:60G_FT,29:WZ131G_FT,30:T-34-2G_FT,31:WZ111_1G_FT,32:WZ111G_FT,33:WZ113G_FT,34:ClingeBot_SH,35:BZ_75,36:BZ_68,37:BZ_166,38:BZ_58,40:BZ58_2,41:BZT_70,52:Type64_SH,101:121_7x7,102:WZ113G_FT_7x7,103:GPT_58,104:GPT_75,105:GPT_166,106:GPT_68,107:GPT_75_T,108:GPT_166_T,151:WZ131_1_WZ132_IGR,152:110_IGR,153:121_IGR,220:111_1_2_3_FL,226:Vickers_TypeB,227:BZ_75_7x7,229:121_mod_1971B_MK,230:111_Vz51,231:BZ_74_1,232:WZ_122_6_F3,233:WZ131_1_WZ132_FL,234:T_26_China,235:BZ_176,236:WZ_114,237:113_140,238:114_SP2,239:WZ_111_5A_7x7,240:WZ120_1G_FT_FL,241:112_FL,242:WalkerBulldog_M41D,243:WZ_111_QL,244:113_Beijing_Opera,246:WZ120G_FT,247:WZ120_1G_FT,248:121_mod_1971B,249:59_Patton,250:T34_3,252:112,253:Type64,254:WZ_111_A,255:WZ_122_2,21003:WZ_111_TEST,31001:113_T,31002:WZ_57_I,31003:WZ_111_MT,31004:DZT_159,31005:WZ_111_5A_bob,31006:STT_617Q,31007:ZZT_58,31008:HSD_1,31009:ZTQ_56,31010:WZ_111_5A_cl,31011:WZ_120_SPG,35001:BZT_70_T;1:D2,2:RenaultFT,3:RenaultBS,4:B1,5:Hotchkiss_H35,6:D1,8:105_leFH18B2,9:FCM_36Pak40,10:ARL_44,11:AMX40,12:AMX_50_100,13:Lorraine39_L_AM,14:Bat_Chatillon25t,15:AMX_50_120,16:AMX_105AM,17:Renault_G1R,18:AMX_13F3AM,19:AMX_13_90,20:AMX_13_75,22:Char_de_25t,23:AMX38,24:AMX_50B,25:AMX_12t,26:BDR_G1B,27:AMX_M4_1945,28:Lorraine155_50,29:Lorraine155_51,30:RenaultFT_AC,32:RenaultUE57,34:AMX_AC_Mle1946_bootcamp,38:Somua_Sau_40,39:S_35CA,42:AMX_AC_Mle1946,43:AMX50_Foch,45:ARL_V39,46:Bat_Chatillon155_58,47:AMX_AC_Mle1948,48:Char_Lourd_AP58,49:AMX_13_90_FL,51:Somua_S35,52:AMC_35_SH,54:AMX_50Fosh_155,55:ELC_AMX,56:Bat_Chatillon155_55,57:AMX_Ob_Am105,58:SARL42,59:FCM36_20t,60:AMX_30,61:AMX_30_prototype,62:RenaultR35,64:Char_de_65t,65:AMX_M4_Mle1949_Bis,66:AMX_M4_Mle1949_Ter,67:AMX_13_105,68:Batignolles-Chatillon_12t,69:AMX_50Fosh_B,70:AMD_Panhard_178B,71:Hotchkiss_EBR,72:Lynx_6x6,73:Panhard_EBR_90,74:Panhard_EBR_105,75:Schneider_90_105_DCA_Oie,110:AMX_13F3AM_MapsTraining_Dummy_SPG_2,125:Alt_Proto_AMX_30,126:Char_Mle_75,127:Projet_Murat,151:AMX_AC_Mle1948_IGR,152:AMX_13_90_IGR,153:AMX_50_100_IGR,154:105_leFH18B2_IGR,155:S_35CA_IGR,156:ELC_AMX_IGR,157:Bat_Chatillon25t_IGR,164:AMX_13_75_FL,168:Lorraine_50t,169:AM39_Gendron_Somua,170:Panhard_EBR_75_Mle1954,171:AMR_35,182:Lorraine40t_02,229:AMX_50Fosh_B_7x7,230:AMX_13FL11,232:AMX_13_105_7x7,233:AMX_AC_Mle1948_FL,234:ELC_EVEN_90_FL,235:Bat_Chatillon_Bourrasque,236:Projet_4_1,237:Bretagne_Panther,238:M4A1_FL10,239:M10_RBFM,240:ELC_EVEN_90,241:Canon_dassaut_de_105,242:AMX_M4_1949_Liberte,243:Somua_SM,244:Lorraine40t,245:AMX_M4_1949,246:M4A1_Revalorise,247:AMX13_57_100_GrandFinal,248:AMX_Chasseur_de_char_46,249:AMX13_57_100,250:FCM_50t,251:AMX_M4_Mle1949_Bis_FL,252:M4A1_Revalorise_FL,253:AMX_50B_fallout,255:AMX_M4_1949_FL,31001:Schneider_120_AC_Gendarme,31002:Bat_Chatillon25t_7x7,31003:AMX_Tracteur_D,31004:AMX_50B_bob,31005:Coutelas,31006:ARL_Projet_F,31007:Projet_57,31008:Batignolles-Chatillon_12t_FL,31009:AMX_50_100_FL,31010:Projet_57_Ampere,31011:AMX_Chasseur_de_char_46_02,31012:Bat_Chatillon_Bourrasque_02,31013:Schneider_120_AC_Gendarme_02,31014:ERAC_105_Proto,31015:Lynx_6x6_FL,31016:Tornade,31017:Projet_Louis_FL10_90,31018:Etoile,31019:G1L,31020:Bat_Chatillon25t_cl,31022:Bat_Chatillon25t_02;0:Medium_Mark_I,1:Vickers_Medium_Mk_II,2:M2,3:Matilda,4:Cromwell,5:Stuart_I,6:Grant_I,8:Crusader,9:Vickers_Medium_Mk_III,11:Churchill_I,12:Black_Prince,13:Sexton,14:Sherman_Firefly,15:Caernarvon,17:Conqueror,18:Churchill_VII,19:Valentine,20:Cruiser_Mk_I,21:Comet,22:Centurion_Mk3,23:Centurion,24:FV215b,25:Covenanter,27:Cruiser_Mk_II,28:Centurion_Action_X,29:Cruiser_Mk_IV,30:Cruiser_Mk_III,31:Valentine_AT,32:Universal_CarrierQF2,33:AT15,34:AT2,35:Alecto,36:FV215b_183,37:AT8,38:Gun_Carrier_Churchill,39:AT7,41:Loyd_Gun_Carriage,42:Birch_Gun,43:Bishop,44:Crusader_5inch,45:FV3805,46:FV304,47:FV206,48:Conqueror_Gun,50:Sherman_III,51:FV4004,52:Archer,54:FV4005,55:Challenger,56:Achilles_IIC,57:Charioteer,58:FV4202_105,59:Chieftain_Mk6,60:Chieftain_T95_turret,61:Super_Conqueror,62:FV217,63:Cavalier,75:Concept_No_5,76:GSOR_1006_v7,77:Saladin,78:AEC_Armoured_Car,79:Staghound_Mk_III,80:FSV_Scheme_A,81:Centurion_Action_X_7x7,82:Taurus_CA,83:FV4201_Chieftain_Prototype_B,85:FV205b_Alligator,110:Sherman_Firefly_MapsTraining_Dummy_MT_2,151:Centurion_IGR,152:Caernarvon_IGR,153:Cromwell_IGR,154:FV304_IGR,155:AT15_IGR,156:Churchill_I_IGR,157:FV215b_IGR,162:Cavalier_SH,199:Vickers_MBT_Mk3,200:Matilda_LVT,201:Caliban,202:FV4201_Chieftain_Prototype,203:Charlemagne,204:GSOR_1008,205:Tortoise,206:Sentinel_AC_I,207:FV217_7x7,208:Conqueror_FL,209:Matilda_Black_Prince,210:TOG_II,211:AT_15A,212:Excelsior,213:Sexton_I,214:Mk_VIC,215:A45,216:A46,217:N_FV4202_105,218:Cromwell_Berlin,219:Sentinel_AC_IV,220:T95_Chieftain_turret,221:Caernarvon_AX,222:Centurion_Mk5-1_RAAC,223:Ekins_Firefly_M4A4,224:Chimera,225:Excalibur,226:T95_FV4201_Chieftain,227:N_FV4202_105_FL,228:FV1066_Senlac,229:GSOR3301_AVR_FS,230:Manticore,231:Black_Prince_2019,232:LHMTV,233:GSR_3301_Setter,234:Turtle_Mk1,235:Valliant,236:Cobra,237:Gonsalo,238:Harry_Hopkins_I,239:GSOR_1010_FB,240:Caliban_02,31001:Nemesis,31002:Concept_No_5_bob,31003:FV240,31004:FV245,31005:FV242B_Condor,31006:FV225,31007:Cyclone_Mk_2,31008:LHMTV_FL,31009:Champion,31010:CVT_Spider,31011:Vulcan,31012:Captain,31013:Celestial_2_51,31014:FV249_Castle,31015:FV246_Colossus,31016:Albion,31017:Crusher,31018:Concept_No_5_cl,31020:Avalon_Mk_II_76,31021:GSOR_1006_v7_02,35001:FV240_T,35002:FV242B_Condor_T;1:Chi_Ni,2:NC27,3:Ha_Go,4:Chi_Ri,5:Chi_Nu,6:Chi_He,7:Chi_To,8:Chi_Ha,9:Ke_Ni,10:STA_1,11:Ke_Ho,12:Te_Ke,13:Type_61,14:ST_B1,15:Type_2605,16:Type_4,17:Type_95,18:Type_91,19:O_I_120,20:O_I_100,21:Mi_To_130_tons,22:Mi_To,23:Type_89,24:Chi_To_SPG,25:Ho_Ri_2,26:Ho_Ri_1,27:Type_3_Ho_Ni_III,28:Type_95_Ji_Ro,30:Type_3_Ju_Nu,31:Mitsu_108,32:Ho_Ri_3,33:Type_71,34:Type_68,35:Type_4_Ju-To,36:Type_57,37:Type_2605_7x7,38:Type_3_Ju_Nu_test,39:Type_71_test,40:Type_57_test,151:STA_1_IGR,152:Chi_Ri_IGR,153:ST_B1_IGR,200:O_I_120_BP,201:Chi_Nu_Kai,202:Ke_Ni_B,203:STA_2_3,204:Tiger_I_Jpn,208:Type_5_KaRi,209:Type_63_HT,31001:Ho_Ri_3_7x7,31002:Type_60_Proto_4,31003:Type_57_FL,31004:Naginata,31005:Type_63_HT_02,31006:Ho_Se_I,31007:Ho_Ri_3_cl,31008:SYA1,31009:ST_A5;0:Kolohousenka,1:LT_vz35,2:LT_vz38,3:V_8_H,4:T_24,5:T_25,6:T34_100,7:TVP_46,8:TVP_T50,9:T50_51,11:Vz_55,12:TNH_T_vz51,13:TNH_105_1000,14:Vz_44_1,22:Pzw_39,66:Tatra_T_III,67:TVP_T50_FL,150:TST,199:Skoda_T-56,200:Skoda_T-45_Prem,201:Skoda_T40,202:T_27,203:Vz_55_CN,236:ShPTK_TVP_100_mm,31001:Vz_58_Koncept,31002:Lisak_v2,31003:Klevets,31004:Vz_59_Dravec,31005:TBT,31006:Projekt_SAT,31009:SD_122_49_Sekera,40002:COSM_Pepelac_02,40003:COSM_Gravizapa_02;0:Strv_M21_29,1:Strv_M38,2:Strv_M40,3:Lago_I,4:Strv_M42,5:Strv_74,6:Leo,7:EMIL_1951_E1,8:EMIL_1952_E2,9:Kranvagn,10:L_120_TD,11:Ikv_72,12:Sav_M43,13:Ikv_103,14:Ikv_65_Alt_2,15:Ikv_90_Typ_B_Bofors,16:UDES_03,17:Strv_103_0_Series,18:Strv_103B,19:UDES_14_5,20:UDES_16,21:UDES_15_16,22:Ikv_103_SH,33:Bofors_Tornvagn_MT_BF,198:Lago_M38,200:Latt_Stridsfordon_120,201:Strv_74_A2,202:L_60,203:Strv_S1,204:Strv_81,205:Strv_81_sabaton,206:EMIL_51,207:Lansen_C,208:UDES_03_Alt_3,209:Strv_S1_FL,210:Kranvagn_bob,211:Strv_K,212:Strv_103_0_Series_FL,213:Bofors_Tornvagn,214:UDES_15_16_7x7,31001:Bofors_Pagod_TK105,31002:VH_105_X60_alt_II,31003:VK_155_Projekt,31004:15cm_AKV60_Utkast_1,31005:Sav_LS_46,31006:Kanonvagn_fm_49,31007:AKV_151,31008:Armborst,35001:VK_155_Projekt_T,35002:15cm_AKV60_Utkast_1_T,35003:Sav_LS_46_T;0:PzV_Poland,1:TKS_20mm,3:50TP_prototyp,4:4TP,5:7TP,6:10TP,7:14TP,8:25TP_KSUST_II,9:40TP_Habicha,10:45TP_Habicha,11:53TP_Markowskiego,12:50TP_Tyszkiewicza,13:60TP_Lewandowskiego,14:DS_PZlnz,15:BUGI,16:CS_44,17:CS_53,20:CS_63,22:DS_PZlnz_SH,23:SDP_Wz_60,24:Czolg_P_Wz_46,25:SDP_Wz_44,26:SDP_Wz_40,27:NC_Wz_70T,28:SDP_Wz58T,29:SDP_Wz_57D,31:CS_59,32:NC_Wz_70T_T,33:SDP_Wz_44_T,34:SDP_Wz58T_T,35:Czolg_P_Wz_46_Verbesserter,197:CS_52_C,198:56TP,199:CS_52_LIS,200:T34_85_Rudy,202:SDP_Wz_66T,203:CS_63_02,31001:CS_63_7x7,31002:ULAN,31003:CS_57_Sokol,31004:SDP_Wz58T_FL,31005:Bobr,31006:CS_63_cl;0:Fiat_3000,1:Carro_L6_40,2:M14_41,3:M15_42,4:P26_40,5:P43,6:P43_bis,7:P43_ter,8:P44_Pantera,9:Prototipo_Standard_B,10:Progetto_M40_mod_65,11:Rinoceronte,12:Carro_d_assalto_P88,13:Progetto_C50_mod_66,14:Progetto_CC55_mod_54,16:M43_da_105_25_Bassoto,17:CC_56,18:CC_67_B,20:CC_3,21:Controcarro_1_Mk2,22:Semovente_M41_Da_75_18,23:Prototipo_6,196:CC_mod_64_Prem,197:Lion,198:Carro_Combattimento_45t,199:Progetto_C45_mod_71,200:Progetto_M35_mod_46,201:Progetto_M40_mod_65_bob,203:Progetto_M35_mod_46_LE,204:Carro_Celere_Sahariano,31001:Orso,31002:CC_3_bob,31003:Gasta,31004:Gladiatore,31005:CAS_149,31006:CAS_120_Mastino,31007:Rinoceronte_cl;31001:Cromwell_VII,31002:Merkava_LP,31003:Degem_Yud,31004:M47_Romach,31005:Vickers_MBT_EXP,31006:T54D,31007:Shot_Kal_Alef,31008:Sherman_M3_IDF,31009:Sherman_Krupp_IDF,31010:Locust,31011:Hotchkiss_H_39_IDF,31012:Renault_R35,31013:T-54,31014:Merkava_M48,31015:RDT_62,31016:SBM_44,31017:VT_49,31018:Vz_68_2_Britva,31019:Vickers_MBT_EXP_FL,31020:TDM_54,31021:51M_Kossuth,31022:M_767_Vepar,31024:M_494,35001:RDT_62_T,35002:SBM_44_T,35003:M_494_T,35004:M_767_Vepar_T";
+let tankTables = null;
+function tankFromDescr(s){
+  if (typeof s !== 'string' || s.length < 3) return '';
+  tankTables = tankTables || TANK_IDS.split(';').map(n => new Map(n.split(',').map(x => x.split(':'))));
+  const h = s.charCodeAt(0), id = (h & 15) === 1 ? s.charCodeAt(1) : s.charCodeAt(1) | s.charCodeAt(2) << 8;
+  const name = tankTables[h >> 4] && tankTables[h >> 4].get(String(id));
+  return name ? name.replace(/_/g, ' ') : '';
 }
 
 async function decodeBattle(file){
@@ -1712,21 +1776,54 @@ async function decodeBattle(file){
     const plain = decryptReplay(raw.subarray(o));
     data = await inflate(plain.subarray(0, packed > 0 && packed <= plain.length ? packed : plain.length), 'deflate');
   } catch (e) { throw new Error('The battle recording in this replay could not be unpacked.'); }
-  const b = buildBattle(blocks, data);
-  b.wg = isWargaming(blocks[0], file.name);
+  const wg = isWargaming(blocks[0], file.name), news = readAnnouncements(data);
+  for (const m of news) if (m.body[0] === 0x78 && [1, 2, 11].includes(m.kind)) {
+    try { m.body = await inflate(m.body, 'deflate'); } catch (e) { m.body = null; }
+  }
+  const b = buildBattle(blocks, data, news, wg);
+  b.wg = wg;
   return b;
 }
 
-function buildBattle(blocks, data){
-  const start = blocks[0], vehInfo = start.vehicles || {};
+// Lists every tank in the battle. Some modes (Onslaught) only reveal an enemy when it is
+// first spotted, so the list at the start of the replay can be missing the whole other team.
+function listTanks(blocks, news, wg){
+  const known = blocks[0].vehicles || {}, V = new Map(), changes = [];
+  const add = (id, i) => {
+    let v = V.get(id);
+    if (!v) V.set(id, v = { id, name: '', tank: '', team: 0, max: 0, since: Infinity,
+      T: [], X: [], Z: [], Y: [], gunT: [], gunA: [], visT: [], visS: [], hpT: [], hp: [], deadAt: Infinity });
+    v.name = v.name || i.name || ''; v.tank = v.tank || i.tank || ''; v.team = v.team || i.team || 0; v.max = v.max || i.max || 0;
+    return v;
+  };
+  const fromJson = (i) => ({ name: i.name, team: i.team, max: i.maxHealth, tank: i.vehicleType ? prettyVehicleName(String(i.vehicleType).replace(':', '-')) : '' });
+  for (const id in known) add(Number(id), fromJson(known[id])).since = -Infinity;
+  // Full lists and single tanks announced during the battle
+  for (const m of news) {
+    if (!m.body || ![1, 2, 11, 31].includes(m.kind)) continue;
+    const x = unpickle(m.body);
+    if (!Array.isArray(x)) continue;
+    for (const e of m.kind === 1 ? x : [x]) {
+      if (!Array.isArray(e) || typeof e[0] !== 'number') continue;
+      if (m.kind === 31) { if (V.has(e[0])) add(e[0], { tank: wg ? '' : tankFromDescr(e[1]), max: e[2] }); continue; }
+      if (typeof e[2] !== 'string' || !(e[3] >= 1 && e[3] <= 30)) continue;
+      const v = add(e[0], { name: e[2], team: e[3], tank: wg ? '' : tankFromDescr(e[1]), max: typeof e[24] === 'number' ? e[24] : 0 });
+      if (m.kind !== 11 && v.since > m.t) v.since = m.t;
+    }
+  }
+  // After the battle the results list everyone
+  const after = Array.isArray(blocks[1]) && blocks[1][1];
+  if (after && typeof after === 'object') for (const id in after) if (after[id] && after[id].vehicleType) add(Number(id), fromJson(after[id]));
+  for (const [id, v] of V) { if (!v.team) V.delete(id); else v.tank = v.tank || v.name || 'Unknown tank'; }
+  return V;
+}
+
+function buildBattle(blocks, data, news, wg){
+  const start = blocks[0];
   const res = Array.isArray(blocks[1]) ? blocks[1][0] : (blocks[1] || null);
-  const ids = Object.keys(vehInfo).map(Number).sort((a, b) => a - b);
+  const V = listTanks(blocks, news, wg);
+  const ids = [...V.keys()].sort((a, b) => a - b);
   if (!ids.length) throw new Error('This replay does not list the tanks in the battle.');
-  const V = new Map(ids.map(id => {
-    const i = vehInfo[id];
-    return [id, { id, name: i.name || '', tank: prettyVehicleName(String(i.vehicleType || '').replace(':', '-')), team: i.team, max: i.maxHealth || 0,
-      T: [], X: [], Z: [], Y: [], gunT: [], gunA: [], visT: [], visS: [], hpT: [], hp: [], deadAt: Infinity }];
-  }));
 
   /* --- Pass 1: read all messages, grouping the ones that need recognising --- */
   const dv = new DataView(data.buffer, data.byteOffset, data.length);
@@ -1764,7 +1861,7 @@ function buildBattle(blocks, data){
   if (!moves.length) throw new Error('No tank movements were found in this replay.');
   if (t0 === null) t0 = 0;
 
-  const own = [...attached].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || ids.find(id => vehInfo[id].name === start.playerName);
+  const own = [...attached].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || ids.find(id => V.get(id).name === start.playerName);
   if (!own) throw new Error('Your own tank could not be found in this replay.');
   const myTeam = V.get(own).team;
 
@@ -1784,10 +1881,8 @@ function buildBattle(blocks, data){
   const health = recognise('M', .95, 1, m => {
     if (m.n !== 9 && m.n !== 7) return false;
     const by = u32(m.o + m.n - 5), hp = i16(m.o);
-    return (by === 0 || V.has(by)) && hp > -50 && hp <= maxHp * 1.5 && (m.n === 7 || i16(m.o + 2) >= hp);
+    return (by === 0 || V.has(by)) && hp > -50 && hp <= maxHp * 1.5;   // Onslaught tanks can also be repaired, so it may go up
   });
-  const arena = recognise('A', .5, 5, m => m.n > 8 && data[m.o] < 64 && data[m.o + 1] === m.n - 2 &&
-    ((data[m.o + 2] === 0x80 && data[m.o + 3] === 2) || (data[m.o + 2] === 0x78 && data[m.o + 3] === 0x9c)));
   const farPos = recognise('A', 1, 5, m => {
     const n = data[m.o];
     if (m.n !== 2 + 5 * n || data[m.o + 1 + n] !== 2 * n) return false;
@@ -1817,9 +1912,15 @@ function buildBattle(blocks, data){
     }
     return best;
   })();
+  // Far-away tanks are sent as places in the list of tanks known at that moment
+  const listAt = (() => { let n = -1, list = []; return (t) => {
+    let k = 0; for (const id of ids) if (V.get(id).since <= t) k++;
+    if (k !== n) { n = k; list = ids.filter(id => V.get(id).since <= t); }
+    return list;
+  }; })();
   const stream = [];
   for (let i = 0; i < moves.length; i += 2) stream.push({ t: moves[i + 1], k: 0, o: moves[i] });
-  for (const a of areas) stream.push({ t: a.t, k: 1, a });
+  for (const a of areas) { stream.push({ t: a.t, k: 1, a }); if (a.enter) V.get(a.id).since = Math.min(V.get(a.id).since, a.t); }
   for (const m of farPos) stream.push({ t: m.t, k: 2, m });
   stream.sort((a, b) => a.t - b.t);
   const addHp = (v, t, hp) => {
@@ -1845,10 +1946,11 @@ function buildBattle(blocks, data){
       } else near.delete(id);
       setVis(id, t);
     } else {
-      const m = e.m, n = data[m.o], was = [...far];
+      const m = e.m, n = data[m.o], was = [...far], list = listAt(m.t);
       far.clear();
       for (let i = 0; i < n; i++) {
-        const id = ids[data[m.o + 1 + i]], v = V.get(id);
+        const id = list[data[m.o + 1 + i]], v = V.get(id);
+        if (!v) continue;
         far.add(id);
         if (near.has(id)) continue;
         const x = i16(m.o + 2 + n + i * 4), z = i16(m.o + 4 + n + i * 4), k = v.T.length - 1;
@@ -1866,11 +1968,11 @@ function buildBattle(blocks, data){
 
   // Kills and base capture
   const kills = [], caps = [];
-  for (const m of arena) {
-    const kind = data[m.o];
-    if ((kind !== 6 && kind !== 8) || data[m.o + 2] !== 0x80) continue;
-    const a = unpickleTuple(data.subarray(m.o + 2, m.o + m.n));
-    if (!a) continue;
+  for (const m of news) {
+    const kind = m.kind;
+    if (kind !== 6 && kind !== 8) continue;
+    const a = unpickle(m.body);
+    if (!Array.isArray(a)) continue;
     if (kind === 6 && V.has(a[0])) {
       const v = V.get(a[0]);
       if (v.deadAt < Infinity) continue;
@@ -1925,13 +2027,14 @@ function buildBattle(blocks, data){
   });
 
   // Lead in hit points, once per second
+  for (const v of V.values()) v.since -= t0;
   const len = Math.max(1, Math.ceil(end)), lead = new Float32Array(len + 1);
   for (const v of V.values()) {
     const sign = v.team === myTeam ? 1 : -1; let k = 0;
     for (let s = 0; s <= len; s++) { while (k + 1 < v.hpT.length && v.hpT[k + 1] <= s) k++; lead[s] += sign * v.hp[k]; }
   }
   return { map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
-    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots, lead, end, partial: !health.length || !arena.length };
+    winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots, lead, end, partial: !health.length || !news.length };
 }
 
 /* ============================= MAP PICTURES ============================= */
@@ -2203,7 +2306,7 @@ function buildRosters(){
       <span class="rp-tank">${escapeHtml(v.tank)}</span><span class="rp-kills"></span><span class="rp-hp"></span>
       <span class="rp-bar"><i></i></span></button>`).join('');
   }
-  rp.rows = new Map([...document.querySelectorAll('.rp-row')].map(r => [Number(r.dataset.id), { r, k: r.querySelector('.rp-kills'), h: r.querySelector('.rp-hp'), i: r.querySelector('i') }]));
+  rp.rows = new Map([...document.querySelectorAll('.rp-row')].map(r => [Number(r.dataset.id), { r, n: r.querySelector('.rp-tank'), k: r.querySelector('.rp-kills'), h: r.querySelector('.rp-hp'), i: r.querySelector('i') }]));
   // Everything that concerns you, plus every kill
   const name = (id) => id === b.own ? 'You' : id ? b.V.get(id).tank : '';
   rp.feed = [
@@ -2262,7 +2365,7 @@ function drawReplay(){
   const label = (s, x, y, color, align) => { g.textAlign = align || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
   // Bases, with capture progress
   if (rp.bases) for (const key of ['1', '2', 'c']) (rp.bases[key] || []).forEach((p, i) => {
-    const color = key === 'c' ? '#fff' : Number(key) === b.myTeam ? col.ally : col.enemy;
+    const color = key === 'c' || b.gameplay === 'comp7' ? '#fff' : Number(key) === b.myTeam ? col.ally : col.enemy;
     g.strokeStyle = color; g.globalAlpha = .75; g.lineWidth = 1.5; g.setLineDash([5, 4]);
     g.beginPath(); g.arc(PX(p[0]), PY(p[1]), 50 * k, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
   });
@@ -2330,7 +2433,7 @@ function drawReplay(){
   const latest = new Map();
   for (let i = countAt(b.caps, t) - 1; i >= 0 && b.caps[i].t > t - 5; i--) { const c = b.caps[i], id = c.team + ':' + c.base; if (!latest.has(id)) latest.set(id, c); }
   let line = 0;
-  for (const c of latest.values()) if (c.pts > 0) label(`${c.team === b.myTeam ? 'Enemies are' : 'Your team is'} capturing: ${Math.min(100, c.pts)}%`, size / 2, 28 + 18 * line++, c.team === b.myTeam ? col.enemy : col.ally, 'center');
+  for (const c of latest.values()) if (c.pts > 0) label(`${b.gameplay === 'comp7' ? 'Base capture' : c.team === b.myTeam ? 'Enemies are capturing' : 'Your team is capturing'}: ${Math.min(100, c.pts)}%`, size / 2, 28 + 18 * line++, c.team === b.myTeam ? col.enemy : col.ally, 'center');
   g.restore();
 
   drawHud(); drawPlayhead();
@@ -2344,10 +2447,12 @@ function drawHud(){
     const hp = v.hp[Math.max(0, lastAt(v.hpT, t))];
     if (v.team === b.myTeam) { hpA += hp; maxA += v.max; } else { hpE += hp; maxE += v.max; }
     const row = rp.rows.get(v.id), dead = v.deadAt <= t;
+    const secret = v.since > t && !dead;
+    row.n.textContent = secret ? 'Not spotted yet' : v.tank; row.r.title = secret ? '' : v.name;
     row.r.classList.toggle('dead', dead);
     row.r.classList.toggle('hidden-now', !dead && v.team !== b.myTeam && !isVisible(v, t));
     row.r.classList.toggle('focus', rp.focus === v.id);
-    row.h.textContent = dead ? '' : hp; row.k.textContent = by.has(v.id) ? '×' + by.get(v.id) : '';
+    row.h.textContent = dead || secret ? '' : hp; row.k.textContent = by.has(v.id) ? '×' + by.get(v.id) : '';
     row.i.style.width = (v.max ? Math.min(100, hp / v.max * 100) : 0) + '%';
   }
   $('rpScore').innerHTML = `<b class="a">${kA}</b><i>:</i><b class="e">${kE}</b>`;
