@@ -253,8 +253,33 @@
   .medal-chip-icon{width:22px;height:22px;object-fit:contain;border-radius:2px;flex-shrink:0;}
   .medal-icon-fallback{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--brass);font-size:13px;flex-shrink:0;}
   .medal-extra{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);margin-left:2px;}
-  tr.medal-detail-row td{background:var(--panel-2);padding:10px 16px 14px;}
-  tr.medal-detail-row:hover td{background:var(--panel-2);}
+  /* ---- Battle panel (opens under a replay) ---- */
+  tr.battle-row > td,tr.battle-row:hover > td{background:var(--panel-2);padding:0;white-space:normal;font-family:'Inter',sans-serif;}
+  table.sized tr.battle-row > td{overflow:visible;}
+  .battle{position:sticky;left:0;width:var(--view-w,100%);padding:12px 16px 18px;font-size:13px;}
+  .b-tabs{display:flex;flex-wrap:wrap;gap:4px 22px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+  .b-tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:7px 0 9px;cursor:pointer;color:var(--text-dim);font-family:'Oswald',sans-serif;font-size:14.5px;}
+  .b-tabs button:hover{color:var(--text);} .b-tabs button.on{color:var(--brass);border-color:var(--brass);}
+  .b-note{color:var(--text-dim);line-height:1.6;max-width:640px;margin:0 0 12px;}
+  .b-score{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 20px;align-items:center;margin-bottom:14px;}
+  .b-score .mid{text-align:center;font-family:'Oswald',sans-serif;font-size:32px;line-height:1.1;} .b-score .right{text-align:right;}
+  .b-score .mid small{display:block;font-family:'Inter',sans-serif;font-size:12px;color:var(--text-dim);line-height:1.5;}
+  .b-score h4{display:inline;font-size:14px;margin:0 8px 0 0;} .b-score .right h4{margin:0 0 0 8px;} .b-score .dmg{font-family:'Oswald',sans-serif;font-size:19px;margin-top:3px;} .b-score .dmg small{font-family:'Inter',sans-serif;font-size:12px;color:var(--text-dim);}
+  .b-split{grid-column:1/-1;display:flex;height:6px;border-radius:2px;overflow:hidden;background:var(--loss);} .b-split i{background:var(--win);border-right:2px solid var(--panel-2);}
+  .b-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,680px),1fr));gap:18px;}
+  .b-team{overflow-x:auto;} .b-team h4{margin:0 0 4px;font-size:13.5px;color:var(--win);} .b-team.foe h4{color:var(--loss);}
+  table.score{font-size:12.5px;min-width:660px;} table.score thead th,table.sized table.score thead th{position:static;overflow:visible;background:none;padding:6px 5px;font-size:11px;letter-spacing:0;text-transform:none;}
+  table.score tbody td,table.sized table.score tbody td{padding:5px;font-size:12px;background:none;} table.score tbody tr:hover td{background:color-mix(in srgb, var(--brass) 6%, transparent);}
+  table.score tbody td.t{font-family:'Inter',sans-serif;font-size:12.5px;width:25%;max-width:0;overflow:hidden;text-overflow:ellipsis;} table.score td.t small{color:var(--text-faint);font-family:'IBM Plex Mono',monospace;font-size:11px;display:inline-block;min-width:50px;}
+  table.score .clan{color:var(--text-dim);} table.score tr.dead td{color:var(--text-dim);} table.score tr.dead td.life{color:var(--loss);}
+  table.score tr.me td{background:color-mix(in srgb, var(--brass) 13%, transparent);} table.score tr.me td.t{color:var(--brass);font-weight:600;}
+  .plat{display:inline-block;min-width:16px;text-align:center;border:1px solid var(--brass-dim);color:var(--brass);border-radius:3px;font-size:10.5px;line-height:14px;margin-right:5px;}
+  .p-top{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 18px;align-items:end;margin-bottom:16px;}
+  .p-top b{display:block;font-family:'Oswald',sans-serif;font-weight:600;font-size:30px;line-height:1.15;} .p-top small{color:var(--text-dim);font-size:12px;} .p-top .mid{text-align:center;} .p-top .mid b{font-size:20px;} .p-top .right{text-align:right;}
+  .p-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 28px;max-width:1300px;} .p-top{max-width:1300px;}
+  .p-grid h4{margin:0 0 4px;font-family:'Oswald',sans-serif;font-weight:500;font-size:14.5px;}
+  .p-grid dl{margin:0;} .p-grid dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);} .p-grid dt{color:var(--text-dim);} .p-grid dd{margin:0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;white-space:nowrap;} .p-grid dd small{color:var(--text-faint);margin-right:6px;} .p-grid .zero{opacity:.55;} .p-grid .up{color:var(--win);} .p-grid .down{color:var(--loss);}
+  .p-medals{margin-top:18px;} .p-medals h4{margin:0 0 8px;font-family:'Oswald',sans-serif;font-weight:500;font-size:14.5px;}
   .medal-detail-empty{color:var(--text-faint);font-size:12.5px;font-style:italic;font-family:'Inter',sans-serif;}
   .medal-detail-list{display:flex;flex-wrap:wrap;gap:10px 18px;}
   .medal-detail-item{display:flex;align-items:center;gap:8px;}
@@ -289,7 +314,6 @@
   }
 
   /* ---- Replay player ---- */
-  .medal-detail-row .replay-bar{margin-bottom:10px;}
   #replayPlayer{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;padding:12px 18px 14px;gap:10px;}
   #replayPlayer.show{display:flex;}
   .rp-head{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;}
@@ -335,6 +359,27 @@
   @media (max-width:980px){
     #replayPlayer{overflow:auto;} .rp-stage{flex:none;grid-template-columns:minmax(0,1fr);} .rp-side > .rp-feed{max-height:260px;}
   }
+
+  /* ---- 3D replay viewer ---- */
+  #emu{position:fixed;inset:0;z-index:60;background:#0b1010;display:none;color:#eef3f1;font-family:'Inter',sans-serif;}
+  #emu.show{display:block;} #emu canvas{position:absolute;inset:0;width:100%;height:100%;display:block;} #emuLabels{pointer-events:none;}
+  .emu-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none;}
+  .emu-top > *{pointer-events:auto;} .emu-top h2{font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;margin:0;}
+  #emuScore{position:absolute;left:50%;transform:translateX(-50%);font-family:'Oswald',sans-serif;font-size:26px;font-variant-numeric:tabular-nums;} #emuScore b{font-weight:600;} #emuScore .a{color:#7fe36b;} #emuScore .e{color:#ff6450;}
+  .emu-bottom{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));}
+  #emuKills{position:relative;height:10px;margin:0 7px;} #emuKills i{position:absolute;top:1px;width:7px;height:7px;border-radius:50%;margin-left:-3.5px;}
+  #emuSeek{width:100%;display:block;margin:2px 0 10px;accent-color:var(--brass);}
+  .emu-row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:13px;} .emu-row label{display:flex;align-items:center;gap:6px;cursor:pointer;} .emu-row select{padding:5px 6px;}
+  .emu-cams{display:flex;border:1px solid rgba(255,255,255,.3);border-radius:4px;overflow:hidden;} .emu-cams button{background:rgba(0,0,0,.35);border:none;color:#dfe6e3;padding:8px 13px;cursor:pointer;font:inherit;} .emu-cams button.on{background:var(--brass);color:var(--on-accent);font-weight:600;}
+  #emuPlay{min-width:84px;justify-content:center;} #emuClock{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+  #emuHint{color:#c3cdca;font-size:12.5px;margin-left:auto;}
+  #emuFeed{position:absolute;right:16px;top:62px;text-align:right;font-size:13px;line-height:1.65;text-shadow:0 1px 3px #000;pointer-events:none;} #emuFeed .good{color:#8dea7b;} #emuFeed .bad{color:#ff8373;} #emuFeed .kill{font-weight:600;}
+  #emuStats{position:absolute;left:16px;bottom:118px;font-size:13.5px;line-height:1.55;text-shadow:0 1px 3px #000;pointer-events:none;} #emuStats b{font-family:'Oswald',sans-serif;font-size:22px;font-weight:600;}
+  #emuMessage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;} #emuMessage > div{max-width:560px;text-align:center;color:var(--text-dim);line-height:1.6;font-size:14px;}
+  #emuMessage h2{font-family:'Oswald',sans-serif;font-weight:500;color:var(--text);margin:0 0 8px;} #emuMessage .btn{margin:4px;} #emuMessage code{overflow-wrap:anywhere;}
+  #emuMessage .bar{height:4px;background:var(--panel-2);border-radius:2px;margin:14px auto;max-width:320px;overflow:hidden;} #emuMessage .bar i{display:block;height:100%;width:0;background:var(--brass);}
+  #emuBack{position:absolute;right:16px;top:12px;z-index:2;background:rgba(0,0,0,.45);color:#eef3f1;border-color:rgba(255,255,255,.35);}
+  @media (max-width:760px){#emuHint{margin-left:0;} .emu-top h2{font-size:15px;max-width:38%;} }
 
   @media (max-width:640px){
     h1{font-size:26px;}
@@ -493,6 +538,27 @@
   <input type="file" id="rpFile" accept=".mtreplay,.wotreplay">
 </div>
 
+<div id="emu" role="dialog" aria-modal="true" aria-labelledby="emuTitle">
+  <canvas id="emuView"></canvas><canvas id="emuLabels"></canvas>
+  <div class="emu-top"><h2 id="emuTitle"></h2><div id="emuScore"></div></div>
+  <div id="emuFeed"></div><div id="emuStats"></div>
+  <div class="emu-bottom">
+    <div id="emuKills"></div>
+    <input type="range" id="emuSeek" min="0" max="100" step="0.05" value="0" aria-label="Battle time">
+    <div class="emu-row">
+      <button class="btn small" id="emuPlay">Play</button><span id="emuClock"></span>
+      <label>Speed <select id="emuSpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+      <div class="emu-cams" role="group" aria-label="Camera"><button data-cam="player">Player's view</button><button data-cam="follow">Follow tank</button><button data-cam="free">Free camera</button></div>
+      <label><input type="checkbox" id="emuNames" checked> Names</label>
+      <label><input type="checkbox" id="emuTrees" checked> Trees</label>
+      <span id="emuHint"></span>
+    </div>
+  </div>
+  <div id="emuMessage"><div></div></div>
+  <button class="btn ghost small" id="emuBack">Close</button>
+  <input type="file" id="emuFile" accept=".mtreplay,.wotreplay"><input type="file" id="emuFolder" webkitdirectory directory multiple>
+</div>
+
 
 <script>
 // Captured before anything renders, so "Download This App" always saves a
@@ -639,10 +705,10 @@ function resolveMasteryMedal(masteryValue) {
 /* ============================= PARSING ============================= */
 
 // Bump this whenever parsing logic changes, so saved results get re-parsed.
-const PARSER_VERSION = 4;
-// Version 4 only changed which tank is shown for Onslaught, so other saved results stay valid.
+const PARSER_VERSION = 5;
+// Older saved results are still shown, and each replay is read again on the next folder scan.
 const isOnslaught = (r) => r.modeRaw === 'comp7' || /onslaught/i.test(r.fileName || '');
-const isOutdated = (r) => r.parserVersion !== PARSER_VERSION && !(r.parserVersion === 3 && !isOnslaught(r));
+const isOutdated = (r) => r.parserVersion !== PARSER_VERSION;
 // Replays are: magic(4) + blockCount(4) + [len(4) + JSON]... followed by
 // megabytes of compressed battle packets we don't need. So only the start of
 // the file is read - this is the big speed-up over reading whole files.
@@ -772,6 +838,7 @@ async function parseReplayFile(file) {
     }
   }
   if (!record.medals) record.medals = [];
+  if (complete && result) { try { record.detail = buildDetail(start, result, Array.isArray(resultRoot) ? resultRoot[1] : null); } catch (e) {} }
 
   // In Onslaught you can switch tanks during preparation, so the tank in the replay's
   // header and file name may not be the one you played.
@@ -892,7 +959,7 @@ async function loadSaved(){
     const recReq = tx.objectStore('records').getAll();
     const metaReq = tx.objectStore('meta').get('info');
     await txDone(tx);
-    const entries = (recReq.result || []).filter(r => r.parserVersion === PARSER_VERSION || r.parserVersion === 3);
+    const entries = (recReq.result || []).filter(r => r.parserVersion >= 3 && r.parserVersion <= PARSER_VERSION);
     return { entries, meta: metaReq.result || null };
   } catch (e) { return { entries: [], meta: null }; }
 }
@@ -909,6 +976,7 @@ async function saveAll(entries, meta){
   } catch (e) { return false; }
 }
 async function clearSaved(){
+  await clearDetails();
   try {
     const db = await openDB();
     const tx = db.transaction(['records', 'meta'], 'readwrite');
@@ -934,7 +1002,7 @@ let drill = null;               // {field, value} - set by clicking a map/tank r
 let page = 0;
 let pageSize = 100;
 let busy = false;
-let expandedMedalRows = new Set();
+let expandedRows = new Map();   // replay key -> open tab
 
 const RANDOM_BATTLE_MODES = ['Standard Battle', 'Assault', 'Encounter'];
 const $ = (id) => document.getElementById(id);
@@ -1120,12 +1188,11 @@ tableHead.addEventListener('click', (e) => {
   renderTable();
 });
 tableBody.addEventListener('click', (e) => {
-  const play = e.target.closest('.load-replay');
-  if (play) return openReplay(play.dataset.key);
+  if (e.target.closest('.battle-row')) return onBattlePanelClick(e);
   const tr = e.target.closest('tr'); if (!tr) return;
   if (tr.classList.contains('replay-row')) {
     const key = tr.dataset.key;
-    if (expandedMedalRows.has(key)) expandedMedalRows.delete(key); else expandedMedalRows.add(key);
+    if (expandedRows.has(key)) expandedRows.delete(key); else expandedRows.set(key, 'team');
     renderTable(false, true);
   } else if (tr.classList.contains('agg-row')) {
     const label = tr.dataset.label;
@@ -1206,6 +1273,7 @@ async function handleFiles(rawFiles){
   let done = 0, lastPaint = 0;
   let nextIdx = 0;
   const CONCURRENCY = 8;
+  const details = [];
 
   const paint = () => {
     const total = todo.length || 1;
@@ -1228,6 +1296,8 @@ async function handleFiles(rawFiles){
         const rec = await parseReplayFile(f);
         rec.cacheKey = key; rec.parserVersion = PARSER_VERSION;
         out[i] = rec;
+        if (rec.detail) { if (rememberToggle.checked) details.push([key, rec.detail]); delete rec.detail; }
+        if (details.length >= 250) await saveDetails(details.splice(0));
       } catch (err) {
         out[i] = { cacheKey: key, parserVersion: PARSER_VERSION, skip: true, fileName: f.name };
       }
@@ -1237,6 +1307,7 @@ async function handleFiles(rawFiles){
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, todo.length) }, worker));
+  await saveDetails(details);
   paint();
   const elapsed = (performance.now() - t0) / 1000;
 
@@ -1263,7 +1334,7 @@ async function persist(){
 
 function setRecords(records){
   allRecords = records;
-  expandedMedalRows.clear();
+  expandedRows.clear(); detailCache.clear();
   drill = null;
   const completeCount = records.filter(r => r.hasResult).length;
   footerNote.textContent = `${records.length.toLocaleString()} replay(s) · ${completeCount.toLocaleString()} with full battle results · ` +
@@ -1290,9 +1361,9 @@ function hideBanner(){ cacheBanner.classList.remove('show'); }
   if (!records.length) return;
   setRecords(records);
   const when = meta && meta.savedAt ? new Date(meta.savedAt).toLocaleString() : 'an earlier visit';
-  cacheBanner.innerHTML = `Showing <b>${records.length.toLocaleString()}</b> replays saved from your last scan (${escapeHtml(when)}). ` +
+  cacheBanner.innerHTML = `<span>Showing <b>${records.length.toLocaleString()}</b> replays saved from your last scan (${escapeHtml(when)}). ` +
     `Select your folder again to add new battles; only new files are read.` +
-    (records.some(isOutdated) ? ' This also corrects the tanks in your Onslaught battles.' : '');
+    (records.some(isOutdated) ? ' <b>This time all replays are read once more</b>, to add the battle stats.' : '') + '</span>';
   cacheBanner.classList.add('show');
   fileStatus.textContent = 'Loaded from saved results';
 })();
@@ -1543,8 +1614,8 @@ function renderTable(keepScroll, keepPage){
   for (const row of rows) {
     if (isAll) {
       const key = row.cacheKey || (row.fileName + '|' + row.dateTimeSort);
-      html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show medals and the replay">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
-      if (expandedMedalRows.has(key)) html.push(`<tr class="medal-detail-row"><td colspan="${span}">${renderMedalDetail(row, key)}</td></tr>`);
+      html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show the battle">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
+      if (expandedRows.has(key)) html.push(`<tr class="battle-row"><td colspan="${span}">${renderBattlePanel(row, key)}</td></tr>`);
     } else {
       html.push(`<tr class="agg-row clickable" data-label="${escapeHtml(row.label)}" title="Show these battles">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
     }
@@ -1553,9 +1624,6 @@ function renderTable(keepScroll, keepPage){
   if (keepScroll) $('tableWrap').scrollTop = 0;
 }
 
-function renderMedalDetail(row, key){
-  return `<div class="replay-bar"><button class="btn small load-replay" data-key="${escapeHtml(key)}">Load replay</button></div>` + renderMedalList(row);
-}
 function renderMedalList(row){
   const medals = row.medals || [];
   if (!row.hasResult) return '<div class="medal-detail-empty">Incomplete replay: no battle results recorded.</div>';
@@ -1617,6 +1685,164 @@ function renderCell(row, col){
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+/* ============================= BATTLE STATS ============================= */
+// The full scoreboard of a battle is kept apart from the main list, one entry per replay,
+// and only fetched when a row is opened.
+
+const P_FIELDS = ['vid','name','clan','tank','cd','team','platoon','dmg','kills','assist','spotted','shots','hits','pens','blocked','life','xp','dead','killer'];
+function buildDetail(start, result, after){
+  const players = result.players || {}, vehicles = result.vehicles || {}, common = result.common || {};
+  const info = after && typeof after === 'object' ? after : (start.vehicles || {});
+  const list = []; let own = null, ownEntry = null;
+  for (const vid in vehicles) {
+    // Modes with respawns list one entry per tank used: add them up
+    const all = [].concat(vehicles[vid]).filter(Boolean), e = all[all.length - 1];
+    if (!e) continue;
+    const sum = (...keys) => all.reduce((s, x) => { for (const k of keys) if (typeof x[k] === 'number') return s + x[k]; return s; }, 0);
+    const p = players[e.accountDBID] || {}, i = info[vid] || {}, type = String(i.vehicleType || '').replace(':', '-');
+    if (String(e.accountDBID) === String(start.playerID)) { own = Number(vid); ownEntry = e; }
+    const deaths = typeof e.deathCount === 'number' ? sum('deathCount') : (e.health <= 0 ? 1 : 0);
+    list.push([Number(vid), p.name || i.name || '', p.clanAbbrev || i.clanAbbrev || '', type ? prettyVehicleName(type) : '', e.typeCompDescr || 0, e.team, p.prebattleID || 0,
+      sum('damageDealt'), sum('kills'), sum('damageAssistedRadio') + sum('damageAssistedTrack') + sum('damageAssistedStun'), sum('spotted'), sum('shots'), sum('directHits', 'hits'), sum('piercings', 'pierced'),
+      sum('damageBlockedByArmor'), sum('lifeTime'), sum('xp'), deaths, e.killerID || 0]);
+  }
+  const personal = result.personal || {};
+  const m = Object.keys(personal).filter(k => k !== 'avatar').map(k => personal[k]).find(v => v && typeof v === 'object' && 'damageDealt' in v) || ownEntry || {};
+  const n = (...keys) => { for (const k of keys) if (typeof m[k] === 'number') return m[k]; return 0; };
+  const first = (v) => Array.isArray(v) ? v[0] || 0 : typeof v === 'number' ? v : 0, av = personal.avatar || {};
+  return {
+    dur: common.duration || 0, winner: common.winnerTeam, why: common.finishReason, own, team: ownEntry ? ownEntry.team : m.team, list,
+    me: { dmg: n('damageDealt'), far: n('sniperDamageDealt'), kills: n('kills'), damaged: n('damaged'), blocked: n('damageBlockedByArmor'), baseXp: n('originalXP', 'xp'), xp: n('xp'), freeXp: n('freeXP'),
+      shots: n('shots'), hits: n('directEnemyHits', 'directHits', 'hits'), pens: n('piercingEnemyHits', 'piercings', 'pierced'), splash: n('explosionHits'),
+      spotted: n('spotted'), radio: n('damageAssistedRadio'), track: n('damageAssistedTrack'), stun: n('damageAssistedStun'),
+      taken: n('damageReceived'), unseen: n('damageReceivedFromInvisibles'), hitsIn: n('directHitsReceived'), pensIn: n('piercingsReceived'), splashIn: n('explosionHitsReceived'), potential: n('potentialDamageReceived'),
+      cap: n('capturePoints'), def: n('droppedCapturePoints'), dist: n('mileage'), life: n('lifeTime'), dead: n('deathCount'), money: 'originalCredits' in m,
+      credits: n('credits'), repair: n('autoRepairCost', 'repair'), ammo: first(m.autoLoadCost), items: first(m.autoEquipCost),
+      rating: typeof av.comp7RatingDelta === 'number' ? [av.comp7Rating || 0, av.comp7RatingDelta] : null },
+  };
+}
+
+let detailDbPromise = null;
+function openDetailDB(){
+  if (!detailDbPromise) {
+    detailDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('replayLedgerBattles', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('battles');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    detailDbPromise.catch(() => { detailDbPromise = null; });
+  }
+  return detailDbPromise;
+}
+async function saveDetails(pairs){
+  if (!pairs.length) return;
+  try {
+    const tx = (await openDetailDB()).transaction('battles', 'readwrite'), st = tx.objectStore('battles');
+    for (const [k, v] of pairs) st.put(v, k);
+    await txDone(tx);
+  } catch (e) {}
+}
+async function clearDetails(){
+  try { const tx = (await openDetailDB()).transaction('battles', 'readwrite'); tx.objectStore('battles').clear(); await txDone(tx); } catch (e) {}
+}
+const detailCache = new Map();   // key -> scoreboard, or 'none' when it can't be read now
+async function loadDetail(key){
+  let d = null;
+  try {
+    const tx = (await openDetailDB()).transaction('battles', 'readonly'), rq = tx.objectStore('battles').get(key);
+    await txDone(tx); d = rq.result || null;
+  } catch (e) {}
+  if (!d && fileByKey.has(key)) { try { d = (await parseReplayFile(fileByKey.get(key))).detail || null; } catch (e) {} }
+  detailCache.set(key, d || 'none');
+  document.querySelectorAll('.battle').forEach(el => {
+    if (el.dataset.key !== key) return;
+    const rec = allRecords.find(r => r.cacheKey === key);
+    if (rec) el.outerHTML = renderBattlePanel(rec, key);
+  });
+}
+
+const BATTLE_TABS = [['team', 'Team Score'], ['me', 'Personal Stats'], ['map', 'Minimap Replay'], ['full', 'Full Replay Emulation']];
+const scoreSort = { col: 'dmg', dir: -1 };
+function renderBattlePanel(row, key){
+  const tab = expandedRows.get(key) || 'team';
+  let body;
+  if (tab === 'map') body = `<p class="b-note">Watch the battle on the minimap: tank movements, shots, hit points and score, with a time slider.</p><button class="btn small" data-do="map">Play Minimap Replay</button>`;
+  else if (tab === 'full') body = `<p class="b-note">Watch the battle in 3D on the real map, through your own camera or flying around freely. The maps are read from your game folder, and nothing is uploaded. Tanks and trees are simple stand-ins for now.</p><button class="btn small" data-do="full">Emulate Replay</button>`;
+  else if (!row.hasResult) body = `<p class="b-note">You left this battle before it ended, so the replay has no scoreboard. The Minimap Replay tab still works.</p>`;
+  else {
+    const d = detailCache.get(key);
+    if (!d) { loadDetail(key); body = '<p class="b-note">Loading…</p>'; }
+    else if (d === 'none') body = '<p class="b-note">The scoreboard for this battle isn\'t saved yet. Use Select Replays Folder once and it will be added.</p>' + (tab === 'me' ? renderMedals(row) : '');
+    else body = tab === 'team' ? renderTeamScore(d) : renderPersonal(d, row);
+  }
+  return `<div class="battle" data-key="${escapeHtml(key)}"><div class="b-tabs" role="tablist">` +
+    BATTLE_TABS.map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === tab}" class="${id === tab ? 'on' : ''}">${name}</button>`).join('') + `</div>${body}</div>`;
+}
+function onBattlePanelClick(e){
+  const panel = e.target.closest('.battle'); if (!panel) return;
+  const key = panel.dataset.key, tab = e.target.closest('.b-tabs button'), th = e.target.closest('th[data-sort]');
+  if (e.target.closest('[data-do="map"]')) return openReplay(key);
+  if (e.target.closest('[data-do="full"]')) return openEmulator(key);
+  if (tab) expandedRows.set(key, tab.dataset.tab);
+  else if (th) { const c = th.dataset.sort; if (scoreSort.col === c) scoreSort.dir *= -1; else { scoreSort.col = c; scoreSort.dir = c === 'tank' || c === 'name' ? 1 : -1; } }
+  else return;
+  const row = allRecords.find(r => (r.cacheKey || (r.fileName + '|' + r.dateTimeSort)) === key);
+  panel.outerHTML = renderBattlePanel(row, key);
+  if (tab) { const again = [...document.querySelectorAll('.battle')].find(p => p.dataset.key === key); if (again) again.querySelector('.b-tabs .on').focus(); }
+}
+
+const CLASS_NAMES = { L: 'LT', M: 'MT', H: 'HT', T: 'TD', S: 'SPG' }, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+const SCORE_COLS = [['tank', 'Tank'], ['name', 'Player'], ['dmg', 'Damage'], ['kills', 'Kills'], ['assist', 'Assist'], ['spotted', 'Spotted'], ['shots', 'Shots', 'Shots / hits / penetrations'], ['blocked', 'Blocked'], ['life', 'Survived', 'Time alive'], ['xp', 'XP', 'Base experience']];
+function renderTeamScore(d){
+  const all = d.list.map(a => Object.fromEntries(P_FIELDS.map((f, i) => [f, a[i]]))), byId = new Map(all.map(p => [p.vid, p]));
+  const mine = all.filter(p => p.team === d.team), foes = all.filter(p => p.team !== d.team);
+  const sum = (l, k) => l.reduce((s, p) => s + p[k], 0), n = (v) => v.toLocaleString();
+  // Number platoons 1, 2, 3… within each team
+  const platoon = new Map();
+  for (const team of [mine, foes]) { let k = 0; for (const p of team) if (p.platoon && !platoon.has(p.platoon) && team.filter(q => q.platoon === p.platoon).length > 1) platoon.set(p.platoon, ++k); }
+  const { col, dir } = scoreSort;
+  const cmp = (a, b) => (typeof a[col] === 'string' ? a[col].localeCompare(b[col]) : a[col] - b[col]) * dir || b.dmg - a.dmg;
+  const table = (team, title, cls) => `<div class="b-team ${cls}"><h4>${title}</h4><table class="score"><thead><tr>` +
+    SCORE_COLS.map(([k, name, tip], i) => `<th data-sort="${k}" class="${i > 1 ? 'r ' : ''}${k === col ? 'sorted' : ''}" title="${tip || ''}">${name}${k === col ? `<span class="arrow">${dir < 0 ? '▼' : '▲'}</span>` : ''}</th>`).join('') + '</tr></thead><tbody>' +
+    team.slice().sort(cmp).map(p => {
+      const t = tankById(p.cd >> 4 & 15, p.cd >> 8), known = t && t.name === p.tank, by = byId.get(p.killer);
+      return `<tr class="${p.vid === d.own ? 'me' : ''}${p.dead ? ' dead' : ''}"><td class="t" title="${escapeHtml(p.tank)}"><small>${known ? `${ROMAN[t.tier] || t.tier} ${CLASS_NAMES[t.cls] || ''}` : ''}</small>${escapeHtml(p.tank || 'Unknown tank')}</td>` +
+        `<td class="t" title="${escapeHtml(p.name + (p.clan ? ` [${p.clan}]` : ''))}">${platoon.has(p.platoon) ? `<span class="plat" title="Platoon">${platoon.get(p.platoon)}</span>` : ''}${escapeHtml(p.name)}${p.clan ? ` <span class="clan">[${escapeHtml(p.clan)}]</span>` : ''}</td>` +
+        `<td class="r">${n(p.dmg)}</td><td class="r">${p.kills}</td><td class="r">${n(p.assist)}</td><td class="r">${p.spotted}</td><td class="r">${p.shots}/${p.hits}/${p.pens}</td><td class="r">${n(p.blocked)}</td>` +
+        `<td class="r life" title="${p.dead ? 'Destroyed' + (by && by !== p ? ' by ' + escapeHtml(`${by.tank} (${by.name})`) : '') : 'Survived'}">${mmss(p.life)}</td><td class="r">${n(p.xp)}</td></tr>`;
+    }).join('') + '</tbody></table></div>';
+  const res = d.winner === 0 ? ['draw', 'draw'] : d.winner === d.team ? ['win', 'loss'] : ['loss', 'win'], da = sum(mine, 'dmg'), de = sum(foes, 'dmg');
+  const why = { 1: 'All tanks destroyed', 2: 'Base captured', 3: 'Time ran out' }[d.why];
+  return `<div class="b-score"><div><h4>Allies</h4><span class="pill ${res[0]}">${res[0]}</span><div class="dmg">${n(da)} <small>damage</small></div></div>
+    <div class="mid">${sum(foes, 'dead')} – ${sum(mine, 'dead')}<small>${mmss(d.dur)}${why ? ' · ' + why : ''}</small></div>
+    <div class="right"><span class="pill ${res[1]}">${res[1]}</span><h4>Enemies</h4><div class="dmg"><small>damage</small> ${n(de)}</div></div>
+    <div class="b-split"><i style="width:${da + de ? da / (da + de) * 100 : 50}%"></i></div></div>
+    <div class="b-teams">${table(mine, 'Allies', '')}${table(foes, 'Enemies', 'foe')}</div>`;
+}
+function renderMedals(row){ return `<div class="p-medals"><h4>Medals</h4>${renderMedalList(row)}</div>`; }
+function renderPersonal(d, row){
+  const m = d.me, n = (v) => Math.round(v).toLocaleString(), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '';
+  const team = d.list.filter(a => a[5] === d.team).reduce((s, a) => s + a[7], 0), cost = m.repair + m.ammo + m.items, net = m.credits - cost;
+  const line = (k, v, side, cls) => `<div class="${v === 0 || v === '0' ? 'zero' : ''}"><dt>${k}</dt><dd class="${cls || ''}">${side ? `<small>${side}</small>` : ''}${typeof v === 'number' ? n(v) : v}</dd></div>`;
+  const box = (title, lines) => `<section><h4>${title}</h4><dl>${lines.join('')}</dl></section>`;
+  const secs = (s) => `${Math.floor(s / 60)} min ${s % 60} s`, signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(v));
+  return `<div class="p-top"><div><small>Damage dealt</small><b>${n(m.dmg)}</b><small>${pct(m.dmg, team)} of team</small></div>
+      <div class="mid"><small>Ratio</small><b>${m.taken ? (m.dmg / m.taken).toFixed(2) : '–'}</b></div>
+      <div class="right"><small>Damage received</small><b>${n(m.taken)}</b><small>${n(m.unseen)} from unspotted enemies</small></div>
+      <div class="b-split"><i style="width:${m.dmg + m.taken ? m.dmg / (m.dmg + m.taken) * 100 : 50}%"></i></div></div>
+    <div class="p-grid">` + [
+    box('Attack', [line('Kills', m.kills), line('Enemies damaged', m.damaged), line('Shots fired', m.shots), line('Hits', m.hits, pct(m.hits, m.shots)), line('Penetrations', m.pens, pct(m.pens, m.hits)), line('Splash hits', m.splash), line('Damage from over 300 m', m.far)]),
+    box('Assist', [line('Spotted', m.spotted), line('From spotting', m.radio), line('From tracking', m.track), line('From stunning', m.stun)]),
+    box('Defence', [line('Damage blocked', m.blocked), line('Hits received', m.hitsIn), line('Penetrations received', m.pensIn, pct(m.pensIn, m.hitsIn)), line('Splash hits received', m.splashIn), line('Potential damage received', m.potential)]),
+    box('Battle', [line('Survived', secs(m.life)), line('Battle length', secs(d.dur)), line('Distance', (m.dist / 1000).toFixed(2) + ' km'), line('Average speed', (m.life ? m.dist / m.life * 3.6 : 0).toFixed(1) + ' km/h'), line('Base capture points', m.cap), line('Base defence points', m.def)]),
+    box('Earnings', [...(m.rating ? [line('Onslaught rating', n(m.rating[0]), signed(m.rating[1]), m.rating[1] < 0 ? 'down' : 'up')] : []), line('Base experience', m.baseXp), line('Total experience', m.xp),
+      ...(m.money ? [line('Credits earned', m.credits), line('Repairs', signed(-m.repair)), line('Ammunition', signed(-m.ammo)), line('Consumables', signed(-m.items)), line('Net credits', signed(net), '', net < 0 ? 'down' : 'up')] : [])]),
+  ].join('') + `</div>${renderMedals(row)}`;
+}
+// The panel keeps to the visible width even when the table itself is wider
+new ResizeObserver(() => $('tableWrap').style.setProperty('--view-w', $('tableWrap').clientWidth + 'px')).observe($('tableWrap'));
 
 
 /* ============================= REPLAY DECODING ============================= */
@@ -1765,15 +1991,17 @@ function readAnnouncements(data){
   return best;
 }
 
-// Tank names by nation and number, for enemies announced during a battle that has no results.
-const TANK_IDS = "0:T-34,1:SU-85,2:IS,3:BT-7,4:BT-2,5:KV,6:T-28,7:S-51,8:A-20,9:SU-152,10:T-34-85,11:KV85,12:T-46,13:MS-1,14:SU-100,15:SU-18,16:SU-14,17:T-44,18:T-26,19:SU-5,20:AT-1,21:IS-3,22:SU-8,23:KV-3,24:IS_4M,25:SU-76,26:T-43,27:GAZ-74b,28:IS-7,29:ISU-152,30:SU-26,31:T-54,32:Object_704,33:Object_212,34:Object_261,35:KV-13,36:Object252,37:T-50,38:T_50_2,39:SU-101,40:SU100M1,41:KV2,42:ST_I,43:KV4,44:T150,45:IS8,46:KV1,47:SU122_54,48:A43,49:A44,51:KV-13_SH,52:Object416,53:Object268,54:T62A,56:Object263B,59:T-70,60:T-60,61:Object_907,62:T80,63:SU14_1,64:SU122A,65:MT25,66:Object_140,67:Object_430B,69:Object_430_II,71:T54S,72:LTB,73:KV-1s,75:VNII_100LT,76:Tank_Gavalov,77:Object_257_2,78:Object_430_U,79:Object_268_4,80:IS_M,81:Object_705,82:Object_705_A,83:Object263,84:Object_430,85:K_91,86:Object_277,87:ST_II,88:IS_3_II,89:IS_2_II,90:BT-5,109:SU_130PM_DR,110:T80_MapsTraining_Dummy_LT_1,111:SU-5_MapsTraining_Dummy_SPG_1,112:T-34_MapsTraining_Player_MT_1,113:T-43_MapsTraining_Player_MT_2,114:T150_MapsTraining_Dummy_HT_2,115:SU_2_122,116:T-43_FL,117:LTS_85,118:K_91_2_122,119:Object_752,120:Object_703_II_2,121:K_91_2,122:IS_2_screen,123:IS_4M_7x7,124:ISU_152K_BL10,125:Object_780,126:Object_274_A,127:Object_274_A_MT_BF,128:K_91_PT,129:KV_1_Screened,130:T_34_L_11_1941,131:Object_259A,132:Object_590,133:Object_140_cl,134:M4A2_T_34,135:K_2,136:Object_283,137:T34M_54,138:ST_62_var_2,140:Tank_Rozanova,142:Object_261_4,143:Object_261_5,144:HT_130,145:Object_156O,147:T_115,148:KV_1S_MZ,149:T44_122_CN,150:T44_100_I,151:ISU-152_IGR,152:T-44_IGR,153:IS-3_IGR,154:KV85_IGR,155:KV2_IGR,156:SU-152_IGR,157:KV-5_IGR,158:Valentine_LL_IGR,159:IS-7_IGR,160:IT_3,163:SU_122,164:Object252_02,166:ISU_2SH,167:Object_715_G,170:Object252_FL,171:T54_45_FL,172:T-44_FL,173:Object_703_II,174:Object_777,175:T_116,176:SU_130PM,177:T_50_2,178:LT_432,179:IS-3_auto_test,180:T44_100_K,181:T44_100_U,182:IS_2M,183:Object_279R,184:T_34E_1943,185:STG_Tday,186:STG,187:T_29,188:M4_Loza,189:T_103,190:Object_252K,191:T44_100B,192:T44_100_M,193:Object252_BF,194:Object_252U,195:KV_122,197:Object_257,198:Object_730_5,199:T_45,200:KV-220_beta,201:Matilda_II_LL,202:Churchill_LL,204:BT-SV,205:Valentine_LL,206:M3_LL,207:A-32,208:KV-5,209:T-127,210:SU_85I,211:KV-220,212:SU76I,213:Tetrarch_LL,214:SU100Y,216:SU122_44,217:SU_D15,218:Object_452K,219:IS-3_auto_S,220:Waffentrager_E100_Gold,221:LTP,222:T44_122,223:T44_85,224:T44_85M,225:T-54_FL,227:T34_85M,228:Object_260,229:ISU130,230:Object_730,231:IS_2B,232:T34_85_Rudy,233:ISU122C_Berlin,234:T54_45,235:Object_244,236:IS-3_auto,237:Object_907A,238:BT_7A,239:Object_777C,240:T28_F30,241:T22SR_A22,242:T44_100,243:KV4_KTT,244:ISU-152_Zveroboj,245:Kirovets_1,246:T44_100_P,247:KV4_Kreslavskiy,248:Object263_FL,249:T62A_fallout,250:Object_259A_CN,251:IS-7_fallout,253:KV2_W,254:KV_4_Turchaninov,256:SU_122_54_2022,297:Object_451,300:T34_85M_NewOnBoarding,911:SU_122V,31001:U_18_T,31002:ABM_152,31003:Object_268_4_02,31004:Panther_N_518,31005:Object_279,31006:Object_265T,31007:ISU_152K_BL10_02,31008:IS_4M_T,31009:Object_120_Taran,31010:IS-7_02,31011:T54S_T,31012:Object_168N,31013:VNII_100LT_7x7,31014:Object_261_4_II,31015:ISU_2SH_II,31016:Object_430_U_bob,31017:Object_268_4_bob,31018:Merkava_LP_T,31019:M47_Romach_T,31020:T54D_T,31021:Vickers_MBT_EXP_T,31022:ISU_122_2,31023:Maus,31024:IS_3_T,31025:T_54B_1958,31026:IS_3_1945,31027:Object_407_MZ,31028:TET_100,31029:Object_718B,31030:IS-3_FL,31031:ISU-152_FL,31032:Object_757A,31034:Duplet,31035:Object_168_122,31036:T54_45_02,31037:T44_Storm,31038:Object_278,31039:KV4_Mikhailov,31040:KV_4_Zeitz,31041:BM_13_Katyusha,31042:ST_Molot,31043:KV_90,31044:Object_703_II_100,31045:KV_4_Fedorenko,31046:T_34_100,31047:T_55_SP_01,31048:Vasiliev_project,31049:Object_771,31050:ST_Molot_02,31051:IS_3_II_02,31052:Object_701,31053:SU_100i_TR,31054:NST_130,31055:ASU_85,31056:Object_277_S,31058:NST_130_03,31059:Object_440,31060:Object_430_IT,31063:IS-7_cl,31064:Object_268_4_cl,31065:Object_430_02,31066:PST_100,35001:Object_279R_T,35003:Object_279_T,35004:TET_100_T,35005:KV4_Mikhailov_T,40010:Baloon;0:Pz_IV_AusfGH,1:Hummel,2:PzVI_Tiger_I,3:Pz35t,4:StuG_40_AusfG,5:PzV_Panther,6:JagdPzIV,7:Hetzer,8:PzII,9:VK3601H,10:VK3001H,11:Bison_I,12:Ltraktor,13:Pz38t,14:PanzerJager_I,15:JagdPanther,16:VK3002DB,17:PzIII_AusfJ,18:Sturmpanzer_II,19:Pz_III,20:PzVIB_Tiger_II,21:VK1602,22:Grille,23:Wespe,24:PzII_Luchs,25:PzIII_IV,26:Marder_II,27:Maus,28:VK3001P,29:VK4502P,30:Ferdinand,31:JagdTiger,32:Pz38_NA,33:Panther_II,34:G_Tiger,35:G_Panther,36:G_E,37:E-100,38:E-75,39:VK2801,40:E-50,41:VK4502A,42:PzVI_Tiger_P,43:Sturer_Emil,44:Marder_III,45:JagdPantherII,46:Nashorn,47:JagdPz_E100,48:E50_Ausf_M,49:PzI_ausf_C,50:PzI,51:Pz_II_AusfG,52:DW_II,53:VK2001DB,54:Indien_Panzer,55:VK3002DB_V1,56:Auf_Panther,57:Leopard1,58:Pro_Ag_A,59:GW_Mk_VIe,60:GW_Tiger_P,61:Pz_Sfl_IVb,62:VK3002M,63:Pz_Sfl_IVc,64:Waffentrager_IV,65:RhB_Waffentrager,66:Waffentrager_E100,67:Pz_IV_AusfA,68:Pz_IV_AusfD,69:E77,70:StuG_III,71:Pz_IV_AusfH,72:RU_251,73:Typ_205,74:SP_I_C,75:Grille_15_L63,76:PzKpfw_VII,77:Typ_205B,78:Spz_57_Rh,79:HWK_12,81:Artilleriebunker,89:Project_Kpz_07P_E,90:Tiger_Maus_120t,100:VK2801_105_SPXXI,101:KPZ_3_Project_07_HK,102:LKpz_70_K,104:Erich_Konzept_I,105:PzVIB_Tiger_II_NewOnBoarding,110:DW_II_MapsTraining_Dummy_HT_1,111:Hetzer_MapsTraining_Dummy_ATSPG_1,112:PzVI_Tiger_I_MapsTraining_Player_HT_2,113:Nashorn_MapsTraining_Dummy_ATSPG_2,114:PzKpfw_VII_7x7,115:PzVI_Tiger_I_FL,116:E-75_FL,129:KJpz_T_III,146:Kpz_Pr_68_P,147:VK3601H_C,151:JagdTiger_SdKfz_185_IGR,152:Panther_II_IGR,153:PzVIB_Tiger_II_IGR,154:PzVI_Tiger_I_IGR,155:StuG_40_AusfG_IGR,156:E-25_IGR,157:PzV_Panther_IGR,158:Ferdinand_IGR,159:Maus_IGR,165:Pz_IV_AusfD_bootcamp,168:Leopard1_bob,169:Pz_Kpfw_35_R_mit_T_26_Turm,170:Pz_Kpfw_M15_38_t,171:VK3002DB_SH,173:Bomber_SH,175:PzII_Luchs_SHXXI_B,176:PzIV_Schmalturm_SHXXI_B,177:PzVI_Tiger_I_SHXXI_B,178:Pz_IV_AusfH_GuP,179:Kpz_07_RH,180:Pz_Sfl_IC,181:Kunze_Panzer,182:M48RPz,183:E75_TS,184:Kpz_50t,185:HWK_30,186:MKA,187:Aufklarungspanzer_V,188:VK168_02_Mauerbrecher,189:KanonenJagdPanzer_105,190:Waffentrager_E100_P,191:VK168_02,192:Tiger_131,193:JagdTigerH,194:PzVIB_Tiger_II_F,195:Panzer58_BF,196:Rheinmetall_Skorpian,197:PzV_PzIV_CN,198:PzV_PzIV_ausf_Alfa_CN,199:M41_90_GrandFinal,201:PzV_PzIV,202:PzII_J,203:S35_captured,204:B-1bis_captured,205:H39_captured,206:PzVI_Tiger_217,211:PzV_PzIV_ausf_Alfa,212:Lowe,213:T-25,214:T-15,215:PzIV_Hydro,216:JagdTiger_SdKfz_185,217:E-25,218:Ferdinand_FL,219:VK7501K,220:JagdTiger_FL,221:E-50_FL,222:Panzer58_FL,223:DickerMax,224:PzIV_Schmalturm,225:Panther_M10,228:E50_Ausf_M_7x7,229:VK7201,230:PzVIB_Tiger_II_FL,231:Pz_Kpfw_KW_Ir_mit_75mm_kwk40,232:VK6501H,233:Gtraktor_Krupp,235:PzKpfwPanther_AusfF,236:PzKpfwII_AusfD,237:Stug_IV,238:T-55_NVA_DDR,239:PzVI_Tiger_IA,240:PzKpfwIII_AusfK,241:Steyr_WT,242:KanonenJagdPanzer,243:VK4502P7,244:Skorpian,245:Typ_205_4_Jun,246:VK4503,247:Turan_III_prot,248:Toldi_III,249:Panzer58,250:M41_90,251:Pz58_Mutz,254:Artillery,255:Lowe_FL,400:Hummel_NewOnBoarding,401:PzIII_AusfJ_NewOnBoarding,402:Pz_IV_AusfH_NewOnBoarding,403:VK3001P_NewOnBoarding,406:PzVI_Tiger_P_NewOnBoarding,407:JagdPanther_NewOnBoarding,31001:E77_02,31002:Mausekonig,31003:Sturmtiger_V1,31004:EisBaer,31005:Panther_II_FL,31006:HWK_12_FL,31007:E100_02,31008:StuG_Maus_17cm,31009:Aufgabe_57,31010:E_75_Ausf_B_Doppel,31011:E_50_GT_Alkett_Prod,31013:E_94_Fechter,31014:E_50_GT_Alkett_Prod_02,31015:JgPz_VII_Waldkatze,31016:Atomic_Panzer,31017:Hauptpanzer_Gruppe_A,31018:Flakpanzer_5_5_cm_Coelian_Kr,31019:E-100_cl,31020:JagdPantherII_02,35001:T-55_NVA_DDR_T,60001:Startgestell,60002:Feuerbunker;0:T14,1:M3_Stuart,2:T1_Cunningham,3:M6,4:M4_Sherman,5:M4A3E8_Sherman,6:T20,7:M2_lt,8:T1_HMC,9:T23,10:T30,11:T34_hvy,12:M3_Grant,13:T1_hvy,14:M7_Priest,15:T29,16:M41,17:T32,18:M37,19:M2_med,20:M5_Stuart,21:M7_med,22:T2_med,23:Pershing,24:T3,25:T56_GMC,27:M10_Wolverine,28:M36_Slagger,29:M40M43,30:T40,31:M12,32:T28,33:T92,34:T95,35:M46_Patton,36:T25_AT,37:M103,38:M24_Chaffee,39:Sherman_Jumbo,40:M8A1,41:T67,42:T110E5,43:T25_2,44:T28_Prototype,45:M18_Hellcat,46:T23E3,49:M4_Improved,51:T110E4,52:T26_E4_SuperPershing,54:T110E3,55:M48A5,57:T69,58:T57_58,59:T21,60:T54E1,61:T71E1,62:M60,63:M53_55,64:M44,65:T37,70:M41_Bulldog,71:T49,72:T18_HMC,73:T82,74:T18,75:T57,76:XM551,77:T71E2R,79:T6_medium,80:Pawlack_Tank,81:M_II_Y,82:M_III_Y,83:M_VI_Y,84:M_V_Y,98:T25_AT_FL,110:T6_medium_MapsTraining_Dummy_MT_1,111:T14_MapsTraining_Player_HT_1,112:T21_MapsTraining_Dummy_LT_2,126:Convertible_Medium_Tank_T3E2,127:XM66F,128:M_Project_2,130:T54_2022,131:TS_60,132:MBT_B,133:AMBT,134:TL_7_120,135:Convertible_Medium_Tank_T3,136:TS_54,137:ASTRON_REX_105mm,138:T110E5_cl,139:ARMT,140:M_VII_Y,141:AEP_1_T,150:T110E5_7x7,151:T71E1_IGR,152:T69_IGR,153:T34_hvy_IGR,154:Sherman_Jumbo_IGR,155:T67_IGR,156:Pershing_IGR,157:T29_IGR,158:M4_Sherman_IGR,159:M48A5_IGR,165:Sherman_Jumbo_bootcamp,167:T25_2_SH,168:T32_M,170:M_IV_Y,171:M_IV_Y_MT_BF,172:M24_594,173:ATAC_II,174:XM57,198:T42,199:M24E2_SuperChaffee,200:T77,201:T2_lt,202:Ram-II,203:MTLS-1G14,204:M4A2E4,205:M6A2E1,206:M22_Locust,209:T1_E6,210:T95_E2,215:T7_Combat_Car,216:T110E4_7x7,218:T95_E6,219:M4A3E8A,220:M56,221:T28_concept,222:M48A2_120,223:M46_Patton_KR,224:T25_Pilot,225:T71E2,226:T92_LT,227:T30_FL,228:M46_Patton_FL,229:Chrysler_K_GF,230:T26E5,231:T26E5_Patriot,232:T34_hvy_BF,233:M4_Thunderbolt,234:M26_Cologne,235:Chrysler_K,236:TS-5,237:T34_hvy_FL,238:T26_E4_SuperPershing_FL,239:T78,240:PzVI_Tiger_II_capt,241:AEP_1,242:T54E2,243:TL_1_LPC,244:Super_Hellcat,245:concept_1b,246:T26E5_FL,247:T32_FL,248:M_V_Y_7x7,250:M41_Bulldog_FL,253:M48A5_7x7,31001:H_3,31002:TF_3,31003:ASTRON_FL,31004:M4A3FL,31005:TF_2_CLARK,31006:T57_58_T,31007:ASTRON_FL_T,31008:H_3_2,31009:TF_4,31010:TF_3_T,31011:M36B1_GMC,31012:TS_6,31013:T28_Prototype_FL,31014:Pershing_FL,31015:OTAC_MT_58,31016:M7_med_02,31017:OTAC_LK_7605,31018:OTAC_MT_58_02,31020:MBT_59,31021:ACIT_40t_Concept,31023:ALRS_M6,31026:HTPC,31027:T49_02,31028:M41_Bulldog_02,31029:MBT_Revised_V_E2,31030:T57_58_cl,31031:M103_Improved,31032:M_V_Y_cl,35001:MBT_B_T,35002:OTAC_MT_58_T;0:Type59,1:Type62,2:Type59_Gold,3:WZ-111,4:T34_1,5:Renault_NC31,6:T34_2,7:WZ-120,8:111_1_2_3,9:Vickers_MkE_Type_BT26,11:110,12:M5,13:WZ_131,14:IS2,15:WZ131_1_WZ132,16:121,17:Type97_Chi_Ha,18:T34,19:59_16,20:Type58,21:113,22:WZ_132A,23:Type_62C_prot,24:WZ_111_5A,25:T-26G_FT,26:M3G_FT,27:SU-76G_FT,28:60G_FT,29:WZ131G_FT,30:T-34-2G_FT,31:WZ111_1G_FT,32:WZ111G_FT,33:WZ113G_FT,34:ClingeBot_SH,35:BZ_75,36:BZ_68,37:BZ_166,38:BZ_58,40:BZ58_2,41:BZT_70,52:Type64_SH,101:121_7x7,102:WZ113G_FT_7x7,103:GPT_58,104:GPT_75,105:GPT_166,106:GPT_68,107:GPT_75_T,108:GPT_166_T,151:WZ131_1_WZ132_IGR,152:110_IGR,153:121_IGR,220:111_1_2_3_FL,226:Vickers_TypeB,227:BZ_75_7x7,229:121_mod_1971B_MK,230:111_Vz51,231:BZ_74_1,232:WZ_122_6_F3,233:WZ131_1_WZ132_FL,234:T_26_China,235:BZ_176,236:WZ_114,237:113_140,238:114_SP2,239:WZ_111_5A_7x7,240:WZ120_1G_FT_FL,241:112_FL,242:WalkerBulldog_M41D,243:WZ_111_QL,244:113_Beijing_Opera,246:WZ120G_FT,247:WZ120_1G_FT,248:121_mod_1971B,249:59_Patton,250:T34_3,252:112,253:Type64,254:WZ_111_A,255:WZ_122_2,21003:WZ_111_TEST,31001:113_T,31002:WZ_57_I,31003:WZ_111_MT,31004:DZT_159,31005:WZ_111_5A_bob,31006:STT_617Q,31007:ZZT_58,31008:HSD_1,31009:ZTQ_56,31010:WZ_111_5A_cl,31011:WZ_120_SPG,35001:BZT_70_T;1:D2,2:RenaultFT,3:RenaultBS,4:B1,5:Hotchkiss_H35,6:D1,8:105_leFH18B2,9:FCM_36Pak40,10:ARL_44,11:AMX40,12:AMX_50_100,13:Lorraine39_L_AM,14:Bat_Chatillon25t,15:AMX_50_120,16:AMX_105AM,17:Renault_G1R,18:AMX_13F3AM,19:AMX_13_90,20:AMX_13_75,22:Char_de_25t,23:AMX38,24:AMX_50B,25:AMX_12t,26:BDR_G1B,27:AMX_M4_1945,28:Lorraine155_50,29:Lorraine155_51,30:RenaultFT_AC,32:RenaultUE57,34:AMX_AC_Mle1946_bootcamp,38:Somua_Sau_40,39:S_35CA,42:AMX_AC_Mle1946,43:AMX50_Foch,45:ARL_V39,46:Bat_Chatillon155_58,47:AMX_AC_Mle1948,48:Char_Lourd_AP58,49:AMX_13_90_FL,51:Somua_S35,52:AMC_35_SH,54:AMX_50Fosh_155,55:ELC_AMX,56:Bat_Chatillon155_55,57:AMX_Ob_Am105,58:SARL42,59:FCM36_20t,60:AMX_30,61:AMX_30_prototype,62:RenaultR35,64:Char_de_65t,65:AMX_M4_Mle1949_Bis,66:AMX_M4_Mle1949_Ter,67:AMX_13_105,68:Batignolles-Chatillon_12t,69:AMX_50Fosh_B,70:AMD_Panhard_178B,71:Hotchkiss_EBR,72:Lynx_6x6,73:Panhard_EBR_90,74:Panhard_EBR_105,75:Schneider_90_105_DCA_Oie,110:AMX_13F3AM_MapsTraining_Dummy_SPG_2,125:Alt_Proto_AMX_30,126:Char_Mle_75,127:Projet_Murat,151:AMX_AC_Mle1948_IGR,152:AMX_13_90_IGR,153:AMX_50_100_IGR,154:105_leFH18B2_IGR,155:S_35CA_IGR,156:ELC_AMX_IGR,157:Bat_Chatillon25t_IGR,164:AMX_13_75_FL,168:Lorraine_50t,169:AM39_Gendron_Somua,170:Panhard_EBR_75_Mle1954,171:AMR_35,182:Lorraine40t_02,229:AMX_50Fosh_B_7x7,230:AMX_13FL11,232:AMX_13_105_7x7,233:AMX_AC_Mle1948_FL,234:ELC_EVEN_90_FL,235:Bat_Chatillon_Bourrasque,236:Projet_4_1,237:Bretagne_Panther,238:M4A1_FL10,239:M10_RBFM,240:ELC_EVEN_90,241:Canon_dassaut_de_105,242:AMX_M4_1949_Liberte,243:Somua_SM,244:Lorraine40t,245:AMX_M4_1949,246:M4A1_Revalorise,247:AMX13_57_100_GrandFinal,248:AMX_Chasseur_de_char_46,249:AMX13_57_100,250:FCM_50t,251:AMX_M4_Mle1949_Bis_FL,252:M4A1_Revalorise_FL,253:AMX_50B_fallout,255:AMX_M4_1949_FL,31001:Schneider_120_AC_Gendarme,31002:Bat_Chatillon25t_7x7,31003:AMX_Tracteur_D,31004:AMX_50B_bob,31005:Coutelas,31006:ARL_Projet_F,31007:Projet_57,31008:Batignolles-Chatillon_12t_FL,31009:AMX_50_100_FL,31010:Projet_57_Ampere,31011:AMX_Chasseur_de_char_46_02,31012:Bat_Chatillon_Bourrasque_02,31013:Schneider_120_AC_Gendarme_02,31014:ERAC_105_Proto,31015:Lynx_6x6_FL,31016:Tornade,31017:Projet_Louis_FL10_90,31018:Etoile,31019:G1L,31020:Bat_Chatillon25t_cl,31022:Bat_Chatillon25t_02;0:Medium_Mark_I,1:Vickers_Medium_Mk_II,2:M2,3:Matilda,4:Cromwell,5:Stuart_I,6:Grant_I,8:Crusader,9:Vickers_Medium_Mk_III,11:Churchill_I,12:Black_Prince,13:Sexton,14:Sherman_Firefly,15:Caernarvon,17:Conqueror,18:Churchill_VII,19:Valentine,20:Cruiser_Mk_I,21:Comet,22:Centurion_Mk3,23:Centurion,24:FV215b,25:Covenanter,27:Cruiser_Mk_II,28:Centurion_Action_X,29:Cruiser_Mk_IV,30:Cruiser_Mk_III,31:Valentine_AT,32:Universal_CarrierQF2,33:AT15,34:AT2,35:Alecto,36:FV215b_183,37:AT8,38:Gun_Carrier_Churchill,39:AT7,41:Loyd_Gun_Carriage,42:Birch_Gun,43:Bishop,44:Crusader_5inch,45:FV3805,46:FV304,47:FV206,48:Conqueror_Gun,50:Sherman_III,51:FV4004,52:Archer,54:FV4005,55:Challenger,56:Achilles_IIC,57:Charioteer,58:FV4202_105,59:Chieftain_Mk6,60:Chieftain_T95_turret,61:Super_Conqueror,62:FV217,63:Cavalier,75:Concept_No_5,76:GSOR_1006_v7,77:Saladin,78:AEC_Armoured_Car,79:Staghound_Mk_III,80:FSV_Scheme_A,81:Centurion_Action_X_7x7,82:Taurus_CA,83:FV4201_Chieftain_Prototype_B,85:FV205b_Alligator,110:Sherman_Firefly_MapsTraining_Dummy_MT_2,151:Centurion_IGR,152:Caernarvon_IGR,153:Cromwell_IGR,154:FV304_IGR,155:AT15_IGR,156:Churchill_I_IGR,157:FV215b_IGR,162:Cavalier_SH,199:Vickers_MBT_Mk3,200:Matilda_LVT,201:Caliban,202:FV4201_Chieftain_Prototype,203:Charlemagne,204:GSOR_1008,205:Tortoise,206:Sentinel_AC_I,207:FV217_7x7,208:Conqueror_FL,209:Matilda_Black_Prince,210:TOG_II,211:AT_15A,212:Excelsior,213:Sexton_I,214:Mk_VIC,215:A45,216:A46,217:N_FV4202_105,218:Cromwell_Berlin,219:Sentinel_AC_IV,220:T95_Chieftain_turret,221:Caernarvon_AX,222:Centurion_Mk5-1_RAAC,223:Ekins_Firefly_M4A4,224:Chimera,225:Excalibur,226:T95_FV4201_Chieftain,227:N_FV4202_105_FL,228:FV1066_Senlac,229:GSOR3301_AVR_FS,230:Manticore,231:Black_Prince_2019,232:LHMTV,233:GSR_3301_Setter,234:Turtle_Mk1,235:Valliant,236:Cobra,237:Gonsalo,238:Harry_Hopkins_I,239:GSOR_1010_FB,240:Caliban_02,31001:Nemesis,31002:Concept_No_5_bob,31003:FV240,31004:FV245,31005:FV242B_Condor,31006:FV225,31007:Cyclone_Mk_2,31008:LHMTV_FL,31009:Champion,31010:CVT_Spider,31011:Vulcan,31012:Captain,31013:Celestial_2_51,31014:FV249_Castle,31015:FV246_Colossus,31016:Albion,31017:Crusher,31018:Concept_No_5_cl,31020:Avalon_Mk_II_76,31021:GSOR_1006_v7_02,35001:FV240_T,35002:FV242B_Condor_T;1:Chi_Ni,2:NC27,3:Ha_Go,4:Chi_Ri,5:Chi_Nu,6:Chi_He,7:Chi_To,8:Chi_Ha,9:Ke_Ni,10:STA_1,11:Ke_Ho,12:Te_Ke,13:Type_61,14:ST_B1,15:Type_2605,16:Type_4,17:Type_95,18:Type_91,19:O_I_120,20:O_I_100,21:Mi_To_130_tons,22:Mi_To,23:Type_89,24:Chi_To_SPG,25:Ho_Ri_2,26:Ho_Ri_1,27:Type_3_Ho_Ni_III,28:Type_95_Ji_Ro,30:Type_3_Ju_Nu,31:Mitsu_108,32:Ho_Ri_3,33:Type_71,34:Type_68,35:Type_4_Ju-To,36:Type_57,37:Type_2605_7x7,38:Type_3_Ju_Nu_test,39:Type_71_test,40:Type_57_test,151:STA_1_IGR,152:Chi_Ri_IGR,153:ST_B1_IGR,200:O_I_120_BP,201:Chi_Nu_Kai,202:Ke_Ni_B,203:STA_2_3,204:Tiger_I_Jpn,208:Type_5_KaRi,209:Type_63_HT,31001:Ho_Ri_3_7x7,31002:Type_60_Proto_4,31003:Type_57_FL,31004:Naginata,31005:Type_63_HT_02,31006:Ho_Se_I,31007:Ho_Ri_3_cl,31008:SYA1,31009:ST_A5;0:Kolohousenka,1:LT_vz35,2:LT_vz38,3:V_8_H,4:T_24,5:T_25,6:T34_100,7:TVP_46,8:TVP_T50,9:T50_51,11:Vz_55,12:TNH_T_vz51,13:TNH_105_1000,14:Vz_44_1,22:Pzw_39,66:Tatra_T_III,67:TVP_T50_FL,150:TST,199:Skoda_T-56,200:Skoda_T-45_Prem,201:Skoda_T40,202:T_27,203:Vz_55_CN,236:ShPTK_TVP_100_mm,31001:Vz_58_Koncept,31002:Lisak_v2,31003:Klevets,31004:Vz_59_Dravec,31005:TBT,31006:Projekt_SAT,31009:SD_122_49_Sekera,40002:COSM_Pepelac_02,40003:COSM_Gravizapa_02;0:Strv_M21_29,1:Strv_M38,2:Strv_M40,3:Lago_I,4:Strv_M42,5:Strv_74,6:Leo,7:EMIL_1951_E1,8:EMIL_1952_E2,9:Kranvagn,10:L_120_TD,11:Ikv_72,12:Sav_M43,13:Ikv_103,14:Ikv_65_Alt_2,15:Ikv_90_Typ_B_Bofors,16:UDES_03,17:Strv_103_0_Series,18:Strv_103B,19:UDES_14_5,20:UDES_16,21:UDES_15_16,22:Ikv_103_SH,33:Bofors_Tornvagn_MT_BF,198:Lago_M38,200:Latt_Stridsfordon_120,201:Strv_74_A2,202:L_60,203:Strv_S1,204:Strv_81,205:Strv_81_sabaton,206:EMIL_51,207:Lansen_C,208:UDES_03_Alt_3,209:Strv_S1_FL,210:Kranvagn_bob,211:Strv_K,212:Strv_103_0_Series_FL,213:Bofors_Tornvagn,214:UDES_15_16_7x7,31001:Bofors_Pagod_TK105,31002:VH_105_X60_alt_II,31003:VK_155_Projekt,31004:15cm_AKV60_Utkast_1,31005:Sav_LS_46,31006:Kanonvagn_fm_49,31007:AKV_151,31008:Armborst,35001:VK_155_Projekt_T,35002:15cm_AKV60_Utkast_1_T,35003:Sav_LS_46_T;0:PzV_Poland,1:TKS_20mm,3:50TP_prototyp,4:4TP,5:7TP,6:10TP,7:14TP,8:25TP_KSUST_II,9:40TP_Habicha,10:45TP_Habicha,11:53TP_Markowskiego,12:50TP_Tyszkiewicza,13:60TP_Lewandowskiego,14:DS_PZlnz,15:BUGI,16:CS_44,17:CS_53,20:CS_63,22:DS_PZlnz_SH,23:SDP_Wz_60,24:Czolg_P_Wz_46,25:SDP_Wz_44,26:SDP_Wz_40,27:NC_Wz_70T,28:SDP_Wz58T,29:SDP_Wz_57D,31:CS_59,32:NC_Wz_70T_T,33:SDP_Wz_44_T,34:SDP_Wz58T_T,35:Czolg_P_Wz_46_Verbesserter,197:CS_52_C,198:56TP,199:CS_52_LIS,200:T34_85_Rudy,202:SDP_Wz_66T,203:CS_63_02,31001:CS_63_7x7,31002:ULAN,31003:CS_57_Sokol,31004:SDP_Wz58T_FL,31005:Bobr,31006:CS_63_cl;0:Fiat_3000,1:Carro_L6_40,2:M14_41,3:M15_42,4:P26_40,5:P43,6:P43_bis,7:P43_ter,8:P44_Pantera,9:Prototipo_Standard_B,10:Progetto_M40_mod_65,11:Rinoceronte,12:Carro_d_assalto_P88,13:Progetto_C50_mod_66,14:Progetto_CC55_mod_54,16:M43_da_105_25_Bassoto,17:CC_56,18:CC_67_B,20:CC_3,21:Controcarro_1_Mk2,22:Semovente_M41_Da_75_18,23:Prototipo_6,196:CC_mod_64_Prem,197:Lion,198:Carro_Combattimento_45t,199:Progetto_C45_mod_71,200:Progetto_M35_mod_46,201:Progetto_M40_mod_65_bob,203:Progetto_M35_mod_46_LE,204:Carro_Celere_Sahariano,31001:Orso,31002:CC_3_bob,31003:Gasta,31004:Gladiatore,31005:CAS_149,31006:CAS_120_Mastino,31007:Rinoceronte_cl;31001:Cromwell_VII,31002:Merkava_LP,31003:Degem_Yud,31004:M47_Romach,31005:Vickers_MBT_EXP,31006:T54D,31007:Shot_Kal_Alef,31008:Sherman_M3_IDF,31009:Sherman_Krupp_IDF,31010:Locust,31011:Hotchkiss_H_39_IDF,31012:Renault_R35,31013:T-54,31014:Merkava_M48,31015:RDT_62,31016:SBM_44,31017:VT_49,31018:Vz_68_2_Britva,31019:Vickers_MBT_EXP_FL,31020:TDM_54,31021:51M_Kossuth,31022:M_767_Vepar,31024:M_494,35001:RDT_62_T,35002:SBM_44_T,35003:M_494_T,35004:M_767_Vepar_T";
+// Tank names, tiers and classes by nation and number (Mir Tankov's list).
+const TANK_IDS = "0:T-34:5M,1:SU-85:5T,2:IS:7H,3:BT-7:4L,4:BT-2:2L,5:KV:5H,6:T-28:4M,7:S-51:7S,8:A-20:5L,9:SU-152:7T,10:T-34-85:6M,11:KV85:6H,12:T-46:3L,13:MS-1:1L,14:SU-100:6T,15:SU-18:2S,16:SU-14:8S,17:T-44:8M,18:T-26:2L,19:SU-5:4S,20:AT-1:2T,21:IS-3:8H,22:SU-8:6S,23:KV-3:7H,24:IS_4M:10H,25:SU-76:4T,26:T-43:7M,27:GAZ-74b:4T,28:IS-7:10H,29:ISU-152:8T,30:SU-26:3S,31:T-54:9M,32:Object_704:9T,33:Object_212:9S,34:Object_261:10S,35:KV-13:7M,36:Object252:8H,37:T-50:5L,38:T_50_2:5L,39:SU-101:8T,40:SU100M1:7T,41:KV2:6H,42:ST_I:9H,43:KV4:8H,44:T150:6H,45:IS8:9H,46:KV1:5H,47:SU122_54:9T,48:A43:6M,49:A44:7M,51:KV-13_SH:1H,52:Object416:8M,53:Object268:10T,54:T62A:10M,56:Object263B:10T,59:T-70:3L,60:T-60:2L,61:Object_907:10M,62:T80:4L,63:SU14_1:7S,64:SU122A:5S,65:MT25:6L,66:Object_140:10M,67:Object_430B:10M,69:Object_430_II:9M,71:T54S:9L,72:LTB:8L,73:KV-1s:6H,75:VNII_100LT:10L,76:Tank_Gavalov:7L,77:Object_257_2:9H,78:Object_430_U:10M,79:Object_268_4:10T,80:IS_M:8H,81:Object_705:9H,82:Object_705_A:10H,83:Object263:9T,84:Object_430:9M,85:K_91:10M,86:Object_277:10H,87:ST_II:10H,88:IS_3_II:9H,89:IS_2_II:8H,90:BT-5:3L,109:SU_130PM_DR:8T,110:T80_MapsTraining_Dummy_LT_1:4L,111:SU-5_MapsTraining_Dummy_SPG_1:4S,112:T-34_MapsTraining_Player_MT_1:5M,113:T-43_MapsTraining_Player_MT_2:7M,114:T150_MapsTraining_Dummy_HT_2:6H,115:SU_2_122:5T,116:T-43_FL:7M,117:LTS_85:8M,118:K_91_2_122:9M,119:Object_752:9H,120:Object_703_II_2:8H,121:K_91_2:9M,122:IS_2_screen:7H,123:IS_4M_7x7:10H,124:ISU_152K_BL10:8T,125:Object_780:10H,126:Object_274_A:8M,127:Object_274_A_MT_BF:8M,128:K_91_PT:9T,129:KV_1_Screened:5H,130:T_34_L_11_1941:4M,131:Object_259A:8H,132:Object_590:9M,133:Object_140_cl:10M,134:M4A2_T_34:5M,135:K_2:8H,136:Object_283:9M,137:T34M_54:7M,138:ST_62_var_2:10M,140:Tank_Rozanova:8M,142:Object_261_4:10S,143:Object_261_5:10S,144:HT_130:2S,145:Object_156O:8S,147:T_115:5M,148:KV_1S_MZ:5H,149:T44_122_CN:7M,150:T44_100_I:8M,151:ISU-152_IGR:8T,152:T-44_IGR:8M,153:IS-3_IGR:8H,154:KV85_IGR:6H,155:KV2_IGR:6H,156:SU-152_IGR:7T,157:KV-5_IGR:8H,158:Valentine_LL_IGR:4L,159:IS-7_IGR:10H,160:IT_3:4M,163:SU_122:6S,164:Object252_02:8H,166:ISU_2SH:8S,167:Object_715_G:9S,170:Object252_FL:8H,171:T54_45_FL:8M,172:T-44_FL:8M,173:Object_703_II:8H,174:Object_777:9H,175:T_116:3L,176:SU_130PM:8T,177:T_50_2:6L,178:LT_432:8L,179:IS-3_auto_test:8H,180:T44_100_K:8M,181:T44_100_U:8M,182:IS_2M:7H,183:Object_279R:10H,184:T_34E_1943:5M,185:STG_Tday:8M,186:STG:8M,187:T_29:3M,188:M4_Loza:6M,189:T_103:8T,190:Object_252K:8H,191:T44_100B:8M,192:T44_100_M:8M,193:Object252_BF:8H,194:Object_252U:8H,195:KV_122:7H,197:Object_257:10H,198:Object_730_5:10T,199:T_45:2L,200:KV-220_beta:5H,201:Matilda_II_LL:5M,202:Churchill_LL:5H,204:BT-SV:3L,205:Valentine_LL:4L,206:M3_LL:3L,207:A-32:4M,208:KV-5:8H,209:T-127:3L,210:SU_85I:5T,211:KV-220:5H,212:SU76I:3T,213:Tetrarch_LL:2L,214:SU100Y:6T,216:SU122_44:7T,217:SU_D15:7S,218:Object_452K:10H,219:IS-3_auto_S:8H,220:Waffentrager_E100_Gold:10T,221:LTP:3L,222:T44_122:7M,223:T44_85:7M,224:T44_85M:8L,225:T-54_FL:9M,227:T34_85M:6M,228:Object_260:10H,229:ISU130:8T,230:Object_730:8H,231:IS_2B:7H,232:T34_85_Rudy:6M,233:ISU122C_Berlin:7T,234:T54_45:8M,235:Object_244:6H,236:IS-3_auto:8H,237:Object_907A:10M,238:BT_7A:3L,239:Object_777C:10H,240:T28_F30:4M,241:T22SR_A22:10M,242:T44_100:8M,243:KV4_KTT:8T,244:ISU-152_Zveroboj:8T,245:Kirovets_1:8H,246:T44_100_P:8M,247:KV4_Kreslavskiy:8H,248:Object263_FL:9T,249:T62A_fallout:10M,250:Object_259A_CN:8H,251:IS-7_fallout:10H,253:KV2_W:6H,254:KV_4_Turchaninov:8H,256:SU_122_54_2022:9T,297:Object_451:9M,300:T34_85M_NewOnBoarding:6M,911:SU_122V:10T,31001:U_18_T:7T,31002:ABM_152:8S,31003:Object_268_4_02:10T,31004:Panther_N_518:6M,31005:Object_279:11H,31006:Object_265T:8H,31007:ISU_152K_BL10_02:8T,31008:IS_4M_T:10H,31009:Object_120_Taran:10T,31010:IS-7_02:10H,31011:T54S_T:8M,31012:Object_168N:8M,31013:VNII_100LT_7x7:10L,31014:Object_261_4_II:10S,31015:ISU_2SH_II:8S,31016:Object_430_U_bob:10M,31017:Object_268_4_bob:10T,31018:Merkava_LP_T:10M,31019:M47_Romach_T:8M,31020:T54D_T:10M,31021:Vickers_MBT_EXP_T:8M,31022:ISU_122_2:8T,31023:Maus:9H,31024:IS_3_T:7H,31025:T_54B_1958:9M,31026:IS_3_1945:7H,31027:Object_407_MZ:9M,31028:TET_100:10H,31029:Object_718B:10H,31030:IS-3_FL:8H,31031:ISU-152_FL:8T,31032:Object_757A:9T,31034:Duplet:9M,31035:Object_168_122:10M,31036:T54_45_02:8M,31037:T44_Storm:8M,31038:Object_278:10H,31039:KV4_Mikhailov:8H,31040:KV_4_Zeitz:8H,31041:BM_13_Katyusha:8S,31042:ST_Molot:9M,31043:KV_90:9H,31044:Object_703_II_100:8H,31045:KV_4_Fedorenko:7H,31046:T_34_100:7M,31047:T_55_SP_01:8M,31048:Vasiliev_project:10L,31049:Object_771:9H,31050:ST_Molot_02:9M,31051:IS_3_II_02:10H,31052:Object_701:8H,31053:SU_100i_TR:6T,31054:NST_130:10M,31055:ASU_85:8T,31056:Object_277_S:10H,31058:NST_130_03:10M,31059:Object_440:10M,31060:Object_430_IT:11T,31063:IS-7_cl:10H,31064:Object_268_4_cl:10T,31065:Object_430_02:8M,31066:PST_100:9M,35001:Object_279R_T:10H,35003:Object_279_T:11H,35004:TET_100_T:10H,35005:KV4_Mikhailov_T:8H,40010:Baloon:10S;0:Pz_IV_AusfGH:5M,1:Hummel:6S,2:PzVI_Tiger_I:7H,3:Pz35t:2L,4:StuG_40_AusfG:5T,5:PzV_Panther:7M,6:JagdPzIV:6T,7:Hetzer:4T,8:PzII:2L,9:VK3601H:6H,10:VK3001H:5M,11:Bison_I:3S,12:Ltraktor:1L,13:Pz38t:3L,14:PanzerJager_I:2T,15:JagdPanther:7T,16:VK3002DB:7M,17:PzIII_AusfJ:4M,18:Sturmpanzer_II:4S,19:Pz_III:3L,20:PzVIB_Tiger_II:8H,21:VK1602:5L,22:Grille:5S,23:Wespe:3S,24:PzII_Luchs:4L,25:PzIII_IV:5M,26:Marder_II:3T,27:Maus:10H,28:VK3001P:6H,29:VK4502P:9H,30:Ferdinand:8T,31:JagdTiger:9T,32:Pz38_NA:4L,33:Panther_II:8M,34:G_Tiger:9S,35:G_Panther:7S,36:G_E:10S,37:E-100:10H,38:E-75:9H,39:VK2801:6L,40:E-50:9M,41:VK4502A:8H,42:PzVI_Tiger_P:7H,43:Sturer_Emil:7T,44:Marder_III:4T,45:JagdPantherII:8T,46:Nashorn:6T,47:JagdPz_E100:10T,48:E50_Ausf_M:10M,49:PzI_ausf_C:3L,50:PzI:2L,51:Pz_II_AusfG:3L,52:DW_II:4H,53:VK2001DB:4M,54:Indien_Panzer:8M,55:VK3002DB_V1:6M,56:Auf_Panther:7L,57:Leopard1:10M,58:Pro_Ag_A:9M,59:GW_Mk_VIe:2S,60:GW_Tiger_P:8S,61:Pz_Sfl_IVb:4S,62:VK3002M:6M,63:Pz_Sfl_IVc:5T,64:Waffentrager_IV:9T,65:RhB_Waffentrager:8T,66:Waffentrager_E100:10T,67:Pz_IV_AusfA:3M,68:Pz_IV_AusfD:4M,69:E77:9H,70:StuG_III:4T,71:Pz_IV_AusfH:5M,72:RU_251:9L,73:Typ_205:9H,74:SP_I_C:7L,75:Grille_15_L63:10T,76:PzKpfw_VII:10H,77:Typ_205B:8H,78:Spz_57_Rh:10L,79:HWK_12:8L,81:Artilleriebunker:10T,89:Project_Kpz_07P_E:10H,90:Tiger_Maus_120t:9H,100:VK2801_105_SPXXI:6L,101:KPZ_3_Project_07_HK:9T,102:LKpz_70_K:10L,104:Erich_Konzept_I:10M,105:PzVIB_Tiger_II_NewOnBoarding:8H,110:DW_II_MapsTraining_Dummy_HT_1:4H,111:Hetzer_MapsTraining_Dummy_ATSPG_1:4T,112:PzVI_Tiger_I_MapsTraining_Player_HT_2:7H,113:Nashorn_MapsTraining_Dummy_ATSPG_2:6T,114:PzKpfw_VII_7x7:10H,115:PzVI_Tiger_I_FL:7H,116:E-75_FL:9H,129:KJpz_T_III:9T,146:Kpz_Pr_68_P:8M,147:VK3601H_C:6H,151:JagdTiger_SdKfz_185_IGR:8T,152:Panther_II_IGR:8M,153:PzVIB_Tiger_II_IGR:8H,154:PzVI_Tiger_I_IGR:7H,155:StuG_40_AusfG_IGR:5T,156:E-25_IGR:7T,157:PzV_Panther_IGR:7M,158:Ferdinand_IGR:8T,159:Maus_IGR:10H,165:Pz_IV_AusfD_bootcamp:2M,168:Leopard1_bob:10M,169:Pz_Kpfw_35_R_mit_T_26_Turm:2L,170:Pz_Kpfw_M15_38_t:3L,171:VK3002DB_SH:1H,173:Bomber_SH:1L,175:PzII_Luchs_SHXXI_B:1L,176:PzIV_Schmalturm_SHXXI_B:1M,177:PzVI_Tiger_I_SHXXI_B:1H,178:Pz_IV_AusfH_GuP:5M,179:Kpz_07_RH:8M,180:Pz_Sfl_IC:4T,181:Kunze_Panzer:9M,182:M48RPz:8M,183:E75_TS:8H,184:Kpz_50t:9M,185:HWK_30:8L,186:MKA:2L,187:Aufklarungspanzer_V:8L,188:VK168_02_Mauerbrecher:8H,189:KanonenJagdPanzer_105:8T,190:Waffentrager_E100_P:10T,191:VK168_02:8H,192:Tiger_131:6H,193:JagdTigerH:8T,194:PzVIB_Tiger_II_F:7H,195:Panzer58_BF:8M,196:Rheinmetall_Skorpian:8T,197:PzV_PzIV_CN:6M,198:PzV_PzIV_ausf_Alfa_CN:6M,199:M41_90_GrandFinal:8L,201:PzV_PzIV:5M,202:PzII_J:3L,203:S35_captured:3M,204:B-1bis_captured:4H,205:H39_captured:2L,206:PzVI_Tiger_217:6H,211:PzV_PzIV_ausf_Alfa:5M,212:Lowe:8H,213:T-25:5M,214:T-15:3L,215:PzIV_Hydro:5M,216:JagdTiger_SdKfz_185:8T,217:E-25:7T,218:Ferdinand_FL:8T,219:VK7501K:8H,220:JagdTiger_FL:9T,221:E-50_FL:9M,222:Panzer58_FL:8M,223:DickerMax:6T,224:PzIV_Schmalturm:6M,225:Panther_M10:7M,228:E50_Ausf_M_7x7:10M,229:VK7201:10H,230:PzVIB_Tiger_II_FL:8H,231:Pz_Kpfw_KW_Ir_mit_75mm_kwk40:5H,232:VK6501H:5H,233:Gtraktor_Krupp:3M,235:PzKpfwPanther_AusfF:8M,236:PzKpfwII_AusfD:2L,237:Stug_IV:5T,238:T-55_NVA_DDR:9M,239:PzVI_Tiger_IA:7H,240:PzKpfwIII_AusfK:5M,241:Steyr_WT:7T,242:KanonenJagdPanzer:8T,243:VK4502P7:7H,244:Skorpian:8T,245:Typ_205_4_Jun:8H,246:VK4503:7H,247:Turan_III_prot:5M,248:Toldi_III:3L,249:Panzer58:8M,250:M41_90:8L,251:Pz58_Mutz:8M,254:Artillery:1S,255:Lowe_FL:8H,400:Hummel_NewOnBoarding:6S,401:PzIII_AusfJ_NewOnBoarding:4M,402:Pz_IV_AusfH_NewOnBoarding:5M,403:VK3001P_NewOnBoarding:6H,406:PzVI_Tiger_P_NewOnBoarding:7H,407:JagdPanther_NewOnBoarding:7T,31001:E77_02:9H,31002:Mausekonig:11H,31003:Sturmtiger_V1:10T,31004:EisBaer:11H,31005:Panther_II_FL:8M,31006:HWK_12_FL:8L,31007:E100_02:10H,31008:StuG_Maus_17cm:10T,31009:Aufgabe_57:9H,31010:E_75_Ausf_B_Doppel:8H,31011:E_50_GT_Alkett_Prod:10M,31013:E_94_Fechter:10H,31014:E_50_GT_Alkett_Prod_02:10M,31015:JgPz_VII_Waldkatze:11T,31016:Atomic_Panzer:11M,31017:Hauptpanzer_Gruppe_A:10H,31018:Flakpanzer_5_5_cm_Coelian_Kr:8M,31019:E-100_cl:10H,31020:JagdPantherII_02:8T,35001:T-55_NVA_DDR_T:8M,60001:Startgestell:10S,60002:Feuerbunker:10T;0:T14:5H,1:M3_Stuart:3L,2:T1_Cunningham:1L,3:M6:6H,4:M4_Sherman:5M,5:M4A3E8_Sherman:6M,6:T20:7M,7:M2_lt:2L,8:T1_HMC:2S,9:T23:8M,10:T30:9T,11:T34_hvy:8H,12:M3_Grant:4M,13:T1_hvy:5H,14:M7_Priest:3S,15:T29:7H,16:M41:5S,17:T32:8H,18:M37:4S,19:M2_med:3M,20:M5_Stuart:4L,21:M7_med:5L,22:T2_med:2M,23:Pershing:8M,24:T3:2T,25:T56_GMC:3T,27:M10_Wolverine:5T,28:M36_Slagger:6T,29:M40M43:8S,30:T40:4T,31:M12:7S,32:T28:8T,33:T92:10S,34:T95:9T,35:M46_Patton:9M,36:T25_AT:7T,37:M103:9H,38:M24_Chaffee:5L,39:Sherman_Jumbo:6M,40:M8A1:4T,41:T67:5T,42:T110E5:10H,43:T25_2:7T,44:T28_Prototype:8T,45:M18_Hellcat:6T,46:T23E3:7M,49:M4_Improved:5M,51:T110E4:10T,52:T26_E4_SuperPershing:8M,54:T110E3:10T,55:M48A5:10M,57:T69:8M,58:T57_58:10H,59:T21:6L,60:T54E1:9H,61:T71E1:7L,62:M60:10M,63:M53_55:9S,64:M44:6S,65:T37:6L,70:M41_Bulldog:8L,71:T49:9L,72:T18_HMC:3S,73:T82:4S,74:T18:2T,75:T57:2S,76:XM551:10L,77:T71E2R:7L,79:T6_medium:4M,80:Pawlack_Tank:6H,81:M_II_Y:7H,82:M_III_Y:8H,83:M_VI_Y:9H,84:M_V_Y:10H,98:T25_AT_FL:7T,110:T6_medium_MapsTraining_Dummy_MT_1:4M,111:T14_MapsTraining_Player_HT_1:5H,112:T21_MapsTraining_Dummy_LT_2:6L,126:Convertible_Medium_Tank_T3E2:3M,127:XM66F:9T,128:M_Project_2:8M,130:T54_2022:9H,131:TS_60:10T,132:MBT_B:11H,133:AMBT:8M,134:TL_7_120:9T,135:Convertible_Medium_Tank_T3:3M,136:TS_54:8H,137:ASTRON_REX_105mm:8M,138:T110E5_cl:10H,139:ARMT:7L,140:M_VII_Y:8H,141:AEP_1_T:9H,150:T110E5_7x7:10H,151:T71E1_IGR:7L,152:T69_IGR:8M,153:T34_hvy_IGR:8H,154:Sherman_Jumbo_IGR:6M,155:T67_IGR:5T,156:Pershing_IGR:8M,157:T29_IGR:7H,158:M4_Sherman_IGR:5M,159:M48A5_IGR:10M,165:Sherman_Jumbo_bootcamp:2M,167:T25_2_SH:1M,168:T32_M:8H,170:M_IV_Y:8H,171:M_IV_Y_MT_BF:8H,172:M24_594:5L,173:ATAC_II:9L,174:XM57:10T,198:T42:8M,199:M24E2_SuperChaffee:6L,200:T77:8H,201:T2_lt:2L,202:Ram-II:5M,203:MTLS-1G14:3L,204:M4A2E4:5M,205:M6A2E1:8H,206:M22_Locust:3L,209:T1_E6:2L,210:T95_E2:8M,215:T7_Combat_Car:2L,216:T110E4_7x7:10T,218:T95_E6:10M,219:M4A3E8A:6M,220:M56:7T,221:T28_concept:7T,222:M48A2_120:10M,223:M46_Patton_KR:8M,224:T25_Pilot:8M,225:T71E2:7L,226:T92_LT:8L,227:T30_FL:9T,228:M46_Patton_FL:9M,229:Chrysler_K_GF:8H,230:T26E5:8H,231:T26E5_Patriot:8H,232:T34_hvy_BF:8H,233:M4_Thunderbolt:6M,234:M26_Cologne:7M,235:Chrysler_K:8H,236:TS-5:8T,237:T34_hvy_FL:8H,238:T26_E4_SuperPershing_FL:8M,239:T78:6T,240:PzVI_Tiger_II_capt:7H,241:AEP_1:9H,242:T54E2:8H,243:TL_1_LPC:8M,244:Super_Hellcat:7T,245:concept_1b:9H,246:T26E5_FL:8H,247:T32_FL:8H,248:M_V_Y_7x7:10H,250:M41_Bulldog_FL:8L,253:M48A5_7x7:10M,31001:H_3:10H,31002:TF_3:8H,31003:ASTRON_FL:10H,31004:M4A3FL:7H,31005:TF_2_CLARK:9H,31006:T57_58_T:10H,31007:ASTRON_FL_T:10H,31008:H_3_2:10H,31009:TF_4:9H,31010:TF_3_T:8H,31011:M36B1_GMC:6T,31012:TS_6:9H,31013:T28_Prototype_FL:8T,31014:Pershing_FL:8M,31015:OTAC_MT_58:10M,31016:M7_med_02:5L,31017:OTAC_LK_7605:9M,31018:OTAC_MT_58_02:10M,31020:MBT_59:10M,31021:ACIT_40t_Concept:9M,31023:ALRS_M6:8M,31026:HTPC:10H,31027:T49_02:10L,31028:M41_Bulldog_02:8L,31029:MBT_Revised_V_E2:11M,31030:T57_58_cl:10H,31031:M103_Improved:10H,31032:M_V_Y_cl:10H,35001:MBT_B_T:11H,35002:OTAC_MT_58_T:10M;0:Type59:8M,1:Type62:7L,2:Type59_Gold:8M,3:WZ-111:8H,4:T34_1:7M,5:Renault_NC31:1L,6:T34_2:8M,7:WZ-120:9M,8:111_1_2_3:9H,9:Vickers_MkE_Type_BT26:2L,11:110:8H,12:M5:4L,13:WZ_131:7L,14:IS2:7H,15:WZ131_1_WZ132:8L,16:121:10M,17:Type97_Chi_Ha:3L,18:T34:5M,19:59_16:6L,20:Type58:6M,21:113:10H,22:WZ_132A:9L,23:Type_62C_prot:10L,24:WZ_111_5A:10H,25:T-26G_FT:2T,26:M3G_FT:3T,27:SU-76G_FT:4T,28:60G_FT:5T,29:WZ131G_FT:6T,30:T-34-2G_FT:7T,31:WZ111_1G_FT:8T,32:WZ111G_FT:9T,33:WZ113G_FT:10T,34:ClingeBot_SH:1L,35:BZ_75:10H,36:BZ_68:9H,37:BZ_166:8H,38:BZ_58:7H,40:BZ58_2:9H,41:BZT_70:11H,52:Type64_SH:1L,101:121_7x7:10M,102:WZ113G_FT_7x7:10T,103:GPT_58:7H,104:GPT_75:10H,105:GPT_166:8H,106:GPT_68:9H,107:GPT_75_T:10H,108:GPT_166_T:8H,151:WZ131_1_WZ132_IGR:8L,152:110_IGR:8H,153:121_IGR:10M,220:111_1_2_3_FL:9H,226:Vickers_TypeB:2L,227:BZ_75_7x7:10H,229:121_mod_1971B_MK:10M,230:111_Vz51:8H,231:BZ_74_1:10H,232:WZ_122_6_F3:10H,233:WZ131_1_WZ132_FL:8L,234:T_26_China:2L,235:BZ_176:8H,236:WZ_114:9H,237:113_140:8H,238:114_SP2:10T,239:WZ_111_5A_7x7:10H,240:WZ120_1G_FT_FL:8T,241:112_FL:8H,242:WalkerBulldog_M41D:8L,243:WZ_111_QL:10H,244:113_Beijing_Opera:10H,246:WZ120G_FT:9T,247:WZ120_1G_FT:8T,248:121_mod_1971B:10M,249:59_Patton:8M,250:T34_3:8M,252:112:8H,253:Type64:6L,254:WZ_111_A:8H,255:WZ_122_2:8M,21003:WZ_111_TEST:10H,31001:113_T:10H,31002:WZ_57_I:8H,31003:WZ_111_MT:10H,31004:DZT_159:10M,31005:WZ_111_5A_bob:10H,31006:STT_617Q:8H,31007:ZZT_58:8M,31008:HSD_1:9H,31009:ZTQ_56:9L,31010:WZ_111_5A_cl:10H,31011:WZ_120_SPG:9T,35001:BZT_70_T:11H;1:D2:3M,2:RenaultFT:1L,3:RenaultBS:2S,4:B1:4H,5:Hotchkiss_H35:2L,6:D1:2L,8:105_leFH18B2:5S,9:FCM_36Pak40:3T,10:ARL_44:6H,11:AMX40:4L,12:AMX_50_100:8H,13:Lorraine39_L_AM:3S,14:Bat_Chatillon25t:10M,15:AMX_50_120:9H,16:AMX_105AM:5S,17:Renault_G1R:5M,18:AMX_13F3AM:6S,19:AMX_13_90:9L,20:AMX_13_75:7L,22:Char_de_25t:9M,23:AMX38:3L,24:AMX_50B:10H,25:AMX_12t:6L,26:BDR_G1B:5H,27:AMX_M4_1945:7H,28:Lorraine155_50:7S,29:Lorraine155_51:8S,30:RenaultFT_AC:2T,32:RenaultUE57:3T,34:AMX_AC_Mle1946_bootcamp:7T,38:Somua_Sau_40:4T,39:S_35CA:5T,42:AMX_AC_Mle1946:7T,43:AMX50_Foch:9T,45:ARL_V39:6T,46:Bat_Chatillon155_58:10S,47:AMX_AC_Mle1948:8T,48:Char_Lourd_AP58:8H,49:AMX_13_90_FL:9L,51:Somua_S35:3M,52:AMC_35_SH:1L,54:AMX_50Fosh_155:10T,55:ELC_AMX:5L,56:Bat_Chatillon155_55:9S,57:AMX_Ob_Am105:4S,58:SARL42:4M,59:FCM36_20t:2L,60:AMX_30:10M,61:AMX_30_prototype:9M,62:RenaultR35:2L,64:Char_de_65t:8H,65:AMX_M4_Mle1949_Bis:9H,66:AMX_M4_Mle1949_Ter:10H,67:AMX_13_105:10L,68:Batignolles-Chatillon_12t:8L,69:AMX_50Fosh_B:10T,70:AMD_Panhard_178B:6L,71:Hotchkiss_EBR:7L,72:Lynx_6x6:8L,73:Panhard_EBR_90:9L,74:Panhard_EBR_105:10L,75:Schneider_90_105_DCA_Oie:8T,110:AMX_13F3AM_MapsTraining_Dummy_SPG_2:6S,125:Alt_Proto_AMX_30:8M,126:Char_Mle_75:9L,127:Projet_Murat:10M,151:AMX_AC_Mle1948_IGR:8T,152:AMX_13_90_IGR:9L,153:AMX_50_100_IGR:8H,154:105_leFH18B2_IGR:5S,155:S_35CA_IGR:5T,156:ELC_AMX_IGR:5L,157:Bat_Chatillon25t_IGR:10M,164:AMX_13_75_FL:7L,168:Lorraine_50t:9H,169:AM39_Gendron_Somua:2L,170:Panhard_EBR_75_Mle1954:8L,171:AMR_35:2L,182:Lorraine40t_02:8M,229:AMX_50Fosh_B_7x7:10T,230:AMX_13FL11:5L,232:AMX_13_105_7x7:10L,233:AMX_AC_Mle1948_FL:8T,234:ELC_EVEN_90_FL:8L,235:Bat_Chatillon_Bourrasque:8M,236:Projet_4_1:9M,237:Bretagne_Panther:6M,238:M4A1_FL10:6M,239:M10_RBFM:5T,240:ELC_EVEN_90:8L,241:Canon_dassaut_de_105:8T,242:AMX_M4_1949_Liberte:8H,243:Somua_SM:8H,244:Lorraine40t:8M,245:AMX_M4_1949:8H,246:M4A1_Revalorise:8M,247:AMX13_57_100_GrandFinal:7L,248:AMX_Chasseur_de_char_46:8M,249:AMX13_57_100:7L,250:FCM_50t:8H,251:AMX_M4_Mle1949_Bis_FL:9H,252:M4A1_Revalorise_FL:8M,253:AMX_50B_fallout:10H,255:AMX_M4_1949_FL:8H,31001:Schneider_120_AC_Gendarme:10T,31002:Bat_Chatillon25t_7x7:10M,31003:AMX_Tracteur_D:8H,31004:AMX_50B_bob:10H,31005:Coutelas:8T,31006:ARL_Projet_F:11H,31007:Projet_57:10H,31008:Batignolles-Chatillon_12t_FL:8L,31009:AMX_50_100_FL:8H,31010:Projet_57_Ampere:10H,31011:AMX_Chasseur_de_char_46_02:8M,31012:Bat_Chatillon_Bourrasque_02:8M,31013:Schneider_120_AC_Gendarme_02:10T,31014:ERAC_105_Proto:9L,31015:Lynx_6x6_FL:8L,31016:Tornade:10T,31017:Projet_Louis_FL10_90:9L,31018:Etoile:9T,31019:G1L:6M,31020:Bat_Chatillon25t_cl:10M,31022:Bat_Chatillon25t_02:10M;0:Medium_Mark_I:1M,1:Vickers_Medium_Mk_II:2M,2:M2:2L,3:Matilda:4M,4:Cromwell:6M,5:Stuart_I:3L,6:Grant_I:4M,8:Crusader:6L,9:Vickers_Medium_Mk_III:3M,11:Churchill_I:5H,12:Black_Prince:7H,13:Sexton:3S,14:Sherman_Firefly:6M,15:Caernarvon:8H,17:Conqueror:9H,18:Churchill_VII:6H,19:Valentine:3L,20:Cruiser_Mk_I:1L,21:Comet:7M,22:Centurion_Mk3:9M,23:Centurion:8M,24:FV215b:10H,25:Covenanter:5L,27:Cruiser_Mk_II:2L,28:Centurion_Action_X:10M,29:Cruiser_Mk_IV:4L,30:Cruiser_Mk_III:3L,31:Valentine_AT:4T,32:Universal_CarrierQF2:2T,33:AT15:8T,34:AT2:5T,35:Alecto:4T,36:FV215b_183:10T,37:AT8:6T,38:Gun_Carrier_Churchill:6T,39:AT7:7T,41:Loyd_Gun_Carriage:2S,42:Birch_Gun:4S,43:Bishop:5S,44:Crusader_5inch:7S,45:FV3805:9S,46:FV304:6S,47:FV206:8S,48:Conqueror_Gun:10S,50:Sherman_III:5M,51:FV4004:9T,52:Archer:5T,54:FV4005:10T,55:Challenger:7T,56:Achilles_IIC:6T,57:Charioteer:8T,58:FV4202_105:10M,59:Chieftain_Mk6:10H,60:Chieftain_T95_turret:8M,61:Super_Conqueror:10H,62:FV217:10T,63:Cavalier:5M,75:Concept_No_5:10M,76:GSOR_1006_v7:9M,77:Saladin:8M,78:AEC_Armoured_Car:5M,79:Staghound_Mk_III:6M,80:FSV_Scheme_A:7M,81:Centurion_Action_X_7x7:10M,82:Taurus_CA:8T,83:FV4201_Chieftain_Prototype_B:9H,85:FV205b_Alligator:9T,110:Sherman_Firefly_MapsTraining_Dummy_MT_2:6M,151:Centurion_IGR:8M,152:Caernarvon_IGR:8H,153:Cromwell_IGR:6M,154:FV304_IGR:6S,155:AT15_IGR:8T,156:Churchill_I_IGR:5H,157:FV215b_IGR:10H,162:Cavalier_SH:1M,199:Vickers_MBT_Mk3:8M,200:Matilda_LVT:4M,201:Caliban:8H,202:FV4201_Chieftain_Prototype:9H,203:Charlemagne:8H,204:GSOR_1008:8T,205:Tortoise:9T,206:Sentinel_AC_I:4M,207:FV217_7x7:10T,208:Conqueror_FL:9H,209:Matilda_Black_Prince:5M,210:TOG_II:6H,211:AT_15A:7T,212:Excelsior:5H,213:Sexton_I:3S,214:Mk_VIC:2L,215:A45:7H,216:A46:6L,217:N_FV4202_105:8M,218:Cromwell_Berlin:6M,219:Sentinel_AC_IV:6M,220:T95_Chieftain_turret:10H,221:Caernarvon_AX:8H,222:Centurion_Mk5-1_RAAC:8M,223:Ekins_Firefly_M4A4:6M,224:Chimera:8M,225:Excalibur:6T,226:T95_FV4201_Chieftain:10H,227:N_FV4202_105_FL:8M,228:FV1066_Senlac:8L,229:GSOR3301_AVR_FS:9L,230:Manticore:10L,231:Black_Prince_2019:6H,232:LHMTV:8L,233:GSR_3301_Setter:7L,234:Turtle_Mk1:8T,235:Valliant:5M,236:Cobra:9M,237:Gonsalo:8H,238:Harry_Hopkins_I:4L,239:GSOR_1010_FB:8M,240:Caliban_02:8H,31001:Nemesis:10M,31002:Concept_No_5_bob:10M,31003:FV240:8H,31004:FV245:9H,31005:FV242B_Condor:10H,31006:FV225:8H,31007:Cyclone_Mk_2:7H,31008:LHMTV_FL:8L,31009:Champion:11H,31010:CVT_Spider:9L,31011:Vulcan:10M,31012:Captain:8H,31013:Celestial_2_51:8H,31014:FV249_Castle:9H,31015:FV246_Colossus:9H,31016:Albion:11T,31017:Crusher:8H,31018:Concept_No_5_cl:10M,31020:Avalon_Mk_II_76:8L,31021:GSOR_1006_v7_02:9M,35001:FV240_T:8H,35002:FV242B_Condor_T:10H;1:Chi_Ni:2M,2:NC27:1L,3:Ha_Go:2L,4:Chi_Ri:7M,5:Chi_Nu:5M,6:Chi_He:4M,7:Chi_To:6M,8:Chi_Ha:3L,9:Ke_Ni:3L,10:STA_1:8M,11:Ke_Ho:4L,12:Te_Ke:2L,13:Type_61:9M,14:ST_B1:10M,15:Type_2605:10H,16:Type_4:9H,17:Type_95:4H,18:Type_91:3H,19:O_I_120:8H,20:O_I_100:7H,21:Mi_To_130_tons:6H,22:Mi_To:5H,23:Type_89:2M,24:Chi_To_SPG:7T,25:Ho_Ri_2:8T,26:Ho_Ri_1:9T,27:Type_3_Ho_Ni_III:5T,28:Type_95_Ji_Ro:6T,30:Type_3_Ju_Nu:6H,31:Mitsu_108:5H,32:Ho_Ri_3:10T,33:Type_71:10H,34:Type_68:9H,35:Type_4_Ju-To:7H,36:Type_57:8H,37:Type_2605_7x7:10H,38:Type_3_Ju_Nu_test:6H,39:Type_71_test:10H,40:Type_57_test:8H,151:STA_1_IGR:8M,152:Chi_Ri_IGR:7M,153:ST_B1_IGR:10M,200:O_I_120_BP:8H,201:Chi_Nu_Kai:5M,202:Ke_Ni_B:3L,203:STA_2_3:8M,204:Tiger_I_Jpn:6H,208:Type_5_KaRi:8T,209:Type_63_HT:8H,31001:Ho_Ri_3_7x7:10T,31002:Type_60_Proto_4:8L,31003:Type_57_FL:8H,31004:Naginata:8H,31005:Type_63_HT_02:8H,31006:Ho_Se_I:9T,31007:Ho_Ri_3_cl:10T,31008:SYA1:10T,31009:ST_A5:9M;0:Kolohousenka:1L,1:LT_vz35:2L,2:LT_vz38:3L,3:V_8_H:4M,4:T_24:5M,5:T_25:6M,6:T34_100:7M,7:TVP_46:8M,8:TVP_T50:9M,9:T50_51:10M,11:Vz_55:10H,12:TNH_T_vz51:9H,13:TNH_105_1000:8H,14:Vz_44_1:7H,22:Pzw_39:3L,66:Tatra_T_III:4M,67:TVP_T50_FL:9M,150:TST:8H,199:Skoda_T-56:8H,200:Skoda_T-45_Prem:7H,201:Skoda_T40:6M,202:T_27:8M,203:Vz_55_CN:10H,236:ShPTK_TVP_100_mm:8T,31001:Vz_58_Koncept:9H,31002:Lisak_v2:9H,31003:Klevets:9T,31004:Vz_59_Dravec:8M,31005:TBT:9H,31006:Projekt_SAT:8M,31009:SD_122_49_Sekera:8T,40002:COSM_Pepelac_02:1L,40003:COSM_Gravizapa_02:1L;0:Strv_M21_29:1L,1:Strv_M38:2L,2:Strv_M40:3L,3:Lago_I:4M,4:Strv_M42:5M,5:Strv_74:6M,6:Leo:7M,7:EMIL_1951_E1:8H,8:EMIL_1952_E2:9H,9:Kranvagn:10H,10:L_120_TD:2T,11:Ikv_72:3T,12:Sav_M43:4T,13:Ikv_103:5T,14:Ikv_65_Alt_2:6T,15:Ikv_90_Typ_B_Bofors:7T,16:UDES_03:8T,17:Strv_103_0_Series:9T,18:Strv_103B:10T,19:UDES_14_5:8M,20:UDES_16:9M,21:UDES_15_16:10M,22:Ikv_103_SH:1H,33:Bofors_Tornvagn_MT_BF:8H,198:Lago_M38:3L,200:Latt_Stridsfordon_120:9T,201:Strv_74_A2:6M,202:L_60:2L,203:Strv_S1:8T,204:Strv_81:8M,205:Strv_81_sabaton:8M,206:EMIL_51:8H,207:Lansen_C:8M,208:UDES_03_Alt_3:9M,209:Strv_S1_FL:8T,210:Kranvagn_bob:10H,211:Strv_K:9H,212:Strv_103_0_Series_FL:9T,213:Bofors_Tornvagn:8H,214:UDES_15_16_7x7:10M,31001:Bofors_Pagod_TK105:9M,31002:VH_105_X60_alt_II:8S,31003:VK_155_Projekt:10S,31004:15cm_AKV60_Utkast_1:8S,31005:Sav_LS_46:6S,31006:Kanonvagn_fm_49:7S,31007:AKV_151:9S,31008:Armborst:10M,35001:VK_155_Projekt_T:10S,35002:15cm_AKV60_Utkast_1_T:8S,35003:Sav_LS_46_T:6S;0:PzV_Poland:6M,1:TKS_20mm:2L,3:50TP_prototyp:8H,4:4TP:1L,5:7TP:2L,6:10TP:3L,7:14TP:4L,8:25TP_KSUST_II:5M,9:40TP_Habicha:6M,10:45TP_Habicha:7H,11:53TP_Markowskiego:8H,12:50TP_Tyszkiewicza:9H,13:60TP_Lewandowskiego:10H,14:DS_PZlnz:5M,15:BUGI:6M,16:CS_44:7M,17:CS_53:8M,20:CS_63:10M,22:DS_PZlnz_SH:1M,23:SDP_Wz_60:9T,24:Czolg_P_Wz_46:10H,25:SDP_Wz_44:6T,26:SDP_Wz_40:5T,27:NC_Wz_70T:10T,28:SDP_Wz58T:8T,29:SDP_Wz_57D:7T,31:CS_59:9M,32:NC_Wz_70T_T:10T,33:SDP_Wz_44_T:6T,34:SDP_Wz58T_T:8T,35:Czolg_P_Wz_46_Verbesserter:10H,197:CS_52_C:8M,198:56TP:8H,199:CS_52_LIS:8M,200:T34_85_Rudy:6M,202:SDP_Wz_66T:8T,203:CS_63_02:10M,31001:CS_63_7x7:10M,31002:ULAN:9H,31003:CS_57_Sokol:8M,31004:SDP_Wz58T_FL:8T,31005:Bobr:8T,31006:CS_63_cl:10M;0:Fiat_3000:1L,1:Carro_L6_40:2L,2:M14_41:2M,3:M15_42:3M,4:P26_40:4M,5:P43:5M,6:P43_bis:6M,7:P43_ter:7M,8:P44_Pantera:8M,9:Prototipo_Standard_B:9M,10:Progetto_M40_mod_65:10M,11:Rinoceronte:10H,12:Carro_d_assalto_P88:7H,13:Progetto_C50_mod_66:9H,14:Progetto_CC55_mod_54:8H,16:M43_da_105_25_Bassoto:6T,17:CC_56:7T,18:CC_67_B:8T,20:CC_3:10T,21:Controcarro_1_Mk2:9T,22:Semovente_M41_Da_75_18:5T,23:Prototipo_6:9M,196:CC_mod_64_Prem:8T,197:Lion:10M,198:Carro_Combattimento_45t:10M,199:Progetto_C45_mod_71:8H,200:Progetto_M35_mod_46:8M,201:Progetto_M40_mod_65_bob:10M,203:Progetto_M35_mod_46_LE:8M,204:Carro_Celere_Sahariano:3M,31001:Orso:10H,31002:CC_3_bob:10T,31003:Gasta:9M,31004:Gladiatore:9H,31005:CAS_149:8T,31006:CAS_120_Mastino:9T,31007:Rinoceronte_cl:10H;31001:Cromwell_VII:6M,31002:Merkava_LP:10M,31003:Degem_Yud:7M,31004:M47_Romach:8M,31005:Vickers_MBT_EXP:8M,31006:T54D:10M,31007:Shot_Kal_Alef:9M,31008:Sherman_M3_IDF:5M,31009:Sherman_Krupp_IDF:4M,31010:Locust:3L,31011:Hotchkiss_H_39_IDF:2L,31012:Renault_R35:1L,31013:T-54:9M,31014:Merkava_M48:9M,31015:RDT_62:10M,31016:SBM_44:8M,31017:VT_49:7M,31018:Vz_68_2_Britva:8M,31019:Vickers_MBT_EXP_FL:8M,31020:TDM_54:9M,31021:51M_Kossuth:8H,31022:M_767_Vepar:10H,31024:M_494:8H,35001:RDT_62_T:10M,35002:SBM_44_T:8M,35003:M_494_T:8H,35004:M_767_Vepar_T:10H";
 let tankTables = null;
+function tankById(nation, id){
+  tankTables = tankTables || TANK_IDS.split(';').map(n => new Map(n.split(',').map(x => { const [k, name, tc] = x.split(':'); return [Number(k), { name: name.replace(/_/g, ' '), tier: parseInt(tc), cls: tc.slice(-1) }]; })));
+  return (tankTables[nation] && tankTables[nation].get(id)) || null;
+}
 function tankFromDescr(s){
   if (typeof s !== 'string' || s.length < 3) return '';
-  tankTables = tankTables || TANK_IDS.split(';').map(n => new Map(n.split(',').map(x => x.split(':'))));
   const h = s.charCodeAt(0), id = (h & 15) === 1 ? s.charCodeAt(1) : s.charCodeAt(1) | s.charCodeAt(2) << 8;
-  const name = tankTables[h >> 4] && tankTables[h >> 4].get(String(id));
-  return name ? name.replace(/_/g, ' ') : '';
+  return (tankById(h >> 4, id) || { name: '' }).name;
 }
 
 // For a battle without results: the tank you really started with. Only the beginning of
@@ -1832,7 +2060,7 @@ function listTanks(blocks, news, wg){
   const add = (id, i) => {
     let v = V.get(id);
     if (!v) V.set(id, v = { id, name: '', tank: '', team: 0, max: 0, since: Infinity,
-      T: [], X: [], Z: [], Y: [], gunT: [], gunA: [], visT: [], visS: [], hpT: [], hp: [], deadAt: Infinity });
+      T: [], X: [], Z: [], Y: [], H: [], P: [], R: [], gunT: [], gunA: [], visT: [], visS: [], hpT: [], hp: [], deadAt: Infinity });
     v.name = v.name || i.name || ''; v.tank = v.tank || i.tank || ''; v.team = v.team || i.team || 0; v.max = v.max || i.max || 0;
     return v;
   };
@@ -1870,7 +2098,7 @@ function buildBattle(blocks, data, news, wg){
   /* --- Pass 1: read all messages, grouping the ones that need recognising --- */
   const dv = new DataView(data.buffer, data.byteOffset, data.length);
   const msgs = new Map();              // 'P7' tank property, 'M3' tank method, 'A66' player method
-  const moves = [], areas = [];
+  const moves = [], areas = [], cams = [];
   let t0 = null, tEnd = null, last = 0, clock = 0;
   const attached = new Map();
   for (let p = 0; p + 12 <= data.length;) {
@@ -1893,6 +2121,8 @@ function buildBattle(blocks, data, news, wg){
     } else if ((type === 4 || type === 5) && size >= 4) {
       const id = dv.getUint32(d, true);
       if (V.has(id)) areas.push({ t, id, enter: type === 5, o: d, n: size });
+    } else if (type === 0x26 && size === 40) {
+      cams.push(t, d);   // the player's own camera, relative to the tank
     } else if (type === 0x16 && size >= 4) {
       const period = dv.getUint32(d, true);
       if (period === 3 && t0 === null) t0 = t;
@@ -1977,6 +2207,7 @@ function buildBattle(blocks, data, news, wg){
       const v = V.get(u32(e.o)), n = v.T.length;
       if (n && t - v.T[n - 1] < .09) continue;
       v.T.push(t); v.X.push(f32(e.o + 8)); v.Z.push(f32(e.o + 16)); v.Y.push(f32(e.o + 32));
+      v.H.push(f32(e.o + 12)); v.P.push(f32(e.o + 36)); v.R.push(f32(e.o + 40));
     } else if (e.k === 1) {
       const { id, enter, o, n } = e.a;
       if (enter) {
@@ -1998,7 +2229,7 @@ function buildBattle(blocks, data, news, wg){
         const x = i16(m.o + 2 + n + i * 4), z = i16(m.o + 4 + n + i * 4), k = v.T.length - 1;
         let yaw = k >= 0 ? v.Y[k] : 0;
         if (k >= 0 && Math.hypot(x - v.X[k], z - v.Z[k]) > 4) yaw = Math.atan2(x - v.X[k], z - v.Z[k]);
-        v.T.push(t); v.X.push(x); v.Z.push(z); v.Y.push(yaw);
+        v.T.push(t); v.X.push(x); v.Z.push(z); v.Y.push(yaw); v.H.push(NaN); v.P.push(0); v.R.push(0);
       }
       for (const id of new Set([...was, ...far])) setVis(id, t);
     }
@@ -2058,12 +2289,12 @@ function buildBattle(blocks, data, news, wg){
     if (hit < 3 || hit / g.length < .7) continue;
     for (const m of g) {
       const at = m.o + (m.n === 16 ? 4 : 6);
-      if (m.n >= 16 && okPoint(at) && !ends.has(u32(m.o))) ends.set(u32(m.o), { t: T(m.t), x: f32(at), z: f32(at + 8) });
+      if (m.n >= 16 && okPoint(at) && !ends.has(u32(m.o))) ends.set(u32(m.o), { t: T(m.t), x: f32(at), y: f32(at + 4), z: f32(at + 8) });
     }
   }
   const shots = tracers.map(m => {
-    const s = { t: T(m.t), by: u32(m.o), x: f32(m.o + 10), z: f32(m.o + 18) }, e = ends.get(u32(m.o + 4));
-    if (e && e.t >= s.t - .1) { s.x2 = e.x; s.z2 = e.z; s.known = true; }
+    const s = { t: T(m.t), by: u32(m.o), x: f32(m.o + 10), y: f32(m.o + 14), z: f32(m.o + 18), v: [f32(m.o + 22), f32(m.o + 26), f32(m.o + 30)], g: Math.abs(m.n >= 50 ? f32(m.o + 38) : f32(m.o + 34)) }, e = ends.get(u32(m.o + 4));
+    if (e && e.t >= s.t - .1) { s.x2 = e.x; s.y2 = e.y; s.z2 = e.z; s.t2 = e.t; s.known = true; }
     else { const vx = f32(m.o + 22), vz = f32(m.o + 30), l = Math.hypot(vx, vz); s.x2 = s.x + vx / l * 90; s.z2 = s.z + vz / l * 90; }
     return s;
   });
@@ -2075,7 +2306,9 @@ function buildBattle(blocks, data, news, wg){
     const sign = v.team === myTeam ? 1 : -1; let k = 0;
     for (let s = 0; s <= len; s++) { while (k + 1 < v.hpT.length && v.hpT[k + 1] <= s) k++; lead[s] += sign * v.hp[k]; }
   }
-  return { map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
+  const cam = { T: new Float32Array(cams.length / 2), D: new Float32Array(cams.length / 2 * 8) };
+  for (let i = 0; i < cams.length; i += 2) { cam.T[i / 2] = T(cams[i]); for (let k = 0; k < 8; k++) cam.D[i * 4 + k] = f32(cams[i + 1] + k * 4); }
+  return { cam, map: start.mapName || '', gameplay: start.gameplayID || '', version: start.clientVersionFromXml || '', date: start.dateTime || '',
     winner: res && res.common ? res.common.winnerTeam : null, own, myTeam, V, ids, kills, caps, dmg, shots, lead, end, partial: !health.length || !news.length };
 }
 
@@ -2350,9 +2583,12 @@ function buildRosters(){
       <span class="rp-bar"><i></i></span></button>`).join('');
   }
   rp.rows = new Map([...document.querySelectorAll('.rp-row')].map(r => [Number(r.dataset.id), { r, n: r.querySelector('.rp-tank'), k: r.querySelector('.rp-kills'), h: r.querySelector('.rp-hp'), i: r.querySelector('i') }]));
-  // Everything that concerns you, plus every kill
+  rp.feed = battleFeed(b);
+}
+// Everything that concerns you, plus every kill
+function battleFeed(b){
   const name = (id) => id === b.own ? 'You' : id ? b.V.get(id).tank : '';
-  rp.feed = [
+  return [
     ...b.dmg.filter(d => d.from === b.own && d.target !== b.own).map(d => ({ t: d.t, cls: 'good', text: `${name(d.target)} −${d.amt}${REASONS[d.reason] ? ` (${REASONS[d.reason]})` : ''}${d.unseen ? ' (out of view)' : ''}` })),
     ...b.dmg.filter(d => d.target === b.own).map(d => ({ t: d.t, cls: 'bad', text: `You −${d.amt}${d.from && d.from !== b.own ? ` from ${name(d.from)}` : ''}${REASONS[d.reason] ? ` (${REASONS[d.reason]})` : ''}` })),
     ...b.kills.map(k => ({ t: k.t + .001, cls: b.V.get(k.victim).team === b.myTeam ? 'bad kill' : 'good kill',
@@ -2591,6 +2827,695 @@ document.addEventListener('keydown', (e) => {
 });
 // Space on a focused button would press it as well as play/pause
 document.addEventListener('keyup', (e) => { if (rp.open && e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
+
+/* ============================= 3D: GAME FILES ============================= */
+// Reads maps straight from the game's .pkg files (plain zip archives). Knowledge of the
+// compiled map layout (space.bin) builds on the open-source wg-toolkit project (MIT).
+
+async function zipIndex(file){
+  const read = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+  const tail = await read(Math.max(0, file.size - 66000), file.size), tv = new DataView(tail.buffer);
+  let e = tail.length - 22;
+  while (e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error(file.name + ' is not a readable package.');
+  let size = tv.getUint32(e + 12, true), at = tv.getUint32(e + 16, true);
+  if (at === 0xffffffff && e >= 20 && tv.getUint32(e - 20, true) === 0x07064b50) {
+    const p = Number(tv.getBigUint64(e - 12, true)), z = new DataView((await read(p, p + 56)).buffer);
+    size = Number(z.getBigUint64(40, true)); at = Number(z.getBigUint64(48, true));
+  }
+  const cd = await read(at, at + size), v = new DataView(cd.buffer), map = new Map();
+  for (let p = 0; p + 46 <= cd.length && v.getUint32(p, true) === 0x02014b50;) {
+    const n = v.getUint16(p + 28, true), x = v.getUint16(p + 30, true);
+    const e = { file, method: v.getUint16(p + 10, true), packed: v.getUint32(p + 20, true), size: v.getUint32(p + 24, true), at: v.getUint32(p + 42, true) };
+    if (e.at === 0xffffffff) for (let q = p + 46 + n; q < p + 46 + n + x;) {   // zip64 offset
+      const id = v.getUint16(q, true), len = v.getUint16(q + 2, true);
+      if (id === 1) e.at = Number(v.getBigUint64(q + 4 + (e.size === 0xffffffff ? 8 : 0) + (e.packed === 0xffffffff ? 8 : 0), true));
+      q += 4 + len;
+    }
+    if (e.size) map.set(utf8.decode(cd.subarray(p + 46, p + 46 + n)).replace(/\\/g, '/').toLowerCase(), e);
+    p += 46 + n + x + v.getUint16(p + 32, true);
+  }
+  return map;
+}
+async function zipRead(e){
+  const h = new DataView(await e.file.slice(e.at, e.at + 30).arrayBuffer()), from = e.at + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  const b = new Uint8Array(await e.file.slice(from, from + e.packed).arrayBuffer());
+  return e.method === 8 ? inflate(b, 'deflate-raw') : b;
+}
+// The game's packages, from a folder handle (Chrome, Edge) or a plain folder selection
+class GamePackages {
+  constructor(files){ this.files = files; this.index = new Map(); this.done = new Set(); }
+  static async fromHandle(root){
+    const list = async (dir) => { const out = new Map(); for await (const [name, h] of dir.entries()) if (h.kind === 'file' && /\.pkg$/i.test(name)) out.set(name.toLowerCase(), () => h.getFile()); return out; };
+    for (const path of [[], ['res', 'packages'], ['packages']]) {
+      try { let d = root; for (const p of path) d = await d.getDirectoryHandle(p); const f = await list(d); if (f.size) return new GamePackages(f); } catch (e) {}
+    }
+    return null;
+  }
+  static fromFiles(files){
+    const m = new Map(); for (const f of files) if (/\.pkg$/i.test(f.name)) m.set(f.name.toLowerCase(), async () => f);
+    return m.size ? new GamePackages(m) : null;
+  }
+  async open(name){
+    if (this.done.has(name) || !this.files.has(name)) return;
+    this.done.add(name);
+    try { for (const [k, v] of await zipIndex(await this.files.get(name)())) if (!this.index.has(k)) this.index.set(k, v); } catch (e) {}
+  }
+  has(path){ return this.index.has(path.toLowerCase()); }
+  read(path){ const e = this.index.get(path.toLowerCase()); return e ? zipRead(e) : Promise.resolve(null); }
+}
+
+// 8-bit RGBA PNG, byte for byte. (A canvas would alter the values, and they are heights here.)
+async function decodePng(b){
+  const v = new DataView(b.buffer, b.byteOffset, b.length); let w = 0, h = 0; const parts = [];
+  for (let p = 8; p + 12 <= b.length;) {
+    const n = v.getUint32(p), type = v.getUint32(p + 4);
+    if (type === 0x49484452) { w = v.getUint32(p + 8); h = v.getUint32(p + 12); if (b[p + 16] !== 8 || b[p + 17] !== 6 || b[p + 20]) throw new Error('unexpected height picture'); }
+    else if (type === 0x49444154) parts.push(b.subarray(p + 8, p + 8 + n));
+    p += 12 + n;
+  }
+  const z = new Uint8Array(parts.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of parts) { z.set(x, o); o += x.length; }
+  const raw = await inflate(z, 'deflate'), line = w * 4, out = new Uint8Array(line * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (line + 1)], s = y * (line + 1) + 1, d = y * line;
+    for (let x = 0; x < line; x++) {
+      const a = x >= 4 ? out[d + x - 4] : 0, u = y ? out[d + x - line] : 0, c = x >= 4 && y ? out[d + x - line - 4] : 0; let p = 0;
+      if (f === 1) p = a; else if (f === 2) p = u; else if (f === 3) p = (a + u) >> 1;
+      else if (f === 4) { const q = a + u - c, pa = Math.abs(q - a), pb = Math.abs(q - u), pc = Math.abs(q - c); p = pa <= pb && pa <= pc ? a : pb <= pc ? u : c; }
+      out[d + x] = raw[s + x] + p;
+    }
+  }
+  return { w, h, data: out };
+}
+
+// Ground heights: one small zip per 100 m square, heights stored in millimetres
+async function loadTerrain(pk, space, step){
+  const list = [], s16 = (h) => { const n = parseInt(h, 16); return n > 32767 ? n - 65536 : n; };
+  for (const k of pk.index.keys()) { const m = k.match(/^spaces\/([^/]+)\/([0-9a-f]{4})([0-9a-f]{4})o\.cdata_processed$/); if (m && m[1] === space) list.push({ k, x: s16(m[2]), z: s16(m[3]) }); }
+  if (!list.length) throw new Error('No terrain found for this map.');
+  let done = 0, next = 0;
+  const work = async () => { while (next < list.length) {
+    const c = list[next++], b = await pk.read(c.k), inner = await zipIndex(new File([b], c.k)), e = inner.get('terrain2/heights');
+    if (e) { const r = await zipRead(e), png = await decodePng(r.subarray(36)); c.n = png.w; c.h = new Int32Array(png.data.buffer); }
+    if (++done % 14 === 0) step(done / list.length);
+  } };
+  await Promise.all(Array.from({ length: 8 }, work));
+  const cells = list.filter(c => c.h), res = Math.max(...cells.map(c => c.n)) - 5;   // 2 spare rows before, 2 after, 1 shared
+  const x0 = Math.min(...cells.map(c => c.x)), z0 = Math.min(...cells.map(c => c.z)), nx = Math.max(...cells.map(c => c.x)) - x0 + 1, nz = Math.max(...cells.map(c => c.z)) - z0 + 1;
+  const W = nx * res + 1, D = nz * res + 1, H = new Float32Array(W * D), chunks = [];
+  for (const c of cells) {
+    let lo = 1e9, hi = -1e9; const k = (c.n - 5) / res;
+    for (let j = 0; j <= res; j++) for (let i = 0; i <= res; i++) { const v = c.h[(2 + Math.round(j * k)) * c.n + 2 + Math.round(i * k)] / 1000; H[((c.z - z0) * res + j) * W + (c.x - x0) * res + i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
+    chunks.push({ x: c.x, z: c.z, lo, hi });
+  }
+  const T = { H, W, D, res, x0: x0 * 100, z0: z0 * 100, nx, nz, chunks };
+  T.at = (x, z) => {
+    const u = Math.min(W - 1.001, Math.max(0, (x - T.x0) * res / 100)), v = Math.min(D - 1.001, Math.max(0, (z - T.z0) * res / 100)), i = u | 0, j = v | 0, f = u - i, g = v - j, o = j * W + i;
+    return (H[o] * (1 - f) + H[o + 1] * f) * (1 - g) + (H[o + W] * (1 - f) + H[o + W + 1] * f) * g;
+  };
+  return T;
+}
+
+// space.bin: a table of sections, each holding vectors (item size, count, items)
+function readSpaceBin(b){
+  const dv = new DataView(b.buffer, b.byteOffset, b.length), sec = {}, u = (o) => dv.getUint32(o, true);
+  for (let i = 0, n = u(20); i < n; i++) { const o = 24 + i * 24; sec[String.fromCharCode(...b.subarray(o, o + 4))] = [u(o + 8), u(o + 16)]; }
+  const vecs = (o, end, max) => { const r = []; while (o + 8 <= end && r.length < max) { const size = u(o), n = u(o + 4); if (o + 8 + size * n > end) break; r.push({ size, n, o: o + 8 }); o += 8 + size * n; } r.end = o; return r; };
+  const strings = (o, end) => {
+    const v = vecs(o, end, 1), t = v[0], base = v.end + 4, m = new Map();
+    for (let i = 0; i < t.n; i++) { const q = t.o + i * 12; m.set(u(q), utf8.decode(b.subarray(base + u(q + 4), base + u(q + 4) + u(q + 8)))); }
+    m.end = base + u(v.end); return m;
+  };
+  const S = strings(sec.BWST[0], sec.BWST[0] + sec.BWST[1]);
+  const all = (name, max = 99) => sec[name] ? vecs(sec[name][0], sec[name][0] + sec[name][1], max) : [];
+
+  // Shapes: vertex blocks by name, index lists by name
+  const geo = new Map(), buffers = []; let indexTotal = 0; const indexParts = [];
+  for (const [info, idx, vtx] of [['BWSG', 'BSID', 'BSGD'], ['BWS2', 'BSI2', 'BSG2']]) {
+    if (!sec[info] || !sec[idx] || !sec[vtx]) continue;
+    const end = sec[info][0] + sec[info][1], a = strings(sec[info][0], end), c = strings(a.end, end), [models, pos, sizes] = vecs(c.end, end, 3);
+    const base = [0]; for (let i = 0; i < sizes.n; i++) base.push(base[i] + u(sizes.o + i * 4));
+    const buf = buffers.length; buffers.push(b.subarray(sec[vtx][0], sec[vtx][0] + sec[vtx][1]));
+    for (let i = 0; i < models.n; i++) {
+      const q = models.o + i * 20, p = pos.o + u(q + 4) * 20;
+      geo.set(u(q), { buf, stride: u(p + 4), at: base[u(p + 12)] + u(p + 16) });
+    }
+    for (let i = 0, o = sec[idx][0] + 8, n = u(sec[idx][0]); i < n; i++) {
+      const key = u(o), len = u(o + 4), d = o + 12, count = u(d + 64), groups = u(d + 68), wide = (len - 72 - groups * 16) / Math.max(1, count) >= 4;
+      const g = []; for (let k = 0, q = d + 72 + count * (wide ? 4 : 2); k < groups; k++, q += 16) g.push([u(q) + indexTotal, u(q + 4) * 3]);
+      const list = new Uint32Array(count); for (let k = 0; k < count; k++) list[k] = wide ? u(d + 72 + k * 4) : dv.getUint16(d + 72 + k * 2, true);
+      geo.set('i' + key, g); indexParts.push(list); indexTotal += count; o = d + len;
+    }
+  }
+  const indices = new Uint32Array(indexTotal); { let o = 0; for (const p of indexParts) { indices.set(p, o); o += p.length; } }
+
+  // Materials
+  const [mat, fx, prop, , vec4] = all('BSMA', 5), materials = [];
+  for (let i = 0; i < mat.n; i++) {
+    const o = mat.o + i * 20, m = { id: S.get(u(o + 12)) || '', fx: '', p: {} };
+    if (u(o) < fx.n) { m.fx = S.get(u(fx.o + u(o) * 4)) || ''; for (let k = u(o + 4); k <= u(o + 8) && k < prop.n; k++) {
+      const q = prop.o + k * 12, type = u(q + 4), v = u(q + 8), name = S.get(u(q));
+      if (name) m.p[name] = type === 6 ? S.get(v) || '' : type === 5 && vec4 && v < vec4.n ? [0, 4, 8, 12].map(w => dv.getFloat32(vec4.o + v * 16 + w, true)) : v;
+    } }
+    materials.push(m);
+  }
+  // Models with their levels of detail, and where they stand
+  const mo = all('BSMO'), models = [];
+  const f = (o) => dv.getFloat32(o, true);
+  for (let i = 0; i < mo[2].n; i++) {
+    const bo = mo[2].o + i * 36, lods = [];
+    for (let l = u(mo[0].o + i * 8); l <= u(mo[0].o + i * 8 + 4) && l < mo[7].n; l++) {
+      const sets = [];
+      for (let r = u(mo[8].o + l * 8); r <= u(mo[8].o + l * 8 + 4) && r < mo[9].n; r++) {
+        const q = mo[9].o + r * 28, m = materials[u(q + 8)], g = geo.get(u(q + 16)), ix = geo.get('i' + u(q + 20));
+        if (!m || !m.fx || /^d_/.test(m.id) || !g || !ix || !ix[u(q + 12)]) continue;   // d_ = the destroyed state
+        sets.push({ g, first: ix[u(q + 12)][0], count: ix[u(q + 12)][1], m });
+      }
+      lods.push({ d2: f(mo[7].o + l * 4), sets });
+    }
+    const lo = [0, 1, 2].map(k => f(bo + k * 4)), hi = [3, 4, 5].map(k => f(bo + k * 4));
+    models.push({ lods, c: lo.map((x, k) => (x + hi[k]) / 2), r: Math.hypot(...lo.map((x, k) => (hi[k] - x) / 2)) });
+  }
+  const mi = all('BSMI', 4), instances = [];
+  for (let i = 0; i < mi[0].n; i++) {
+    const model = models[u(mi[3].o + i * mi[3].size)]; if (!model || !model.lods.some(l => l.sets.length)) continue;
+    const m = new Float32Array(16); for (let k = 0; k < 16; k++) m[k] = f(mi[0].o + i * 64 + k * 4);
+    const [x, y, z] = model.c, s = Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10]));
+    instances.push({ model, m, c: [0, 1, 2].map(k => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]), r: model.r * s });
+  }
+  // Trees and water
+  const trees = [], tr = all('SpTr', 1)[0];
+  if (tr) for (let i = 0; i < tr.n; i++) { const o = tr.o + i * tr.size, m = new Float32Array(16); for (let k = 0; k < 16; k++) m[k] = f(o + k * 4); trees.push({ m, kind: S.get(u(o + 64)) || '' }); }
+  const ww = all('BWWa'); let water = null;
+  if (ww.length >= 4 && ww[2].size === 24) {
+    // Each body's own vertex and index ranges sit in its record; find them by their continuity
+    const at = [...Array(Math.floor(ww[0].size / 4)).keys()].find(k => k > 50 && ww[0].n && u(ww[0].o + k * 4 + 8) === 0 && u(ww[0].o + (ww[0].n - 1) * ww[0].size + k * 4 + 12) === ww[2].n && u(ww[0].o + (ww[0].n - 1) * ww[0].size + k * 4 + 20) === ww[3].n);
+    if (at !== undefined) {
+      const pos = new Float32Array(ww[2].n * 3), ix = new Uint32Array(ww[3].n);
+      for (let i = 0; i < ww[2].n; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = f(ww[2].o + i * 24 + k * 4);
+      for (let w = 0; w < ww[0].n; w++) { const q = ww[0].o + w * ww[0].size + at * 4, v0 = u(q + 8); for (let i = u(q + 16); i < u(q + 20); i++) ix[i] = u(ww[3].o + i * 4) + v0; }
+      water = { pos, ix };
+    }
+  }
+  return { buffers, indices, instances, trees, water };
+}
+
+/* ============================= 3D: DRAWING ============================= */
+
+const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm: (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+const quatRotate = (q, v) => { const u = [q[0], q[1], q[2]], t = V3.cross(u, v), w = [t[0] + q[3] * v[0], t[1] + q[3] * v[1], t[2] + q[3] * v[2]], c = V3.cross(u, w); return [v[0] + 2 * c[0], v[1] + 2 * c[1], v[2] + 2 * c[2]]; };
+// World axes as in the game: x east, y up, z north (left-handed)
+function viewProjection(pos, fwd, up, fov, aspect, near, far){
+  const f = V3.norm(fwd), r = V3.norm(V3.cross(up, f)), u = V3.cross(f, r), sy = 1 / Math.tan(fov / 2), sx = sy / aspect, a = (far + near) / (far - near), b = -2 * far * near / (far - near);
+  const tx = -V3.dot(r, pos), ty = -V3.dot(u, pos), tz = -V3.dot(f, pos);
+  return new Float32Array([r[0] * sx, u[0] * sy, f[0] * a, f[0], r[1] * sx, u[1] * sy, f[1] * a, f[1], r[2] * sx, u[2] * sy, f[2] * a, f[2], tx * sx, ty * sy, tz * a + b, tz]);
+}
+function poseMatrix(p, yaw, pitch, roll, s = 1){
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+  const turn = (x, y, z) => { const x1 = x * cr - y * sr, y1 = x * sr + y * cr, y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp; return [(x1 * cy + z2 * sy) * s, y2 * s, (-x1 * sy + z2 * cy) * s]; };
+  const X = turn(1, 0, 0), Y = turn(0, 1, 0), Z = turn(0, 0, 1);
+  return new Float32Array([...X, 0, ...Y, 0, ...Z, 0, ...p, 1]);
+}
+const mulMat = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+
+const GLSL_LIGHT = `
+  uniform vec3 uEye; uniform mat4 uShM; uniform highp sampler2DShadow uSh; const vec3 SUN = vec3(0.46, 0.68, 0.57);
+  vec3 sky(vec3 d){ float h = clamp(d.y * 1.6, 0.0, 1.0); vec3 c = mix(vec3(.80,.84,.85), vec3(.36,.55,.76), pow(h, .6)); return c + vec3(1.,.9,.7) * pow(max(dot(d, SUN), 0.), 220.) * .6; }
+  float sunlight(vec3 w, vec3 n){
+    vec3 p = (uShM * vec4(w + n * .12, 1.)).xyz * .5 + .5; vec2 e = abs(p.xy - .5) * 2.; float edge = max(e.x, e.y); if (edge > 1. || p.z > 1.) return 1.;
+    float s = 0.; for (int i = 0; i < 9; i++) s += texture(uSh, vec3(p.xy + vec2(float(i % 3) - 1., float(i / 3) - 1.) / 2048., p.z - .0006)); return mix(s / 9., 1., smoothstep(.85, 1., edge));
+  }
+  vec3 shade(vec3 albedo, vec3 n, vec3 w){
+    float l = max(dot(n, SUN), 0.) * sunlight(w, n); vec3 c = albedo * (vec3(1.12,1.05,.93) * l + mix(vec3(.36,.33,.29), vec3(.50,.55,.62), n.y * .5 + .5));
+    vec3 d = w - uEye; float dist = length(d); return mix(c, sky(vec3(d.x, 0., d.z) / max(dist, 1.)), clamp(1. - exp(-pow(dist / 1500., 1.6)), 0., .9)); }`;
+const SHADERS = {
+  terrain: [`uniform mat4 uVP; uniform highp sampler2D uH; uniform vec4 uMap; uniform float uCell; layout(location=0) in vec2 aP; layout(location=1) in vec2 aC; out vec3 vW; out vec3 vN;
+    float h(ivec2 p){ return texelFetch(uH, clamp(p, ivec2(0), textureSize(uH, 0) - 1), 0).r; }
+    void main(){ ivec2 p = ivec2(aP + aC); vW = vec3(uMap.x + float(p.x) * uCell, h(p), uMap.y + float(p.y) * uCell);
+      vN = normalize(vec3(h(p - ivec2(1,0)) - h(p + ivec2(1,0)), 2. * uCell, h(p - ivec2(0,1)) - h(p + ivec2(0,1)))); gl_Position = uVP * vec4(vW, 1.); }`,
+    `uniform sampler2D uTex; uniform vec4 uMap; in vec3 vW; in vec3 vN; out vec4 o; ${GLSL_LIGHT}
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+    void main(){ vec2 uv = (vW.xz - uMap.xy) / uMap.zw; vec3 c = texture(uTex, vec2(uv.x, 1. - uv.y)).rgb; float near = clamp(1. - length(vW - uEye) / 160., 0., 1.);
+      c *= 1. + near * (noise(vW.xz * 1.7) * .5 + noise(vW.xz * 7.) * .5 - .5) * .32; o = vec4(shade(c, normalize(vN), vW), 1.); }`],
+  model: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aUV; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec2 vUV;
+    void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * (aN.xyz * 2. - 1.); vUV = aUV; gl_Position = uVP * w; }`,
+    `uniform sampler2D uTex, uDet; uniform vec4 uTint; uniform float uHas, uCut, uDetS; in vec3 vW; in vec3 vN; in vec2 vUV; out vec4 o; ${GLSL_LIGHT}
+    void main(){ vec4 t = texture(uTex, vUV); if (uHas > .5 && t.a < uCut) discard;
+      if (uDetS > 0.) t.rgb *= mix(vec3(1.), texture(uDet, vUV * uDetS).rgb * 2.3, .55); o = vec4(shade(uHas > .5 ? t.rgb * uTint.rgb : uTint.rgb, normalize(vN), vW), 1.); }`],
+  prop: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in vec4 aT; layout(location=4) in mat4 aM; out vec3 vW; out vec3 vN; out vec3 vC;
+    void main(){ vec4 w = aM * vec4(aP, 1.); vW = w.xyz; vN = mat3(aM) * aN; vC = mix(aC, aC * aT.rgb * 1.9, aT.a); gl_Position = uVP * w; }`,
+    `in vec3 vW; in vec3 vN; in vec3 vC; out vec4 o; ${GLSL_LIGHT} void main(){ vec3 n = normalize(vN); o = vec4(shade(vC, gl_FrontFacing ? n : n, vW), 1.); }`],
+  water: [`uniform mat4 uVP; layout(location=0) in vec3 aP; out vec3 vW; void main(){ vW = aP; gl_Position = uVP * vec4(aP, 1.); }`,
+    `uniform float uTime; in vec3 vW; out vec4 o; ${GLSL_LIGHT}
+    void main(){ vec2 p = vW.xz; vec3 n = normalize(vec3(sin(p.x*.55 + uTime) * .035 + sin(p.y*1.3 - uTime*1.4) * .025, 1., cos(p.y*.5 + uTime*.8) * .035 + sin((p.x+p.y)*.9 + uTime) * .025));
+      vec3 d = normalize(vW - uEye), r = reflect(d, n); r.y = abs(r.y); float f = .06 + .94 * pow(1. - max(dot(-d, n), 0.), 4.); vec3 c = mix(vec3(.10,.24,.27), sky(r), f);
+      float dist = length(vW - uEye); c = mix(c, sky(vec3(d.x, 0., d.z)), clamp(1. - exp(-pow(dist / 1500., 1.6)), 0., .9)); o = vec4(c, .86); }`],
+  sky: [`uniform vec3 uF, uR, uU; out vec3 vD; void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); vD = uF + uR * p.x + uU * p.y; gl_Position = vec4(p, 1., 1.); }`,
+    `in vec3 vD; out vec4 o; ${GLSL_LIGHT} void main(){ o = vec4(sky(normalize(vD)), 1.); }`],
+  modelDepth: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=4) in mat4 aM; void main(){ gl_Position = uVP * (aM * vec4(aP, 1.)); }`, `void main(){}`],
+  tracer: [`uniform mat4 uVP; layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; out vec4 vC; void main(){ vC = aC; gl_Position = uVP * vec4(aP, 1.); }`, `in vec4 vC; out vec4 o; void main(){ o = vC; }`],
+};
+
+// Small shape builder for stand-in tanks and trees: position, normal, colour per vertex
+function shapeBuilder(){
+  const v = [], tri = (a, b, c, col) => { const n = V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a))); for (const p of [a, b, c]) v.push(...p, ...n, ...col); };
+  const quad = (a, b, c, d, col) => { tri(a, b, c, col); tri(a, c, d, col); };
+  return { v, tri, quad,
+    // A box whose top may be smaller than its base; t = [front, back, side] inset of the top
+    box(x0, y0, z0, x1, y1, z1, col, t = [0, 0, 0]){
+      const a = [x0, y0, z0], b = [x1, y0, z0], c = [x1, y0, z1], d = [x0, y0, z1], e = [x0 + t[2], y1, z0 + t[1]], f = [x1 - t[2], y1, z0 + t[1]], g = [x1 - t[2], y1, z1 - t[0]], h = [x0 + t[2], y1, z1 - t[0]];
+      quad(e, h, g, f, col); quad(a, b, c, d, col); quad(a, e, f, b, col); quad(c, g, h, d, col); quad(b, f, g, c, col); quad(d, h, e, a, col); },
+    tube(z0, z1, r, y, col, n = 8){ for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, p = (t, z) => [Math.cos(t) * r, y + Math.sin(t) * r, z]; quad(p(a, z0), p(b, z0), p(b, z1), p(a, z1), col); tri(p(a, z1), p(b, z1), [0, y, z1], col); } },
+    trunk(h, r, col, n = 6){ for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, p = (t, y, q) => [Math.cos(t) * q, y, Math.sin(t) * q]; quad(p(a, -1, r), p(a, h, r * .6), p(b, h, r * .6), p(b, -1, r), col); } },
+    blob(cx, cy, cz, rx, ry, col, seed = 1){ const N = 7, M = 5, P = (i, j) => { const a = i / N * 6.2832, b = j / M * 3.1416 - 1.5708, k = 1 + .2 * Math.sin(seed * 7 + (i % N) * 2.4 + j * 3.1); return [cx + Math.cos(a) * Math.cos(b) * rx * k, cy + Math.sin(b) * ry * k, cz + Math.sin(a) * Math.cos(b) * rx * k]; };
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const s = .72 + .34 * j / M, k = col.map(x => x * s); quad(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), k); } },
+    cone(y0, y1, r, col, n = 8){ for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; tri([Math.cos(a) * r, y0, Math.sin(a) * r], [0, y1, 0], [Math.cos(b) * r, y0, Math.sin(b) * r], col); } },
+  };
+}
+function tankShapes(){
+  const out = {}, main = [.55, .55, .5], dark = [.16, .16, .15];
+  // half width, hull height, half length, turret half width, turret height, turret z, barrel length
+  for (const [k, w, h, l, tw, th, tz, bl] of [['L', 1.4, 1.35, 3.0, .95, .75, .1, 4.0], ['M', 1.6, 1.5, 3.3, 1.1, .85, .2, 5.0], ['H', 1.75, 1.7, 3.8, 1.3, 1.0, .3, 5.6], ['T', 1.65, 1.55, 3.6, 1.35, 1.0, -.4, 6.2], ['S', 1.6, 1.5, 3.4, 1.35, 1.3, -1.2, 5.6]]) {
+    const hull = shapeBuilder(), gun = shapeBuilder();
+    for (const s of [-1, 1]) hull.box(Math.min(s * w, s * (w - .5)), .05, -l, Math.max(s * w, s * (w - .5)), h * .68, l, dark, [.5, .5, 0]);
+    hull.box(-w + .45, .4, -l + .15, w - .45, h * .72, l - .1, main, [0, 0, 0]); hull.box(-w + .02, h * .66, -l + .1, w - .02, h, l - .1, main, [1.1, .3, .12]);
+    gun.box(-tw, h - .03, tz - tw * 1.15, tw, h + th, tz + tw * 1.15, main, [.45, .25, .25]); gun.box(-.35, h + th * .28, tz + tw * .8, .35, h + th * .8, tz + tw * 1.35, main, [.1, 0, .05]); gun.tube(tz + tw, tz + tw + bl, .11, h + th * .52, dark);
+    out[k] = { hull: hull.v, gun: gun.v, top: h + th };
+  }
+  return out;
+}
+function treeShapes(){
+  const bark = [.34, .27, .2], S = {}, make = (k, f) => { const b = shapeBuilder(); f(b); S[k] = b.v; };
+  make('bush', b => { b.blob(0, .7, 0, 1.1, .85, [.33, .39, .2], 1); b.blob(.7, .5, .4, .7, .6, [.36, .41, .22], 2); });
+  make('dry', b => { b.blob(0, .5, 0, .9, .6, [.5, .43, .29], 3); });
+  make('tree', b => { b.trunk(3.4, .26, bark); b.blob(0, 5, 0, 2.5, 1.9, [.29, .38, .18], 4); b.blob(1.2, 4.3, .8, 1.6, 1.2, [.32, .41, .2], 5); b.blob(-1.1, 4.6, -.7, 1.7, 1.3, [.27, .35, .17], 6); });
+  make('pine', b => { b.trunk(3, .24, bark); b.cone(1.6, 5.4, 2.1, [.17, .28, .17]); b.cone(3.6, 7.4, 1.6, [.19, .31, .19]); b.cone(5.5, 9.2, 1.1, [.21, .33, .2]); });
+  make('palm', b => { b.trunk(6.4, .24, [.42, .35, .26]); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832, c = Math.cos(a), s = Math.sin(a), y = 6.4, w = .38, g = i % 2 ? [.38, .42, .25] : [.33, .37, .22], m = [c * 1.7, y + .75, s * 1.7], e = [c * 3.2, y - .6, s * 3.2], p = [-s * w, 0, c * w], add = (q, k) => [q[0] + p[0] * k, q[1], q[2] + p[2] * k]; b.quad([0, y, 0], add(m, 1), m, add(m, -1), g); b.tri(add(m, 1), e, add(m, -1), g); } });
+  make('reed', b => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .15 + i * .06, x = Math.cos(a) * r, z = Math.sin(a) * r; b.tri([x - .07, 0, z], [x + Math.cos(a) * .4, 2 + (i % 3) * .35, z + Math.sin(a) * .4], [x + .07, 0, z + .05], [.42, .47, .25]); } });
+  return S;
+}
+function treeKind(path){
+  const n = path.toLowerCase();
+  if (/liana|ivy|dead|stump|fallen/.test(n)) return null;
+  const size = (n.match(/_(\d+(?:[.,]\d+)?)m/) || [])[1], h = size ? parseFloat(size.replace(',', '.')) : 0;
+  const kind = /cane|reed|grass|aloe|cactus|fern/.test(n) ? 'reed' : /palm/.test(n) ? 'palm' : /dry.*bush|bush.*dry/.test(n) ? 'dry' : /bush|shrub|lycium|hawthorn|juniper|wild/.test(n) ? 'bush' : /pine|fir|spruce|conifer|cedar|thuja|cypress/.test(n) ? 'pine' : 'tree';
+  const natural = { reed: 2.4, palm: 6.6, dry: 1.1, bush: 1.6, pine: 9.2, tree: 6.8 }[kind];
+  const s = h ? h / natural : /aloe/.test(n) ? .4 : /banana/.test(n) ? .6 : /small/.test(n) ? .55 : /medium/.test(n) ? .85 : /big/.test(n) ? 1.35 : 1;
+  return { kind, s };
+}
+
+class Scene3D {
+  constructor(canvas){
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('This browser has no WebGL 2, which the 3D view needs.');
+    this.canvas = canvas; this.s3 = gl.getExtension('WEBGL_compressed_texture_s3tc'); this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    gl.getExtension('EXT_color_buffer_float'); this.P = {};
+    for (const k in SHADERS) this.P[k] = this.program(...SHADERS[k]);
+    this.dyn = gl.createBuffer(); this.vao = gl.createVertexArray(); this.empty = gl.createVertexArray();
+    this.tanks = {}; for (const [k, s] of Object.entries(tankShapes())) this.tanks[k] = { hull: this.shape(s.hull), gun: this.shape(s.gun), top: s.top };
+    this.shSize = 2048; this.shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.shTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 2048, 2048, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.shFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shTex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.white = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.white); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([150, 135, 110, 255]));
+  }
+  program(vs, fs){
+    const gl = this.gl, p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float; precision highp int;\n' + src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('Graphics setup failed: ' + gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+    gl.linkProgram(p); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    return { p, u };
+  }
+  buffer(target, data){ const gl = this.gl, b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; }
+  shape(v){ this.gl.bindVertexArray(null); return { b: this.buffer(this.gl.ARRAY_BUFFER, new Float32Array(v)), n: v.length / 9 }; }
+  // DDS straight to the graphics card; anything over `max` pixels skips its largest versions
+  texture(b, max){
+    const gl = this.gl, v = new DataView(b.buffer, b.byteOffset, b.length); if (v.getUint32(0, true) !== 0x20534444) return null;
+    let h = v.getUint32(12, true), w = v.getUint32(16, true), mips = Math.max(1, v.getUint32(28, true)), at = 128; const code = String.fromCharCode(...b.subarray(84, 88)), s3 = this.s3;
+    let fmt = s3 && { DXT1: s3.COMPRESSED_RGBA_S3TC_DXT1_EXT, DXT3: s3.COMPRESSED_RGBA_S3TC_DXT3_EXT, DXT5: s3.COMPRESSED_RGBA_S3TC_DXT5_EXT }[code];
+    if (code === 'DX10') { const f = v.getUint32(128, true); at = 148; fmt = s3 && (f >= 70 && f <= 72 ? s3.COMPRESSED_RGBA_S3TC_DXT1_EXT : f >= 73 && f <= 75 ? s3.COMPRESSED_RGBA_S3TC_DXT3_EXT : f >= 76 && f <= 78 ? s3.COMPRESSED_RGBA_S3TC_DXT5_EXT : 0); }
+    if (!fmt) return null;
+    const block = fmt === s3.COMPRESSED_RGBA_S3TC_DXT1_EXT ? 8 : 16, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); let level = 0;
+    for (let i = 0; i < mips; i++) { const size = Math.ceil(w / 4) * Math.ceil(h / 4) * block; if (at + size > b.length) break; if ((w <= max && h <= max) || i === mips - 1) gl.compressedTexImage2D(gl.TEXTURE_2D, level++, fmt, w, h, 0, b.subarray(at, at + size)); at += size; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, level - 1); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, level > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    if (this.aniso) gl.texParameteri(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    return t;
+  }
+  setMap(terrain, ground, space){
+    const gl = this.gl, T = this.T = terrain, R = T.res; gl.bindVertexArray(null);
+    this.hTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.hTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, T.W, T.D, 0, gl.RED, gl.FLOAT, T.H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    this.ground = ground ? this.texture(ground, Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE))) : null;
+    if (this.ground) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+    const g = [], ix = []; for (let j = 0; j <= R; j++) for (let i = 0; i <= R; i++) g.push(i, j);
+    for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) { const a = j * (R + 1) + i; ix.push(a, a + R + 1, a + 1, a + 1, a + R + 1, a + R + 2); }
+    this.grid = this.buffer(gl.ARRAY_BUFFER, new Float32Array(g)); this.gridIx = this.buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(ix)); this.gridN = ix.length;
+    this.space = space; if (!space) return;
+    this.geo = space.buffers.map(b => this.buffer(gl.ARRAY_BUFFER, b)); this.geoIx = this.buffer(gl.ELEMENT_ARRAY_BUFFER, space.indices);
+    this.instBuf = gl.createBuffer(); this.instData = new Float32Array(space.instances.length * 16);
+    this.trees = new Map(); const shapes = treeShapes();
+    for (const t of space.trees) { const k = treeKind(t.kind); if (!k) continue; const m = t.m.slice(); for (let i = 0; i < 12; i++) if (i % 4 < 3) m[i] *= k.s; let g = this.trees.get(k.kind); if (!g) this.trees.set(k.kind, g = { s: this.shape(shapes[k.kind]), m: [] }); g.m.push(m); }
+    for (const g of this.trees.values()) { const d = new Float32Array(g.m.length * 20); g.m.forEach((m, i) => { d.set(m, i * 20); }); g.b = this.buffer(gl.ARRAY_BUFFER, d); g.n = g.m.length; }
+    if (space.water) { this.wPos = this.buffer(gl.ARRAY_BUFFER, space.water.pos); this.wIx = this.buffer(gl.ELEMENT_ARRAY_BUFFER, space.water.ix); this.wN = space.water.ix.length; }
+  }
+  // Six planes for skipping what is out of view
+  setCamera(cam){
+    const c = this.canvas; this.cam = cam; const aspect = c.width / c.height, m = this.vp = viewProjection(cam.pos, cam.fwd, cam.up, cam.fov, aspect, .4, 4000);
+    this.planes = [[1, 0], [-1, 0], [1, 1], [-1, 1]].map(([s, r]) => { const p = [0, 1, 2, 3].map(k => m[k * 4 + 3] + s * m[k * 4 + r]), l = Math.hypot(p[0], p[1], p[2]); return p.map(x => x / l); });
+    const f = V3.norm(cam.fwd); this.planes.push([...f, -V3.dot(f, cam.pos)]);
+  }
+  sees(c, r){ for (const p of this.planes) if (p[0] * c[0] + p[1] * c[1] + p[2] * c[2] + p[3] < -r) return false; return true; }
+  use(k){ const gl = this.gl, P = this.P[k]; gl.useProgram(P.p); if (P.u.uVP) gl.uniformMatrix4fv(P.u.uVP, false, this.vp); if (P.u.uEye) gl.uniform3fv(P.u.uEye, this.cam.pos); if (P.u.uSh) { gl.uniform1i(P.u.uSh, 3); gl.uniformMatrix4fv(P.u.uShM, false, this.shM); } return P.u; }
+  attr(i, n, type, norm, stride, at, div){ const gl = this.gl; gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, norm, stride, at); gl.vertexAttribDivisor(i, div || 0); }
+  off(...l){ for (const i of l) { this.gl.disableVertexAttribArray(i); this.gl.vertexAttribDivisor(i, 0); } }
+  props(shape, buf, first, n){   // instances: matrix + tint, 80 bytes each
+    const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, shape.b); for (let i = 0; i < 3; i++) this.attr(i, 3, gl.FLOAT, false, 36, i * 12);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (let i = 0; i < 4; i++) this.attr(4 + i, 4, gl.FLOAT, false, 80, first * 80 + i * 16, 1); this.attr(3, 4, gl.FLOAT, false, 80, first * 80 + 64, 1);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, shape.n, n);
+  }
+  // Sun shadows for the area being looked at
+  drawShadows(o){
+    const gl = this.gl, { cam, T } = this, f = V3.norm(cam.fwd); let d = 0; const far = cam.fov < .5 ? 700 : 75;
+    while (d < far && cam.pos[1] + f[1] * d > T.at(cam.pos[0] + f[0] * d, cam.pos[2] + f[2] * d)) d += 5;
+    const c = cam.pos.map((x, i) => x + f[i] * d), S = V3.norm([.46, .68, .57]), R = Math.min(170, 85 + Math.max(0, d - 75) * .2 + Math.max(0, cam.pos[1] - T.at(cam.pos[0], cam.pos[2])) * .5), z = S.map(x => -x), r = V3.norm(V3.cross([0, 1, 0], z)), u = V3.cross(z, r), px = 2 * R / this.shSize;
+    const cr = Math.round(V3.dot(c, r) / px) * px, cu = Math.round(V3.dot(c, u) / px) * px, cz = V3.dot(c, z), D = 260;
+    this.shM = new Float32Array([r[0] / R, u[0] / R, z[0] / D, 0, r[1] / R, u[1] / R, z[1] / D, 0, r[2] / R, u[2] / R, z[2] / D, 0, -cr / R, -cu / R, -cz / D, 1]);
+    const keep = this.vp; this.vp = this.shM; gl.bindFramebuffer(gl.FRAMEBUFFER, this.shFbo); gl.viewport(0, 0, this.shSize, this.shSize); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(this.vao); gl.disable(gl.BLEND);
+    if (this.space) this.drawModels((p, q) => { const x = V3.sub(p, c), a = V3.dot(x, r), b = V3.dot(x, u); return Math.abs(a) < R + q && Math.abs(b) < R + q; }, true);
+    this.use('prop'); this.drawProps(o); this.off(1, 2, 3, 4, 5, 6, 7);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.vp = keep; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shTex); gl.activeTexture(gl.TEXTURE0);
+  }
+  drawProps(o){
+    const gl = this.gl;
+    if (o.trees && this.trees) for (const g of this.trees.values()) this.props(g.s, g.b, 0, g.n);
+    if (o.tanks.length) {
+      const d = new Float32Array(o.tanks.length * 40); o.tanks.forEach((t, i) => { d.set(t.hull, i * 40); d.set(t.tint, i * 40 + 16); d.set(t.gun, i * 40 + 20); d.set(t.tint, i * 40 + 36); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STREAM_DRAW);
+      o.tanks.forEach((t, i) => { const s = this.tanks[t.cls]; this.props(s.hull, this.dyn, i * 2, 1); this.props(s.gun, this.dyn, i * 2 + 1, 1); });
+    }
+  }
+  draw(o){
+    const gl = this.gl, { cam, T } = this; let u;
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); this.drawShadows(o);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    // Sky
+    gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.empty); u = this.use('sky');
+    const f = V3.norm(cam.fwd), r = V3.norm(V3.cross(cam.up, f)), up = V3.cross(f, r), ty = Math.tan(cam.fov / 2), tx = ty * this.canvas.width / this.canvas.height;
+    gl.uniform3fv(u.uF, f); gl.uniform3fv(u.uR, r.map(x => x * tx)); gl.uniform3fv(u.uU, up.map(x => x * ty)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.bindVertexArray(this.vao);
+    // Ground
+    const ch = []; for (const c of T.chunks) if (this.sees([c.x * 100 + 50, (c.lo + c.hi) / 2, c.z * 100 + 50], 71 + (c.hi - c.lo) / 2)) ch.push(c.x * T.res - T.x0 * T.res / 100, c.z * T.res - T.z0 * T.res / 100);
+    u = this.use('terrain'); gl.uniform4f(u.uMap, T.x0, T.z0, T.nx * 100, T.nz * 100); gl.uniform1f(u.uCell, 100 / T.res); gl.uniform1i(u.uH, 1); gl.uniform1i(u.uTex, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.hTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ground || this.white);
+    this.off(1, 2, 3, 4, 5, 6, 7); gl.bindBuffer(gl.ARRAY_BUFFER, this.grid); this.attr(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ch), gl.STREAM_DRAW); this.attr(1, 2, gl.FLOAT, false, 0, 0, 1);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.gridIx); gl.drawElementsInstanced(gl.TRIANGLES, this.gridN, gl.UNSIGNED_INT, 0, ch.length / 2);
+    if (this.space) this.drawModels((p, r) => this.sees(p, r));
+    // Trees and tanks
+    this.use('prop');
+    this.drawProps(o);
+    this.off(1, 2, 3, 4, 5, 6, 7);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (this.wN) { u = this.use('water'); gl.uniform1f(u.uTime, performance.now() / 900 % 1000); gl.bindBuffer(gl.ARRAY_BUFFER, this.wPos); this.attr(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.wIx); gl.drawElements(gl.TRIANGLES, this.wN, gl.UNSIGNED_INT, 0); }
+    // Shells: thin ribbons turned towards the camera
+    if (o.tracers.length) {
+      const d = []; for (const t of o.tracers) { const w = V3.norm(V3.cross(V3.sub(t.b, t.a), V3.sub(t.a, cam.pos))), s = Math.max(.06, Math.hypot(...V3.sub(t.b, cam.pos)) * .0016 * cam.fov), e = (p, k, a) => d.push(p[0] + w[0] * s * k, p[1] + w[1] * s * k, p[2] + w[2] * s * k, ...t.c, a); e(t.a, 1, 0); e(t.a, -1, 0); e(t.b, 1, 1); e(t.b, 1, 1); e(t.a, -1, 0); e(t.b, -1, 1); }
+      this.use('tracer'); gl.depthMask(false); gl.bindBuffer(gl.ARRAY_BUFFER, this.dyn); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STREAM_DRAW); this.attr(0, 3, gl.FLOAT, false, 28, 0); this.attr(1, 4, gl.FLOAT, false, 28, 12); gl.drawArrays(gl.TRIANGLES, 0, d.length / 7); gl.depthMask(true); this.off(1);
+    }
+  }
+  drawModels(sees, depth){
+    const gl = this.gl, { cam, space } = this, zoom = (cam.fov / 1) ** 2, bins = new Map(); let n = 0;
+    for (const i of space.instances) {
+      if (!sees(i.c, i.r)) continue;
+      const d = ((i.c[0] - cam.pos[0]) ** 2 + (i.c[1] - cam.pos[1]) ** 2 + (i.c[2] - cam.pos[2]) ** 2); if (d * zoom > 1e6 * Math.max(.02, i.r * i.r / 9)) continue;
+      const lod = i.model.lods.find(l => d * zoom <= l.d2) || i.model.lods[i.model.lods.length - 1]; if (!lod.sets.length) continue;
+      let b = bins.get(lod); if (!b) bins.set(lod, b = []); b.push(i.m); n++;
+    }
+    let k = 0; const at = new Map(); for (const [lod, list] of bins) { at.set(lod, k); for (const m of list) this.instData.set(m, k++ * 16); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf); gl.bufferData(gl.ARRAY_BUFFER, this.instData.subarray(0, k * 16), gl.STREAM_DRAW);
+    const u = this.use(depth ? 'modelDepth' : 'model'); if (!depth) { gl.uniform1i(u.uTex, 0); gl.uniform1i(u.uDet, 2); } this.off(1, 2, 3); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.geoIx); let last = null;
+    for (const [lod, list] of bins) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf); for (let i = 0; i < 4; i++) this.attr(4 + i, 4, gl.FLOAT, false, 64, at.get(lod) * 64 + i * 16, 1);
+      for (const s of lod.sets) {
+        const L = s.m.look; if (!L || (depth && L.cut)) continue;
+        if (depth) { gl.bindBuffer(gl.ARRAY_BUFFER, this.geo[s.g.buf]); this.attr(0, 3, gl.FLOAT, false, s.g.stride, s.g.at); gl.drawElementsInstanced(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, s.first * 4, list.length); continue; }
+        if (L !== last) { last = L; if (L.tex && L.det) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, L.det); gl.activeTexture(gl.TEXTURE0); } gl.uniform1f(u.uDetS, L.tex && L.det ? L.scale : 0); gl.bindTexture(gl.TEXTURE_2D, L.tex || this.white); gl.uniform1f(u.uHas, L.tex ? 1 : 0); gl.uniform4fv(u.uTint, L.tex ? L.tint : L.color); gl.uniform1f(u.uCut, L.cut); }
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.geo[s.g.buf]); this.attr(0, 3, gl.FLOAT, false, s.g.stride, s.g.at); this.attr(1, 4, gl.UNSIGNED_BYTE, true, s.g.stride, s.g.at + 12); this.attr(2, 2, gl.FLOAT, false, s.g.stride, s.g.at + 16);
+        gl.drawElementsInstanced(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, s.first * 4, list.length);
+      }
+    }
+    this.off(4, 5, 6, 7); if (!depth) this.drawn = n;
+  }
+  // How far one can see from a point before a building or rock is in the way
+  clearDistance(from, dir, max){
+    if (!this.space) return max; let best = max; const { indices, buffers } = this.space;
+    for (const i of this.space.instances) {
+      const k = V3.sub(i.c, from), a = Math.max(0, Math.min(best, V3.dot(k, dir))), dx = k[0] - dir[0] * a, dy = k[1] - dir[1] * a, dz = k[2] - dir[2] * a;
+      if (i.r < 1.2 || dx * dx + dy * dy + dz * dz > i.r * i.r) continue;
+      // Work in the shape's own space, on a simplified version of it
+      if (!i.inv) { const m = i.m, X = [m[0], m[1], m[2]], Y = [m[4], m[5], m[6]], Z = [m[8], m[9], m[10]], c = V3.cross(Y, Z), d = V3.dot(X, c) || 1e-9; i.inv = [c, V3.cross(Z, X), V3.cross(X, Y)].map(v => v.map(x => x / d)); }
+      const w = V3.sub(from, [i.m[12], i.m[13], i.m[14]]), o = i.inv.map(r => V3.dot(r, w)), d = i.inv.map(r => V3.dot(r, dir)), l = i.model.lods, lod = l[Math.min(2, l.length - 1)];
+      for (const s of lod.sets) {
+        if (s.m.look && s.m.look.cut) continue;
+        if (!s.pos) { const b = buffers[s.g.buf], v = new DataView(b.buffer, b.byteOffset, b.length); s.pos = new Float32Array(s.count * 3); for (let q = 0; q < s.count; q++) { const p = s.g.at + indices[s.first + q] * s.g.stride; for (let c = 0; c < 3; c++) s.pos[q * 3 + c] = v.getFloat32(p + c * 4, true); } }
+        const P = s.pos;
+        for (let q = 0; q < P.length; q += 9) {
+          const ax = P[q], ay = P[q + 1], az = P[q + 2], e1x = P[q + 3] - ax, e1y = P[q + 4] - ay, e1z = P[q + 5] - az, e2x = P[q + 6] - ax, e2y = P[q + 7] - ay, e2z = P[q + 8] - az;
+          const hx = d[1] * e2z - d[2] * e2y, hy = d[2] * e2x - d[0] * e2z, hz = d[0] * e2y - d[1] * e2x, det = e1x * hx + e1y * hy + e1z * hz; if (det > -1e-9 && det < 1e-9) continue;
+          const f = 1 / det, sx = o[0] - ax, sy = o[1] - ay, sz = o[2] - az, u = f * (sx * hx + sy * hy + sz * hz); if (u < 0 || u > 1) continue;
+          const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = f * (d[0] * qx + d[1] * qy + d[2] * qz); if (v < 0 || u + v > 1) continue;
+          const tt = f * (e2x * qx + e2y * qy + e2z * qz); if (tt > 0 && tt < best) best = tt;
+        }
+      }
+    }
+    return best;
+  }
+  dispose(){ const e = this.gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); }
+}
+// What a surface looks like: its main picture, or a likely colour while that is missing
+function materialLook(m){
+  // Big rocks have one colour picture for the whole shape, plus a small one repeated as detail
+  const p = m.p, whole = /tiled_global/.test(m.fx) && p.colorTex, tile = whole ? '' : p.albedoHeightTile0, dds = (s) => (s || '').replace(/\.(png|tga|bmp)$/i, '.dds'), name = dds(p.diffuseMap || whole || tile || p.dirtAlbedoMap), n = (name + m.id).toLowerCase(), scale = Array.isArray(p.g_tileUVScale) ? p.g_tileUVScale[0] : 1;
+  const color = /clay|sand|desert|plaster/.test(n) ? [.66, .55, .41] : /wood|plank|board/.test(n) ? [.42, .32, .22] : /metal|steel|iron|rust/.test(n) ? [.38, .36, .34] : /brick|roof_tile/.test(n) ? [.52, .32, .25] : /stone|rock|cliff|mount/.test(n) ? [.55, .5, .43] : /concrete|asphalt/.test(n) ? [.55, .54, .51] : /fabric|tent|cloth/.test(n) ? [.55, .47, .38] : /glass/.test(n) ? [.2, .25, .27] : [.52, .47, .4];
+  const t = tile && Array.isArray(p.g_tile0Tint) ? p.g_tile0Tint : [1, 1, 1, 1], k = whole ? 1.65 : tile ? 1.25 : 1.05, tint = t[0] + t[1] + t[2] > .05 ? [t[0] * k, t[1] * k, t[2] * k, 1] : [k, k, k, 1];
+  return { name, detail: whole ? [dds(p.albedoHeightTile0), dds(p.albedoHeightTile1)] : [], det: null, scale, tint, color: [...color, 1], cut: p.alphaTestEnable && !tile ? (typeof p.alphaReference === 'number' && p.alphaReference > 0 ? Math.min(.9, p.alphaReference / 255) : .4) : 0, tex: null };
+}
+
+/* ============================= 3D: VIEWER ============================= */
+
+const emu = { open: false, token: 0, b: null, t: 0, playing: false, speed: 1, cam: 'player', yaw: 0, pitch: .3, dist: 22, free: null, keys: new Set(), target: null, raf: 0 };
+const gameFolders = {};    // 'mir' / 'wg' -> GamePackages, for this visit
+function folderDB(mode, fn){ return new Promise((res) => { try { const r = indexedDB.open('replayLedgerGame', 1); r.onupgradeneeded = () => r.result.createObjectStore('folders'); r.onerror = () => res(null); r.onsuccess = () => { try { const tx = r.result.transaction('folders', mode), q = fn(tx.objectStore('folders')); tx.oncomplete = () => { res(q.result || null); r.result.close(); }; tx.onerror = tx.onabort = () => res(null); } catch (e) { res(null); } }; } catch (e) { res(null); } }); }
+
+function emuSay(html){ const m = $('emuMessage'); m.style.display = html ? '' : 'none'; if (html) m.firstElementChild.innerHTML = html; }
+function emuStep(text, share){ if (!$('emuBar')) emuSay('<h2>Loading the battle</h2><p id="emuText"></p><div class="bar"><i id="emuBar"></i></div>'); $('emuText').textContent = text; $('emuBar').style.width = Math.round(share * 100) + '%'; }
+
+async function openEmulator(key){
+  const rec = allRecords.find(r => (r.cacheKey || (r.fileName + '|' + r.dateTimeSort)) === key); if (!rec) return;
+  emu.rec = rec; emu.open = true; emu.back = document.activeElement; emu.game = /\.wotreplay$/i.test(rec.fileName) ? 'wg' : 'mir';
+  $('emu').classList.add('show'); document.body.style.overflow = 'hidden'; $('emuBack').focus();
+  $('emuTitle').textContent = `${rec.vehicleDisplay} · ${rec.mapDisplay}`;
+  // Ask for a remembered folder right away: the browser only allows it straight after a click
+  if (!gameFolders[emu.game]) { const h = await folderDB('readonly', s => s.get(emu.game)); if (h && h.requestPermission) { try { if (await h.requestPermission({ mode: 'read' }) === 'granted') gameFolders[emu.game] = await GamePackages.fromHandle(h); } catch (e) {} } }
+  startEmulator();
+}
+async function startEmulator(){
+  const token = ++emu.token; if (!emu.open) return;
+  const file = fileByKey.get(emu.rec.cacheKey);
+  if (!file) return emuSay(`<h2>Where is this replay?</h2><p>Your saved results hold the stats but not the battle itself. Choose the file:</p><p><code>${escapeHtml(String(emu.rec.cacheKey || '').split('|')[0] || emu.rec.fileName)}</code></p><button class="btn" data-emu="file">Choose this file</button><p class="hint">Or use Select Replays Folder once per visit, and every replay opens straight away.</p>`);
+  if (!gameFolders[emu.game]) return askGameFolder();
+  try {
+    emuStep('Reading the replay…', .03);
+    const b = await decodeBattle(file); if (token !== emu.token) return;
+    const pk = gameFolders[emu.game], names = [...pk.files.keys()], map = b.map.toLowerCase();
+    emuStep('Opening the map…', .08);
+    for (const n of names) if (n === map + '.pkg' || n === map + '_bin.pkg' || n === map + '_hd.pkg') await pk.open(n);
+    if (!pk.has(`spaces/${map}/space.settings`)) return askGameFolder(`${b.map}.pkg isn't in that folder, so this battle's map can't be loaded.`);
+    const terrain = await loadTerrain(pk, map, s => { if (token === emu.token) emuStep('Building the ground…', .1 + s * .5); }); if (token !== emu.token) return;
+    emuStep('Reading buildings and rocks…', .65);
+    const ground = await pk.read(`spaces/${map}/global_am.dds`), bin = await pk.read(`spaces/${map}/space.bin`); if (token !== emu.token) return;
+    await new Promise(r => setTimeout(r, 20));
+    let space = null; try { space = bin && readSpaceBin(bin); } catch (e) { console.warn('Map objects could not be read', e); }
+    emuStep('Preparing the picture…', .9); await new Promise(r => setTimeout(r, 20));
+    if (emu.scene) emu.scene.dispose();
+    // A fresh canvas each time: a closed one can't be drawn on again
+    const old = $('emuView'), fresh = old.cloneNode(); old.replaceWith(fresh); bindEmuPointer(fresh);
+    emu.scene = new Scene3D(fresh); emu.scene.setMap(terrain, ground, space);
+    Object.assign(emu, { b, t: 0, target: b.own, feed: battleFeed(b), feedN: -1, free: null });
+    if (space) loadLooks(pk, space, token);
+    $('emuSeek').max = b.end;
+    $('emuKills').innerHTML = b.kills.map(k => `<i style="left:${Math.min(100, k.t / b.end * 100)}%;background:${k.killer === b.own ? '#ffd84d' : b.V.get(k.victim).team === b.myTeam ? '#ff6450' : '#7fe36b'}"></i>`).join('');
+    setEmuCamera(b.cam.T.length ? 'player' : 'follow'); emuSay(''); setEmuPlaying(true);
+  } catch (e) { if (token === emu.token) emuSay(`<h2>This battle can't be shown in 3D</h2><p>${escapeHtml(e.message)}</p>`); }
+}
+function askGameFolder(note){
+  const name = emu.game === 'wg' ? 'World of Tanks' : 'Mir Tankov', direct = 'showDirectoryPicker' in window;
+  emuSay(`<h2>Where is ${name} installed?</h2>${note ? `<p>${escapeHtml(note)}</p>` : ''}<p>The map is read from your own game files. Choose the <code>packages</code> folder, found inside <code>res</code> in your ${name} folder. Nothing is uploaded or changed.</p>
+    <button class="btn" data-emu="${direct ? 'folder' : 'folder2'}">Choose the packages folder</button>${direct ? '<p class="hint">If the browser refuses that folder, <button class="btn ghost small" data-emu="folder2">try the other way</button></p>' : ''}`);
+}
+// Surfaces fill in after the battle has started, the most used ones first
+async function loadLooks(pk, space, token){
+  const looks = new Map(), uses = new Map();
+  for (const i of space.instances) for (const l of i.model.lods) for (const s of l.sets) {
+    if (!s.m.look) { const k = materialLook(s.m), id = k.name + k.tint + k.cut + k.color + k.detail + k.scale; if (!looks.has(id)) looks.set(id, k); s.m.look = looks.get(id); }
+    for (const n of [s.m.look.name, ...s.m.look.detail]) if (n) uses.set(n, (uses.get(n) || 0) + 1);
+  }
+  let want = [...uses].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const by = new Map(); for (const k of looks.values()) [k.name, ...k.detail].forEach((n, i) => { if (!n) return; if (!by.has(n)) by.set(n, []); by.get(n).push(i === 0 ? (x) => { k.tex = x; } : i === 1 ? (x) => { k.det = x; } : (x) => { k.det = k.det || x; }); });
+  const take = async () => { const left = want.filter(n => !pk.has(n)), todo = want.filter(n => pk.has(n)); let next = 0;
+    const work = async () => { while (next < todo.length && token === emu.token) { const n = todo[next++]; try { const d = await pk.read(n); if (token !== emu.token) return; const t = emu.scene.texture(d, 1024); if (t) for (const set of by.get(n)) set(t); wakeEmu(); } catch (e) {} } };
+    await Promise.all(Array.from({ length: 8 }, work)); want = left;
+  };
+  await take();
+  // The rest sits in packages that several maps share
+  const shared = [...pk.files.keys()].filter(n => !/^\d|^vehicles|^hangar|^gui|^audio|^sound|^scripts|^shaders|^video/.test(n)).sort((a, b) => /^shared/.test(b) - /^shared/.test(a) || a.localeCompare(b));
+  for (const n of shared) { if (!want.length || token !== emu.token) return; await pk.open(n); await take(); }
+  emu.missing = want.length;
+}
+
+function closeEmulator(){
+  emu.open = false; emu.token++; setEmuPlaying(false); cancelAnimationFrame(emu.raf); if (document.pointerLockElement) document.exitPointerLock();
+  if (emu.scene) { emu.scene.dispose(); emu.scene = null; } emu.b = null; emu.keys.clear();
+  $('emu').classList.remove('show'); document.body.style.overflow = ''; if (emu.back && emu.back.isConnected) emu.back.focus();
+}
+function setEmuPlaying(on){ if (on && emu.b && emu.t >= emu.b.end) emu.t = 0; emu.playing = !!(on && emu.b); $('emuPlay').textContent = emu.playing ? 'Pause' : 'Play'; if (emu.b) { cancelAnimationFrame(emu.raf); emu.last = performance.now(); wakeEmu(); emu.raf = requestAnimationFrame(emuFrame); } }
+function setEmuCamera(mode){
+  if (mode === 'player' && !(emu.b && emu.b.cam.T.length)) mode = 'follow';
+  const c = emu.scene && emu.scene.cam;
+  if (c && mode !== emu.cam) { const f = V3.norm(c.fwd); if (mode === 'free') emu.free = { pos: c.pos.slice(), yaw: Math.atan2(f[0], f[2]), pitch: -Math.asin(f[1]) }; else if (mode === 'follow') { emu.yaw = Math.atan2(f[0], f[2]); emu.pitch = Math.max(.12, -Math.asin(f[1])); } }
+  if (mode === 'free' && !emu.free) emu.free = { pos: [0, 80, 0], yaw: 0, pitch: .4 };
+  emu.cam = mode; document.querySelectorAll('.emu-cams button').forEach(b => b.classList.toggle('on', b.dataset.cam === mode));
+  $('emuHint').textContent = { player: 'Exactly what the player saw', follow: 'Drag to look around, scroll to zoom, Tab for the next tank', free: 'Drag to look, W A S D to fly, E and Q for up and down, Shift for speed' }[mode];
+}
+// A tank's place in 3D; far-away tanks have no recorded height, so they stand on the ground
+function pose3D(v, t){
+  const i = lastAt(v.T, t); if (i < 0) return null; const j = i + 1, T = emu.scene.T;
+  const y = (k) => isNaN(v.H[k]) ? T.at(v.X[k], v.Z[k]) : v.H[k], turn = (a, b, f) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f;
+  if (j < v.T.length && v.T[j] - v.T[i] < 3 && v.T[j] > v.T[i]) { const f = (t - v.T[i]) / (v.T[j] - v.T[i]), m = (A) => A[i] + (A[j] - A[i]) * f; return { p: [m(v.X), y(i) + (y(j) - y(i)) * f, m(v.Z)], yaw: turn(v.Y[i], v.Y[j], f), pitch: turn(v.P[i], v.P[j], f), roll: turn(v.R[i], v.R[j], f) }; }
+  return { p: [v.X[i], y(i), v.Z[i]], yaw: v.Y[i], pitch: v.P[i], roll: v.R[i] };
+}
+function gunYaw(v, t){ const i = lastAt(v.gunT, t); if (i < 0) return 0; const j = i + 1; if (j < v.gunT.length && v.gunT[j] - v.gunT[i] < 1) { const f = (t - v.gunT[i]) / (v.gunT[j] - v.gunT[i] || 1), a = v.gunA[i], b = v.gunA[j]; return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f; } return v.gunA[i]; }
+function playerCamera(t, own){
+  const { T, D } = emu.b.cam, i = Math.max(0, lastAt(T, t)), j = Math.min(T.length - 1, i + 1), a = i * 8, b = j * 8, gap = T[j] - T[i];
+  // Blend between two samples, but cut where the player switched to the sniper scope or back
+  const cut = gap > .6 || Math.hypot(D[a + 4] - D[b + 4], D[a + 5] - D[b + 5], D[a + 6] - D[b + 6]) > 6, f = cut || gap <= 0 ? 0 : Math.min(1, Math.max(0, (t - T[i]) / gap)), m = (k) => D[a + k] + (D[b + k] - D[a + k]) * f;
+  const s = D[a] * D[b] + D[a + 1] * D[b + 1] + D[a + 2] * D[b + 2] + D[a + 3] * D[b + 3] < 0 ? -1 : 1; let q = [0, 1, 2, 3].map(k => D[a + k] * (1 - f) + D[b + k] * s * f); const l = Math.hypot(...q) || 1; q = q.map(x => x / l);
+  return { pos: [own[0] + m(4), own[1] + m(5), own[2] + m(6)], fwd: quatRotate(q, [0, 0, 1]), up: quatRotate(q, [0, 1, 0]), fov: Math.max(.02, m(7)) };
+}
+function emuFrame(now){
+  if (!emu.open || !emu.b) return;
+  const dt = Math.max(0, Math.min(.1, (now - emu.last) / 1000)); emu.last = now;
+  if (emu.playing) { emu.t = Math.min(emu.b.end, emu.t + dt * emu.speed); if (emu.t >= emu.b.end) { emu.playing = false; $('emuPlay').textContent = 'Play'; } }
+  // While paused, only redraw when something changes
+  if (emu.playing || emu.keys.size || now < emu.awake) drawEmu(dt);
+  emu.raf = requestAnimationFrame(emuFrame);
+}
+function wakeEmu(){ emu.awake = performance.now() + 700; }
+for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'input', 'change', 'click']) $('emu').addEventListener(ev, wakeEmu, { capture: true, passive: true });
+window.addEventListener('resize', wakeEmu); document.addEventListener('keydown', wakeEmu);
+function drawEmu(dt){
+  const { b, t, scene } = emu; if (!scene || !b) return; const cv = scene.canvas, dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr), lab = $('emuLabels');
+  if (cv.width !== w || cv.height !== h) { cv.width = lab.width = w; cv.height = lab.height = h; } if (lab.width !== w || lab.height !== h) { lab.width = w; lab.height = h; }
+  // Tanks
+  const tanks = [], shown = [], rgb = { ally: [.42, .62, .34], enemy: [.74, .33, .25], own: [.6, .5, .24] }; let ownPose = null;
+  for (const v of b.V.values()) {
+    const dead = v.deadAt <= t, p = pose3D(v, dead ? Math.min(t, v.deadAt + 1) : t); if (!p) continue; if (v.id === b.own) ownPose = p;
+    if (!dead && v.team !== b.myTeam && !isVisible(v, t)) continue;
+    if (!v.cls) { const e = Object.values(tankClassByName())[0] && tankClassByName()[v.tank]; v.cls = e || 'M'; }
+    const hull = poseMatrix(p.p, p.yaw, p.pitch, p.roll), tint = [...(dead ? [.13, .12, .11] : rgb[v.id === b.own ? 'own' : v.team === b.myTeam ? 'ally' : 'enemy']), 1];
+    tanks.push({ cls: v.cls, hull, gun: mulMat(hull, poseMatrix([0, 0, 0], gunYaw(v, dead ? v.deadAt : t), 0, 0)), tint, v }); shown.push({ v, p, dead });
+  }
+  // Camera
+  const T = scene.T, target = (() => { const v = b.V.get(emu.target) || b.V.get(b.own); return pose3D(v, t) || ownPose || { p: [0, T.at(0, 0), 0] }; })(); let cam;
+  if (emu.cam === 'player' && ownPose) cam = playerCamera(t, ownPose.p);
+  else if (emu.cam === 'free') {
+    const c = emu.free, f = [Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)], r = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)], K = emu.keys, sp = (K.has('shift') ? 160 : 45) * dt, go = (d, s) => { for (let i = 0; i < 3; i++) c.pos[i] += d[i] * s * sp; };
+    if (K.has('w')) go(f, 1); if (K.has('s')) go(f, -1); if (K.has('d')) go(r, 1); if (K.has('a')) go(r, -1); if (K.has('e')) go([0, 1, 0], 1); if (K.has('q')) go([0, 1, 0], -1);
+    c.pos[1] = Math.max(c.pos[1], T.at(c.pos[0], c.pos[2]) + 1); cam = { pos: c.pos, fwd: f, up: [0, 1, 0], fov: 1 };
+  } else {
+    const f = [Math.sin(emu.yaw) * Math.cos(emu.pitch), -Math.sin(emu.pitch), Math.cos(emu.yaw) * Math.cos(emu.pitch)], o = [target.p[0], target.p[1] + 2.6, target.p[2]], free = emu.dist > 60 ? emu.dist : scene.clearDistance(o, f.map(x => -x), emu.dist + .6), want = free < emu.dist + .6 ? Math.max(1.2, free - .6) : emu.dist;
+    // Move in at once, drift back out smoothly
+    emu.near = emu.near === undefined || want < emu.near ? want : Math.min(want, emu.near + Math.max(.02, (want - emu.near) * Math.min(1, dt * 5)));
+    const pos = o.map((x, i) => x - f[i] * emu.near);
+    pos[1] = Math.max(pos[1], T.at(pos[0], pos[2]) + .8); cam = { pos, fwd: V3.sub(o, pos), up: [0, 1, 0], fov: .95 };
+  }
+  scene.setCamera(cam);
+  // In the sniper scope the camera sits inside your own tank
+  const inside = ownPose && Math.hypot(cam.pos[0] - ownPose.p[0], cam.pos[1] - ownPose.p[1] - 1.8, cam.pos[2] - ownPose.p[2]) < 3.4;
+  // Shells in flight: a real arc from the gun to where the shell ended
+  const tracers = [];
+  for (let i = countAt(b.shots, t) - 1; i >= 0 && b.shots[i].t > t - 9; i--) {
+    const s = b.shots[i], life = s.known ? Math.max(.02, s.t2 - s.t) : .9, a = t - s.t; if (a > life + .12) continue;
+    const pt = (q) => { q = Math.max(0, Math.min(life, q)); const p = [s.x + s.v[0] * q, s.y + s.v[1] * q - s.g * q * q / 2, s.z + s.v[2] * q]; if (s.known) { const e = [s.x + s.v[0] * life, s.y + s.v[1] * life - s.g * life * life / 2, s.z + s.v[2] * life], k = q / life; p[0] += (s.x2 - e[0]) * k; p[1] += (s.y2 - e[1]) * k; p[2] += (s.z2 - e[2]) * k; } return p; };
+    tracers.push({ a: pt(a - .12), b: pt(a), c: s.by === b.own ? [1, .86, .35] : b.V.get(s.by).team === b.myTeam ? [.6, 1, .5] : [1, .5, .38] });
+  }
+  scene.draw({ tanks: inside ? tanks.filter(x => x.v.id !== b.own) : tanks, tracers, trees: $('emuTrees').checked });
+  drawEmuLabels(shown, dpr, inside); emuHud();
+}
+let tankClassTable = null;
+function tankClassByName(){ if (!tankClassTable) { tankById(0, 0); tankClassTable = {}; for (const t of tankTables) for (const e of t.values()) tankClassTable[e.name] = e.cls; } return tankClassTable; }
+function drawEmuLabels(shown, dpr, inside){
+  const c = $('emuLabels'), g = c.getContext('2d'), m = emu.scene.vp, b = emu.b, t = emu.t; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.scale(dpr, dpr);
+  const W = c.width / dpr, H = c.height / dpr; g.textAlign = 'center'; g.lineJoin = 'round';
+  if (emu.cam === 'player' && inside) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.beginPath(); g.arc(W / 2, H / 2, 26, 0, 7); g.moveTo(W / 2 - 5, H / 2); g.lineTo(W / 2 + 5, H / 2); g.moveTo(W / 2, H / 2 - 5); g.lineTo(W / 2, H / 2 + 5); g.stroke(); }
+  if (!$('emuNames').checked) return;
+  for (const { v, p, dead } of shown) {
+    if (dead || (v.id === b.own && emu.cam === 'player')) continue;
+    const [x, y, z] = [p.p[0], p.p[1] + emu.scene.tanks[v.cls].top + 1.4, p.p[2]], w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < 1) continue;
+    const sx = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2 * W, sy = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2 * H; if (sx < -60 || sx > W + 60 || sy < 0 || sy > H) continue;
+    const col = v.id === b.own ? '#ffd84d' : v.team === b.myTeam ? '#7fe36b' : '#ff6450', hp = v.hp[Math.max(0, lastAt(v.hpT, t))], bw = 54;
+    g.font = "600 12px 'Inter', sans-serif"; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(v.tank, sx, sy - 11); g.fillStyle = col; g.fillText(v.tank, sx, sy - 11);
+    g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(sx - bw / 2 - 1, sy - 7, bw + 2, 6); g.fillStyle = col; g.fillRect(sx - bw / 2, sy - 6, bw * (v.max ? Math.min(1, hp / v.max) : 1), 4);
+  }
+}
+function emuHud(){
+  const { b, t } = emu; $('emuSeek').value = t; $('emuClock').textContent = `${mmss(t)} / ${mmss(b.end)}`;
+  const n = countAt(emu.feed, t), key = n + ':' + Math.floor(t); if (key === emu.feedN) return; emu.feedN = key;
+  $('emuFeed').innerHTML = emu.feed.slice(0, n).filter(e => e.t > t - 14).slice(-7).map(e => `<div class="${e.cls}">${escapeHtml(e.text)}</div>`).join('');
+  let a = 0, e = 0, dealt = 0; for (let i = countAt(b.kills, t) - 1; i >= 0; i--) b.V.get(b.kills[i].victim).team === b.myTeam ? e++ : a++;
+  for (let i = countAt(b.dmg, t) - 1; i >= 0; i--) { const d = b.dmg[i]; if (d.from === b.own && b.V.get(d.target).team !== b.myTeam) dealt += d.amt; }
+  $('emuScore').innerHTML = `<b class="a">${a}</b> : <b class="e">${e}</b>`;
+  const me = b.V.get(b.own); $('emuStats').innerHTML = `<b>${me.hp[Math.max(0, lastAt(me.hpT, t))].toLocaleString()}</b> / ${me.max.toLocaleString()} HP<br>${dealt.toLocaleString()} damage`;
+}
+function seekEmu(t){ if (!emu.b) return; emu.t = Math.max(0, Math.min(emu.b.end, t)); emu.feedN = -1; wakeEmu(); }
+
+// ---- Controls ----
+function bindEmuPointer(cv){
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); if (emu.cam === 'player') setEmuCamera('follow'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return; const dx = (e.clientX - drag[0]) * .005, dy = (e.clientY - drag[1]) * .005; drag = [e.clientX, e.clientY];
+    if (emu.cam === 'free' && emu.free) { emu.free.yaw += dx; emu.free.pitch = Math.max(-1.5, Math.min(1.5, emu.free.pitch + dy)); } else { emu.yaw += dx; emu.pitch = Math.max(-.35, Math.min(1.5, emu.pitch + dy)); }
+  });
+  for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { drag = null; });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); if (emu.cam === 'follow') emu.dist = Math.max(6, Math.min(400, emu.dist * Math.exp(e.deltaY * .001))); }, { passive: false });
+}
+$('emuBack').addEventListener('click', closeEmulator);
+$('emuPlay').addEventListener('click', () => setEmuPlaying(!emu.playing));
+$('emuSpeed').addEventListener('change', (e) => { emu.speed = Number(e.target.value); e.target.blur(); });
+$('emuSeek').addEventListener('input', (e) => seekEmu(Number(e.target.value)));
+$('emuSeek').addEventListener('change', (e) => e.target.blur());
+document.querySelector('.emu-cams').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setEmuCamera(b.dataset.cam); b.blur(); } });
+$('emuMessage').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-emu]'); if (!b) return;
+  if (b.dataset.emu === 'file') return $('emuFile').click();
+  if (b.dataset.emu === 'folder2') return $('emuFolder').click();
+  try {
+    const h = await window.showDirectoryPicker({ id: 'game-' + emu.game, mode: 'read' }), pk = await GamePackages.fromHandle(h);
+    if (!pk) return askGameFolder('There are no .pkg files in that folder.');
+    gameFolders[emu.game] = pk; await folderDB('readwrite', s => s.put(h, emu.game)); startEmulator();
+  } catch (err) { if (err.name !== 'AbortError') askGameFolder("The browser didn't allow that folder."); }
+});
+$('emuFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.name !== emu.rec.fileName) return emuSay(`<h2>That's a different battle</h2><p>You picked ${escapeHtml(f.name)}.</p><button class="btn" data-emu="file">Choose again</button>`); fileByKey.set(emu.rec.cacheKey, f); startEmulator(); });
+$('emuFolder').addEventListener('change', (e) => { const pk = GamePackages.fromFiles(Array.from(e.target.files)); e.target.value = ''; if (!pk) return askGameFolder('There are no .pkg files in that folder.'); gameFolders[emu.game] = pk; startEmulator(); });
+document.addEventListener('keydown', (e) => {
+  if (!emu.open) return; const k = e.key.toLowerCase();
+  if (k === 'escape') return closeEmulator();
+  if (!emu.b || /^(SELECT|INPUT)$/.test(e.target.tagName) && k !== ' ') return;
+  if (k === ' ' && e.target.type !== 'checkbox') { e.preventDefault(); if (!e.repeat) setEmuPlaying(!emu.playing); }
+  else if (k === 'arrowleft') seekEmu(emu.t - 5); else if (k === 'arrowright') seekEmu(emu.t + 5);
+  else if (k === 'tab' && emu.cam === 'follow' && e.target === document.body) { e.preventDefault(); const l = emu.b.ids.filter(id => { const v = emu.b.V.get(id); return v.deadAt > emu.t && (v.team === emu.b.myTeam || isVisible(v, emu.t)); }), i = l.indexOf(emu.target); if (l.length) emu.target = l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length]; }
+  else if (/^[wasdeq]$/.test(k) || k === 'shift') { if (k !== 'shift' && emu.cam !== 'free') setEmuCamera('free'); emu.keys.add(k); }
+});
+document.addEventListener('keyup', (e) => { emu.keys.delete(e.key.toLowerCase()); if (emu.open && e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
+window.addEventListener('blur', () => emu.keys.clear());
 
 /* ============================= EXPORT ============================= */
 
