@@ -248,6 +248,33 @@
   tr.clickable{cursor:pointer;}
   tr.agg-row td:first-child::after{content:' ›';color:var(--text-faint);opacity:0;transition:opacity .15s;}
   tr.agg-row:hover td:first-child::after{opacity:1;}
+  tr.map-row td:first-child::after{content:' ▸';}
+  tr.map-row.open td:first-child::after{content:' ▾';opacity:1;color:var(--brass);}
+  tr.map-row.open td{background:color-mix(in srgb, var(--brass) 7%, transparent);}
+
+  /* ---- Spawn breakdown (opens under a map) ---- */
+  tr.spawn-row > td{background:var(--panel-2);padding:14px 16px 16px;white-space:normal;cursor:default;}
+  tr.spawn-row:hover > td{background:var(--panel-2);}
+  .sp-wrap{display:flex;flex-direction:column;gap:14px;}
+  .sp-card{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;}
+  .sp-map{position:relative;width:220px;height:220px;flex:0 0 220px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg);}
+  .sp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;}
+  .sp-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px, transparent 1px),linear-gradient(90deg, var(--line) 1px, transparent 1px);background-size:10% 10%;opacity:.6;}
+  .sp-map.has-img .sp-grid{opacity:.18;}
+  .sp-n{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:10px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;}
+  .sp-mark{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:16px;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.6);}
+  .sp-mark.t1,.sp-dot.t1{background:#2f7fd6;}
+  .sp-mark.t2,.sp-dot.t2{background:#d0473a;}
+  .sp-mark.c{background:#8a8a8a;width:20px;height:20px;font-size:10px;}
+  .sp-body{flex:1 1 520px;min-width:0;overflow-x:auto;}
+  .sp-body h4{margin:0 0 8px;font-family:'Oswald',sans-serif;font-weight:500;font-size:15px;letter-spacing:.02em;}
+  .sp-table{width:auto;min-width:100%;}
+  .sp-table th{position:static;background:transparent;padding:6px 10px;cursor:default;}
+  .sp-table td{padding:7px 10px;}
+  .sp-dot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-family:'Oswald',sans-serif;font-size:12px;margin-right:8px;vertical-align:middle;}
+  .sp-note{margin-top:8px;font-size:12px;color:var(--text-faint);font-family:'Inter',sans-serif;}
+  .sp-foot{display:flex;justify-content:flex-end;}
 
   .medal-chip-strip{display:flex;align-items:center;gap:4px;}
   .medal-chip-icon{width:22px;height:22px;object-fit:contain;border-radius:2px;flex-shrink:0;}
@@ -738,7 +765,7 @@ function resolveMasteryMedal(masteryValue) {
 /* ============================= PARSING ============================= */
 
 // Bump this whenever parsing logic changes, so saved results get re-parsed.
-const PARSER_VERSION = 5;
+const PARSER_VERSION = 6;
 // Older saved results are still shown, and each replay is read again on the next folder scan.
 const isOnslaught = (r) => r.modeRaw === 'comp7' || /onslaught/i.test(r.fileName || '');
 const isOutdated = (r) => r.parserVersion !== PARSER_VERSION;
@@ -841,6 +868,7 @@ async function parseReplayFile(file) {
       record.hasResult = true;
       const winnerTeam = common.winnerTeam;
       const team = own.team;
+      if (typeof team === 'number') record.team = team;
       if (typeof winnerTeam === 'number' && winnerTeam > 0) record.outcome = (team === winnerTeam) ? 'win' : 'loss';
       else if (winnerTeam === 0) record.outcome = 'draw';
       else record.outcome = 'n/a';
@@ -885,6 +913,16 @@ async function parseReplayFile(file) {
       try { picked = await findPickedTank(file, offset, start); } catch (e) {}
     }
   }
+
+  // Team (= spawn side). Incomplete replays still list every player at the start.
+  if (record.team == null && start.vehicles && typeof start.vehicles === 'object') {
+    for (const k in start.vehicles) {
+      const v = start.vehicles[k];
+      if (v && v.name === start.playerName && typeof v.team === 'number') { record.team = v.team; break; }
+    }
+  }
+  if (record.team == null) record.team = null;
+  record.wg = isWargaming(start, file.name);
 
   record.mapDisplay = prettyMapName(record.mapRaw);
   record.vehicleDisplay = picked || prettyVehicleName(record.vehicleRaw);
@@ -1036,6 +1074,7 @@ let page = 0;
 let pageSize = 100;
 let busy = false;
 let expandedRows = new Map();   // replay key -> open tab
+let expandedMaps = new Set();   // map labels with the spawn breakdown open
 
 const RANDOM_BATTLE_MODES = ['Standard Battle', 'Assault', 'Encounter'];
 const $ = (id) => document.getElementById(id);
@@ -1222,11 +1261,21 @@ tableHead.addEventListener('click', (e) => {
 });
 tableBody.addEventListener('click', (e) => {
   if (e.target.closest('.battle-row')) return onBattlePanelClick(e);
-  const tr = e.target.closest('tr'); if (!tr) return;
+  const tr = e.target.closest('tr.spawn-row') || e.target.closest('tr'); if (!tr) return;
   if (tr.classList.contains('replay-row')) {
     const key = tr.dataset.key;
     if (expandedRows.has(key)) expandedRows.delete(key); else expandedRows.set(key, 'team');
     renderTable(false, true);
+  } else if (tr.classList.contains('spawn-row')) {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    drill = { field: 'mapDisplay', value: b.dataset.map };
+    if (b.dataset.team) { drill.team = Number(b.dataset.team); drill.mode = b.dataset.mode; drill.spawn = b.dataset.spawnName; }
+    searchBox.value = ''; searchTerm = '';
+    switchTab('all');
+  } else if (tr.classList.contains('agg-row') && currentTab === 'map') {
+    const label = tr.dataset.label;
+    if (expandedMaps.has(label)) expandedMaps.delete(label); else expandedMaps.add(label);
+    renderTable();
   } else if (tr.classList.contains('agg-row')) {
     const label = tr.dataset.label;
     if (currentTab === 'mode') {
@@ -1573,7 +1622,7 @@ function getFilteredData(){
   if (currentTab === 'mode')    { let d = aggregate(base, r => r.modeDisplay);    return searchTerm ? d.filter(match) : d; }
 
   let data = base;
-  if (drill) data = data.filter(r => r[drill.field] === drill.value);
+  if (drill) data = data.filter(r => r[drill.field] === drill.value && (drill.team == null || (r.team === drill.team && (r.modeRaw || '') === drill.mode)));
   if (searchTerm){
     data = data.filter(r =>
       (r.mapDisplay||'').toLowerCase().includes(searchTerm) ||
@@ -1616,7 +1665,7 @@ function renderTable(keepScroll, keepPage){
 
   // Filter chip (from clicking a map/tank row)
   $('drillChip').classList.toggle('show', !!(isAll && drill));
-  if (drill) $('drillChipText').textContent = (drill.field === 'mapDisplay' ? 'Map: ' : 'Tank: ') + drill.value;
+  if (drill) $('drillChipText').textContent = (drill.field === 'mapDisplay' ? 'Map: ' : 'Tank: ') + drill.value + (drill.spawn ? ' · ' + drill.spawn : '');
 
   // Pagination (All Replays only - the other tabs are short)
   let rows = data, from = 0;
@@ -1651,11 +1700,109 @@ function renderTable(keepScroll, keepPage){
       html.push(`<tr class="replay-row clickable" data-key="${escapeHtml(key)}" title="Click to show the battle">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
       if (expandedRows.has(key)) html.push(`<tr class="battle-row"><td colspan="${span}">${renderBattlePanel(row, key)}</td></tr>`);
     } else {
-      html.push(`<tr class="agg-row clickable" data-label="${escapeHtml(row.label)}" title="Show these battles">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
+      const isMap = currentTab === 'map', open = isMap && expandedMaps.has(row.label);
+      html.push(`<tr class="agg-row clickable${open ? ' open' : ''}${isMap ? ' map-row' : ''}" data-label="${escapeHtml(row.label)}" title="${isMap ? 'Show spawn breakdown' : 'Show these battles'}">` + cols.map(c => renderCell(row, c)).join('') + fill + '</tr>');
+      if (open) html.push(`<tr class="spawn-row"><td colspan="${span}">${renderSpawnPanel(row.label)}</td></tr>`);
     }
   }
   tableBody.innerHTML = html.join('') || `<tr><td colspan="${span}" class="muted" style="padding:24px 14px;">No rows match.</td></tr>`;
+  if (currentTab === 'map') fillSpawnMaps();
   if (keepScroll) $('tableWrap').scrollTop = 0;
+}
+
+/* ============================= SPAWN BREAKDOWN (By Map) ============================= */
+// Team 1 and team 2 always start from the same two sides of a map in a given battle
+// type, so splitting by team = splitting by spawn. Base positions come from MAPS.
+
+const COMPASS = ['East', 'North-east', 'North', 'North-west', 'West', 'South-west', 'South', 'South-east'];
+function compassOf(x, z, box){
+  const cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2, dx = x - cx, dz = z - cz;
+  if (Math.hypot(dx, dz) < Math.min(box[2] - box[0], box[3] - box[1]) * 0.12) return 'Centre';
+  const a = (Math.atan2(dz, dx) * 180 / Math.PI + 360 + 22.5) % 360;
+  return COMPASS[Math.floor(a / 45)];
+}
+// Map info, base positions and picture names for one map + battle type
+function spawnLayout(mapRaw, modeRaw, wg){
+  const info = mapInfo({ map: mapRaw, wg });
+  const g = (info && info.g && info.g[modeRaw]) || null;
+  const box = (g && g.b) || (info && info.b) || null;
+  const pics = [];
+  if (g && g.m) { pics.push(mapRaw + '__' + g.m + (wg ? '_wg' : '')); if (wg) pics.push(mapRaw + '__' + g.m); }
+  if (wg) pics.push(mapRaw + '_wg');
+  pics.push(mapRaw);
+  const pos = (list) => Array.isArray(list) && list.length && box ? list.map(([x, z]) => [(x - box[0]) / (box[2] - box[0]) * 100, (box[3] - z) / (box[3] - box[1]) * 100, x, z]) : [];
+  return { box, pics, bases: { 1: pos(g && g['1']), 2: pos(g && g['2']), c: pos(g && g.c) } };
+}
+
+function renderSpawnPanel(mapLabel){
+  const recs = getFilteredRecords().filter(r => r.mapDisplay === mapLabel);
+  const byMode = new Map();
+  for (const r of recs) { const k = r.modeRaw || ''; if (!byMode.has(k)) byMode.set(k, []); byMode.get(k).push(r); }
+  const groups = [...byMode.entries()].sort((a, b) => b[1].length - a[1].length);
+  const assumed = getAssumedWinRate();
+  const pct = (v) => v == null ? DASH : v.toFixed(1) + '%';
+  const n0 = (v) => v == null ? DASH : Math.round(v).toLocaleString();
+
+  const cards = groups.map(([modeRaw, list]) => {
+    const wgCount = list.filter(r => r.wg).length, wg = wgCount * 2 >= list.length;
+    const mapRaw = (list.find(r => r.mapRaw) || {}).mapRaw || '';
+    const lay = spawnLayout(mapRaw, modeRaw, wg);
+    const modeName = list[0].modeDisplay || prettyModeName(modeRaw);
+    const known = list.filter(r => r.team === 1 || r.team === 2);
+    const unknown = list.length - known.length;
+    const stats = aggregate(known, r => r.team).sort((a, b) => a.label - b.label);
+    const side = (t) => { const b = lay.bases[t][0]; return b ? compassOf(b[2], b[3], lay.box) : null; };
+    const label = (t) => {
+      if (/^assault/.test(modeRaw) && !lay.bases[2].length) return t === 1 ? 'Defending' + (side(1) ? ', ' + side(1) : '') : 'Attacking';
+      const s = side(t);
+      if (s) return s;
+      if (lay.bases.c.length) return t === 1 ? 'Side A' : 'Side B';
+      return '';
+    };
+    // Markers: numbered circles on each team's base; a diamond for a shared (neutral) base
+    const markers = [1, 2].flatMap(t => lay.bases[t].map(([l, tp]) => `<span class="sp-mark t${t}" style="left:${l}%;top:${tp}%">${t}</span>`))
+      .concat(lay.bases.c.map(([l, tp]) => `<span class="sp-mark c" style="left:${l}%;top:${tp}%" title="Shared base">◆</span>`)).join('');
+    const rows = stats.map(g => {
+      const t = g.label, name = 'Spawn ' + t + (label(t) ? ' (' + label(t) + ')' : '');
+      return `<tr><td><span class="sp-dot t${t}">${t}</span>${escapeHtml(label(t) || 'Spawn ' + t)}</td><td class="r">${g.battles.toLocaleString()}</td>` +
+        renderCell(g, { key: 'winRate', type: 'winrate' }) +
+        `<td class="r">${g.wins}</td><td class="r">${g.losses}</td><td class="r">${g.draws}</td><td class="r">${n0(g.avgDamage)}</td><td class="r">${n0(g.avgAssisted)}</td><td class="r">${n0(g.avgXp)}</td><td>${pct(g.survivalRate)}</td>` +
+        `<td><button class="btn ghost small" data-go="1" data-map="${escapeHtml(mapLabel)}" data-team="${t}" data-mode="${escapeHtml(modeRaw)}" data-spawn-name="${escapeHtml(modeName + ' · ' + name)}">Battles ›</button></td></tr>`;
+    }).join('');
+    const sideNote = lay.bases.c.length && !lay.bases[1].length ? 'Shared base in the middle; spawn sides are split by team, but their exact spots aren\u2019t in the map data.'
+      : (!lay.bases[1].length && !lay.bases[2].length && !lay.bases.c.length ? 'No base positions known for this map and battle type, so only the split by team is shown.' : '');
+    return `<div class="sp-card">
+      <div class="sp-map" data-pics="${escapeHtml(lay.pics.join('|'))}"><div class="sp-grid"></div>${markers}<span class="sp-n">N</span></div>
+      <div class="sp-body">
+        <h4>${escapeHtml(modeName)} <span class="muted">· ${list.length.toLocaleString()} battle${list.length === 1 ? '' : 's'}</span></h4>
+        <table class="sp-table"><thead><tr><th>Spawn</th><th class="r">Battles</th><th>Win rate</th><th class="r">W</th><th class="r">L</th><th class="r">D</th><th class="r">Avg dmg</th><th class="r">Avg assist</th><th class="r">Avg XP</th><th>Survival</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="11" class="muted">No team data for these battles yet.</td></tr>`}</tbody></table>
+        ${unknown ? `<div class="sp-note">${unknown.toLocaleString()} battle${unknown === 1 ? '' : 's'} not split yet: select your replays folder again to read the spawn side.</div>` : ''}
+        ${sideNote ? `<div class="sp-note">${sideNote}</div>` : ''}
+      </div></div>`;
+  }).join('');
+  return `<div class="sp-wrap">${cards || '<div class="muted">No battles.</div>'}
+    <div class="sp-foot"><button class="btn ghost small" data-go="1" data-map="${escapeHtml(mapLabel)}">All battles on this map ›</button></div></div>`;
+}
+
+// Put the minimap pictures in after the table is drawn (they load from this browser or maps/)
+const spawnPicCache = new Map();
+async function spawnPicture(pics){
+  for (const name of pics) {
+    if (!/^[\w.-]+$/.test(name)) continue;
+    if (!spawnPicCache.has(name)) spawnPicCache.set(name, loadMapPicture(name));
+    const img = await spawnPicCache.get(name);
+    if (img) return img;
+  }
+  return null;
+}
+function fillSpawnMaps(){
+  tableBody.querySelectorAll('.sp-map[data-pics]').forEach(async (box) => {
+    const img = await spawnPicture(box.dataset.pics.split('|'));
+    if (!img || !box.isConnected || box.querySelector('img')) return;
+    const el = document.createElement('img'); el.src = img.src; el.alt = ''; el.className = 'sp-img';
+    box.prepend(el); box.classList.add('has-img');
+  });
 }
 
 function renderMedalList(row){
