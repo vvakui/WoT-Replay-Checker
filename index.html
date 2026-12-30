@@ -1014,16 +1014,39 @@ function parseReplayDateTime(str){
 }
 
 // The leading map number is kept, since different IDs can share a name.
-function prettyMapName(raw){
+// In-game names for maps whose file name differs. Keys are the file name without its
+// number (or with it, for names that more than one map shares). Add more here any time.
+const MAP_DISPLAY_NAMES = {
+  'lost_city_ctf': 'Ghost Town', 'desert': 'Sand River', 'canada_a': 'Serene Coast',
+  'prohorovka': 'Prokhorovka', 'czech': 'Pilsen', 'asia_miao': 'Pearl River',
+  'el_hallouf': 'El Halluf', 'japort': 'Safe Haven', 'fjord': 'Fjords',
+  'westfeld': 'Westfield', 'poland': 'Studzianki', 'fishing_bay': "Fisherman's Bay",
+  'monastery': 'Abbey', 'sweden': 'Glacier', '44_north_america': 'Live Oaks',
+  '45_north_america': 'Highway', 'last_frontier_v': 'Outpost', 'munchen': 'Widepark',
+  'asia_great_wall': "Empire's Border", 'germany': 'Berlin', 'lost_paradise_v': 'Oyster Bay',
+  '37_caucasus': 'Mountain Pass', 'eiffel_tower_ctf': 'Paris', 'hills': 'Mines',
+  'er_alaska': 'Klondike', 'campania_big': 'Province', 'epic_random_valley': 'Nebelburg',
+  'er_clime': 'Hinterland', 'dday': 'Overlord', 'bf_epic_normandy': 'Normandy',
+  'bf_epic_desert': 'Fata Morgana', 'epic_suburbia': 'Kraftwerk',
+};
+const titleCase = (t) => t.replace(/_/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+// The name from the file itself, e.g. "#95 Lost City Ctf" - kept so it can still be searched
+function fileMapName(raw){
   if (!raw) return 'Unknown map';
   const match = raw.match(/^(\d+)_(.+)$/);
-  if (match) {
-    const name = match[2].replace(/_/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
-    return `#${match[1]} ${name}`;
-  }
-  const s = raw.replace(/_/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
-  return s || raw;
+  if (match) return `#${match[1]} ${titleCase(match[2])}`;
+  return titleCase(raw) || raw;
 }
+// The name shown, e.g. "#95 Ghost Town"; the number is kept, since maps can share a name
+function prettyMapName(raw){
+  if (!raw) return 'Unknown map';
+  const low = String(raw).toLowerCase(), match = low.match(/^(\d+)_(.+)$/);
+  const name = MAP_DISPLAY_NAMES[low] || (match && MAP_DISPLAY_NAMES[match[2]]);
+  if (!name) return fileMapName(raw);
+  return match ? `#${match[1]} ${name}` : name;
+}
+// Everything a map search should match: shown name, file name and the raw file name
+function mapSearchText(raw){ return (prettyMapName(raw) + ' ' + fileMapName(raw) + ' ' + (raw || '')).toLowerCase(); }
 
 const MODE_NAMES = {
   'ctf': 'Standard Battle', 'domination': 'Encounter', 'assault': 'Assault',
@@ -1555,6 +1578,7 @@ async function persist(){
 }
 
 function setRecords(records){
+  for (const r of records) if (r.mapRaw) r.mapDisplay = prettyMapName(r.mapRaw);
   allRecords = records;
   expandedRows.clear(); detailCache.clear();
   drill = null;
@@ -1767,7 +1791,7 @@ const RIGHT_TYPES = new Set(['num','dec1']);
 function getFilteredData(){
   const base = getFilteredRecords();
   const match = (d) => d.label.toLowerCase().includes(searchTerm);
-  if (currentTab === 'map')     { let d = withSpawnSummary(aggregate(base, r => r.mapDisplay), base); return searchTerm ? d.filter(match) : d; }
+  if (currentTab === 'map')     { let d = withSpawnSummary(aggregate(base, r => r.mapDisplay), base); return searchTerm ? d.filter(row => match(row) || mapSearchText(row.mapRaw).includes(searchTerm)) : d; }
   if (currentTab === 'vehicle') { let d = aggregate(base, r => r.vehicleDisplay); return searchTerm ? d.filter(match) : d; }
   if (currentTab === 'mode')    { let d = aggregate(base, r => r.modeDisplay);    return searchTerm ? d.filter(match) : d; }
 
@@ -1776,6 +1800,7 @@ function getFilteredData(){
   if (searchTerm){
     data = data.filter(r =>
       (r.mapDisplay||'').toLowerCase().includes(searchTerm) ||
+      mapSearchText(r.mapRaw).includes(searchTerm) ||
       (r.vehicleDisplay||'').toLowerCase().includes(searchTerm) ||
       (r.modeDisplay||'').toLowerCase().includes(searchTerm) ||
       (r.fileName||'').toLowerCase().includes(searchTerm)
