@@ -297,6 +297,13 @@
   .sp-mark.t1,.sp-dot.t1{background:#2f7fd6;}
   .sp-mark.t2,.sp-dot.t2{background:#d0473a;}
   .sp-mark.c{background:#8a8a8a;width:20px;height:20px;font-size:10px;}
+  .sp-mark.spawn{border-radius:4px;transform:translate(-50%,-50%) rotate(45deg);width:24px;height:24px;}
+  .sp-mark.spawn b{transform:rotate(-45deg);font-weight:600;}
+  .sp-base{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:#fff;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.45);opacity:.9;}
+  .sp-base.t1{background:color-mix(in srgb, #2f7fd6 75%, #000);}
+  .sp-base.t2{background:color-mix(in srgb, #d0473a 75%, #000);}
+  .sp-base.c{background:#6f6f6f;}
   .sp-body{flex:1 1 520px;min-width:0;overflow-x:auto;}
   .sp-body h4{margin:0 0 8px;font-family:'Oswald',sans-serif;font-weight:500;font-size:15px;letter-spacing:.02em;}
   .sp-table{width:auto;min-width:100%;}
@@ -1947,6 +1954,18 @@ function compassOf(x, z, box){
   return COMPASS[Math.floor(a / 45)];
 }
 // Map info, base positions and picture names for one map + battle type
+// Team spawn points per map and battle type, from the games' arena_defs (Mir Tankov 1.47,
+// and World of Tanks EU where it differs). In Standard Battle tanks start at their own base,
+// so those have no list here. A team can have several points: they are still one side.
+const SPAWNS_MT = {"01_karelia":{"assault":{"2":[[46,-425],[287,-272],[448,-38]]},"assault2":{"1":[[-430,421]],"2":[[254,-301]]},"bob":{"1":[[207,455]],"2":[[-450,-191]]},"comp7":{"1":[[-442,390]],"2":[[278,-288]]},"domination":{"1":[[316,266]],"2":[[-284,-373]]}},"01_karelia_ny":{"assault":{"2":[[46,-425],[287,-272],[448,-38]]},"comp7":{"1":[[-442,390]],"2":[[278,-288]]},"domination":{"1":[[316,266]],"2":[[-284,-373]]}},"02_malinovka":{"assault2":{"1":[[-214,411]],"2":[[363,-204]]},"bob":{"1":[[451,-4]],"2":[[-13,445]]},"comp7":{"1":[[-212,424]],"2":[[386,-186]]},"domination":{"1":[[430,2]],"2":[[46,449]]}},"02_malinovka_ny":{"comp7":{"1":[[-212,424]],"2":[[386,-186]]},"domination":{"1":[[430,2]],"2":[[46,449]]}},"03_campania_big":{"ctf":{"1":[[-258,-276]],"2":[[269,255]]},"maps_training":{"1":[[-258,-276]],"2":[[269,255]]}},"04_himmelsdorf":{"assault2":{"1":[[-124,357]],"2":[[374,-241]]},"comp7":{"1":[[-124,357]],"2":[[374,-241]]},"domination":{"1":[[244,359]],"2":[[222,-271]]}},"05_prohorovka":{"assault2":{"1":[[-122,425]],"2":[[49,-436]]},"comp7":{"1":[[-121,445]],"2":[[50,-457]]},"domination":{"1":[[-124,447],[27,451]],"2":[[-140,-437],[194,-423]]}},"05_prohorovka_ny":{"comp7":{"1":[[-121,445]],"2":[[50,-457]]},"domination":{"1":[[-133,427],[39,427]],"2":[[-149,-425],[185,-414]]}},"06_ensk":{"assault2":{"1":[[257,-258]],"2":[[-108,260]]},"bob":{"1":[[-6,269]],"2":[[-3,-268]]},"comp7":{"1":[[246,-254]],"2":[[-106,260]]},"domination":{"1":[[19,262]],"2":[[29,-265]]}},"07_lakeville":{"assault2":{"1":[[56,-348]],"2":[[50,363]]},"bob":{"1":[[-121,-358]],"2":[[-114,355]]},"comp7":{"1":[[54,-356]],"2":[[17,360]]},"domination":{"1":[[-3,355]],"2":[[-3,-355]]}},"08_ruinberg":{"assault2":{"1":[[390,-350]],"2":[[-343,-40]]},"comp7":{"1":[[395,-351]],"2":[[-350,-46]]},"domination":{"1":[[-49,337]],"2":[[-9,-282]]}},"101_dday":{"comp7":{"1":[[164,-308]],"2":[[200,325]]}},"105_germany":{"ctf":{"1":[[-401,177]],"2":[[386,146]]}},"10_hills":{"assault2":{"1":[[87,-311]],"2":[[-173,264]]},"bob":{"1":[[-19,-293]],"2":[[-63,258]]},"comp7":{"1":[[81,-326]],"2":[[-193,290]]},"domination":{"1":[[-14,-330]],"2":[[-177,305]]},"domination3":{"1":[[-49,-148]],"2":[[-59,190]]}},"114_czech":{"assault2":{"1":[[-222,329]],"2":[[317,-282]]},"bob":{"1":[[-46,379]],"2":[[-68,-368]]},"comp7":{"1":[[-217,328]],"2":[[322,-314]]},"domination":{"1":[[-52,406]],"2":[[-75,-404]]},"domination3":{"1":[[83,196]],"2":[[78,-229]]}},"115_sweden":{"comp7":{"1":[[-474,-130]],"2":[[238,320]]}},"11_murovanka":{"assault2":{"1":[[400,410]],"2":[[-393,-423]]},"bob":{"1":[[-31,-431]],"2":[[-35,450]]},"comp7":{"1":[[401,399]],"2":[[-409,-423]]},"domination":{"1":[[-144,428]],"2":[[-183,-387]]}},"121_lost_paradise_v":{"domination":{"1":[[-408,-238]],"2":[[253,522]]}},"127_japort":{"assault2":{"1":[[-280,-452]],"2":[[364,193]]},"domination":{"1":[[-425,-137]],"2":[[436,-50]]}},"13_erlenberg":{"assault":{"1":[[-88,405]],"2":[[76,-374],[-106,-374]]},"assault2":{"1":[[-289,432]],"2":[[232,-417]]},"comp7":{"1":[[-280,442]],"2":[[229,-418]]}},"14_siegfried_line":{"assault":{"1":[[473,80]],"2":[[-254,14]]},"assault2":{"1":[[230,418]],"2":[[-416,-188]]},"comp7":{"1":[[235,426]],"2":[[-414,-186]]},"domination":{"1":[[-81,-415],[179,-422]],"2":[[-127,414],[100,397]]}},"17_munchen":{"comp7":{"1":[[133,-256]],"2":[[-252,245]]}},"18_cliff":{"assault2":{"2":[[-286,-451]]},"bob":{"1":[[-215,388]],"2":[[-179,-389]]},"comp7":{"2":[[-285,-460]]},"domination":{"1":[[-286,-450]],"2":[[-248,449]]}},"19_monastery":{"domination3":{"1":[[-63,-218]],"2":[[-26,259]]}},"212_epic_random_valley":{"ctf30x30":{"1":[[138,511],[266,305],[537,145]],"2":[[-563,-156],[-288,-297],[-97,-500]]}},"217_er_alaska":{"bob":{"1":[[-103,-487]],"2":[[469,103]]},"comp7":{"1":[[-102,-489]],"2":[[471,104]]},"ctf30x30":{"1":[[190,609],[393,402],[597,232]],"2":[[-632,-219],[-427,-426],[-202,-625]]}},"222_er_clime":{"assault2":{"1":[[-25,-585]],"2":[[-455,96]]},"ctf30x30":{"1":[[-28,-685],[94,-640],[351,-466]],"2":[[-310,374],[-106,355],[-31,494]]}},"23_westfeld":{"bob":{"1":[[7,404]],"2":[[-399,-24]]},"comp7":{"1":[[9,405]],"2":[[-399,-22]]},"domination":{"1":[[-400,57]],"2":[[-33,407]]}},"23_westfeld_ny":{"bob":{"1":[[7,404]],"2":[[-399,-24]]},"comp7":{"1":[[9,405]],"2":[[-399,-22]]},"domination":{"1":[[-400,57]],"2":[[-33,407]]}},"28_desert":{"assault2":{"1":[[430,186]],"2":[[-433,152]]},"comp7":{"1":[[405,213]],"2":[[-414,125]]},"domination":{"1":[[421,152],[449,-58]],"2":[[-254,394],[-456,230]]}},"29_el_hallouf":{"bob":{"1":[[104,358]],"2":[[-330,-145]]},"comp7":{"1":[[98,357]],"2":[[-327,-161]]},"domination":{"1":[[337,306]],"2":[[-318,-347]]}},"34_redshire":{"assault":{"1":[[-391,135],[-434,-131]],"2":[[227,227],[222,-315]]},"assault2":{"1":[[-331,359]],"2":[[301,-171]]},"comp7":{"1":[[-327,358]],"2":[[285,-166]]},"domination":{"1":[[183,-326]],"2":[[123,441]]}},"34_redshire_ny":{"assault":{"1":[[-391,135],[-434,-131]],"2":[[227,227],[222,-315]]},"assault2":{"1":[[-331,359]],"2":[[301,-171]]},"comp7":{"1":[[-327,358]],"2":[[285,-166]]},"domination":{"1":[[183,-326]],"2":[[123,441]]}},"35_steppes":{"assault":{"2":[[244,322]]},"assault2":{"1":[[38,431]],"2":[[-126,-359]]},"comp7":{"1":[[38,431]],"2":[[-126,-359]]},"domination":{"1":[[-159,-390]],"2":[[-443,187]]}},"36_fishing_bay":{"assault2":{"1":[[-288,379]],"2":[[133,-381]]},"domination3":{"1":[[16,-218]],"2":[[-23,245]]}},"38_mannerheim_line":{"assault2":{"1":[[-307,-301]],"2":[[427,265]]},"comp7":{"1":[[-314,-303]],"2":[[432,269]]}},"44_north_america":{"assault2":{"1":[[24,461]],"2":[[137,-331]]}},"45_north_america":{"assault2":{"1":[[-228,454]],"2":[[415,-427]]}},"47_canada_a":{"assault2":{"1":[[322,270]],"2":[[-190,-418]]},"comp7":{"1":[[293,274]],"2":[[-194,-419]]},"domination":{"1":[[192,368]],"2":[[-166,-353]]}},"500_stalingrad":{"domination":{"1":[[-134,331]],"2":[[-155,-454]]}},"502_kamchatka":{"domination":{"1":[[-168,-404]],"2":[[383,220]]}},"503_kaliningrad":{"assault2":{"1":[[437,238]],"2":[[-308,-197]]}},"506_battle_for_moscow":{"assault2":{"1":[[-173,456]],"2":[[-204,-312]]}},"60_asia_miao":{"assault2":{"1":[[-432,206]],"2":[[427,-343]]},"domination":{"1":[[-317,300]],"2":[[300,-305]]}},"63_tundra":{"assault2":{"1":[[-326,96]],"2":[[317,0]]},"comp7":{"1":[[-338,89]],"2":[[305,0]]},"ctf":{"1":[[13,-306]],"2":[[-3,282]]}},"90_minsk":{"assault2":{"1":[[102,410]],"2":[[-265,-308]]}},"95_lost_city_ctf":{"assault":{"1":[[380,0]],"2":[[-410,0]]},"assault2":{"1":[[-316,121]],"2":[[316,-121]]},"bob":{"1":[[51,327]],"2":[[49,-330]]},"comp7":{"1":[[-305,136]],"2":[[327,-118]]},"domination":{"1":[[350,-450]],"2":[[350,450]]},"domination3":{"1":[[116,-198]],"2":[[116,198]]}},"99_poland":{"bob":{"1":[[-335,28]],"2":[[365,27]]},"comp7":{"1":[[-358,23]],"2":[[387,19]]},"domination":{"1":[[-392,44]],"2":[[393,25]]}}};
+const SPAWNS_WG = {"01_karelia":{"assault":{"2":[[46,-425],[287,-272],[448,-38]]},"domination":{"1":[[316,266]],"2":[[-284,-373]]}},"02_malinovka":{"domination":{"1":[[430,2]],"2":[[46,449]]}},"04_himmelsdorf":{"assault2":{"1":[[-124,357]],"2":[[374,-241]]},"comp7":{"1":[[76,327]],"2":[[11,-227]]},"domination":{"1":[[246,352]],"2":[[230,-273]]}},"05_prohorovka":{"assault2":{"1":[[-122,425]],"2":[[49,-436]]},"comp7":{"1":[[-54,364]],"2":[[10,-339]]},"domination":{"1":[[-133,427],[39,427]],"2":[[-149,-425],[185,-414]]}},"06_ensk":{"comp7":{"1":[[38,270]],"2":[[78,-266]]},"domination":{"1":[[17,255]],"2":[[111,-263]]}},"06_ensk_big":{"domination":{"1":[[-54,462]],"2":[[-8,-461]]}},"07_lakeville":{"assault2":{"1":[[304,-279]],"2":[[323,248]]},"domination":{"1":[[-3,355]],"2":[[-3,-355]]}},"08_ruinberg":{"assault2":{"1":[[320,334]],"2":[[-336,-48]]},"comp7":{"1":[[-83,334]],"2":[[1,-325]]},"domination":{"1":[[-49,337]],"2":[[-9,-282]]}},"10_hills":{"assault2":{"1":[[87,-311]],"2":[[-173,264]]},"comp7":{"1":[[-19,-293]],"2":[[-63,258]]},"domination":{"1":[[-14,-330]],"2":[[-177,305]]}},"114_czech":{"comp7":{"1":[[-147,382]],"2":[[-168,-370]]},"domination":{"1":[[-52,406]],"2":[[-75,-404]]}},"115_sweden_comp7_nb":{"comp7":{"1":[[-474,-130]],"2":[[238,320]]}},"11_murovanka":{"assault2":{"1":[[-102,-429]],"2":[[-27,294]]},"comp7":{"1":[[-168,385]],"2":[[-210,-368]]},"domination":{"1":[[-144,428]],"2":[[-183,-387]]}},"121_lost_paradise_v":{"comp7":{"1":[[-313,-206]],"2":[[339,330]]}},"127_japort":{"comp7":{"1":[[-284,-319]],"2":[[321,-250]]}},"128_last_frontier_v":{"comp7":{"1":[[365,233]],"2":[[-298,-320]]}},"128_last_frontier_v_comp7_nb":{"comp7":{"1":[[365,233]],"2":[[-298,-320]]}},"13_erlenberg":{"assault":{"1":[[-274,-261]],"2":[[299,363]]},"comp7":{"1":[[35,-378]],"2":[[-218,329]]}},"14_siegfried_line":{"assault":{"1":[[473,80]],"2":[[-254,14]]},"assault2":{"1":[[159,249]],"2":[[241,-398]]},"comp7":{"1":[[174,-255]],"2":[[124,240]]},"domination":{"1":[[-81,-415],[179,-422]],"2":[[-127,414],[100,397]]}},"18_cliff":{"assault2":{"2":[[-286,-451]]},"comp7":{"1":[[-217,385]],"2":[[-193,-377]]},"domination":{"1":[[-286,-450]],"2":[[-248,449]]}},"23_westfeld":{"comp7":{"1":[[9,405]],"2":[[-399,-22]]},"domination":{"1":[[-400,57]],"2":[[-33,407]]}},"28_desert":{"assault2":{"1":[[430,186]],"2":[[-433,152]]},"comp7":{"1":[[306,-206]],"2":[[-368,26]]},"domination":{"1":[[408,148],[462,-51]],"2":[[-150,250],[-438,244]]}},"28_desert_comp7_nb":{"comp7":{"1":[[302,-406]],"2":[[-463,-124]]}},"29_el_hallouf":{"comp7":{"1":[[85,365]],"2":[[-332,-147]]},"domination":{"1":[[325,297]],"2":[[-296,-340]]}},"31_airfield":{"comp7":{"1":[[442,-55]],"2":[[-402,-73]]}},"34_redshire":{"assault":{"1":[[-391,135],[-434,-131]],"2":[[227,227],[222,-315]]},"comp7":{"1":[[-137,407]],"2":[[-36,-291]]},"domination":{"1":[[201,-333]],"2":[[138,429]]}},"35_steppes":{"assault":{"2":[[244,322]]},"assault2":{"1":[[121,445]],"2":[[-124,-351]]},"comp7":{"1":[[-89,-358]],"2":[[-302,172]]},"domination":{"1":[[-147,-367]],"2":[[-436,187]]}},"35_steppes_comp7_nb":{"comp7":{"1":[[-89,-358]],"2":[[-302,172]]}},"38_mannerheim_line":{"assault2":{"1":[[-307,-301]],"2":[[427,265]]}},"44_north_america":{"comp7":{"1":[[-460,18]],"2":[[159,391]]}},"60_asia_miao":{"domination":{"1":[[-317,300]],"2":[[300,-305]]}},"63_tundra":{"assault2":{"1":[[-326,96]],"2":[[317,0]]},"comp7":{"1":[[-267,-241]],"2":[[262,-136]]},"ctf":{"1":[[13,-306]],"2":[[-3,282]]}},"95_lost_city_ctf":{"assault":{"1":[[380,0]],"2":[[-410,0]]},"assault2":{"1":[[-316,121]],"2":[[316,-121]]},"comp7":{"1":[[49,318]],"2":[[51,-316]]},"domination":{"1":[[350,-450]],"2":[[350,450]]}},"99_poland":{"comp7":{"1":[[-391,221]],"2":[[413,235]]},"domination":{"1":[[-392,44]],"2":[[393,25]]}}};
+// Which way a team starts: the middle of its spawn points (or its base), as a compass direction
+function teamSide(lay, t){
+  const pts = lay.spawns[t];
+  if (!pts || !pts.length || !lay.box) return null;
+  const x = pts.reduce((a, p) => a + p[2], 0) / pts.length, z = pts.reduce((a, p) => a + p[3], 0) / pts.length;
+  return compassOf(x, z, lay.box);
+}
 function spawnLayout(mapRaw, modeRaw, wg){
   const info = mapInfo({ map: mapRaw, wg });
   const g = (info && info.g && info.g[modeRaw]) || null;
@@ -1956,7 +1975,12 @@ function spawnLayout(mapRaw, modeRaw, wg){
   if (wg) pics.push(mapRaw + '_wg');
   pics.push(mapRaw);
   const pos = (list) => Array.isArray(list) && list.length && box ? list.map(([x, z]) => [(x - box[0]) / (box[2] - box[0]) * 100, (box[3] - z) / (box[3] - box[1]) * 100, x, z]) : [];
-  return { box, pics, bases: { 1: pos(g && g['1']), 2: pos(g && g['2']), c: pos(g && g.c) } };
+  const bases = { 1: pos(g && g['1']), 2: pos(g && g['2']), c: pos(g && g.c) };
+  const sp = (((wg && SPAWNS_WG[mapRaw]) || SPAWNS_MT[mapRaw] || SPAWNS_WG[mapRaw] || {})[modeRaw]) || {};
+  // A team without its own spawn points starts at its base
+  const listed = { 1: pos(sp['1']), 2: pos(sp['2']) };
+  const spawns = { 1: listed[1].length ? listed[1] : bases[1], 2: listed[2].length ? listed[2] : bases[2] };
+  return { box, pics, bases, spawns, listed };
 }
 
 // One-line spawn comparison for the By Map list: Standard Battle when it has team data,
@@ -1977,7 +2001,7 @@ function withSpawnSummary(rows, records){
     if (pick == null) continue;
     const recs = byMode.get(pick), lay = spawnLayout(row.mapRaw, pick, row.wg);
     const st = aggregate(recs, r => r.team);
-    const side = (t) => { const b = lay.bases[t][0]; return b ? COMPASS_SHORT[compassOf(b[2], b[3], lay.box)] || '' : ''; };
+    const side = (t) => COMPASS_SHORT[teamSide(lay, t)] || '';
     const s = [1, 2].map(t => { const g = st.find(x => x.label === t); return { t, dir: side(t), wr: g ? g.winRate : null, battles: g ? g.battles : 0 }; });
     const both = s[0].wr != null && s[1].wr != null;
     row.spawn = { mode: pick, modeName: (recs[0] && recs[0].modeDisplay) || prettyModeName(pick), s };
@@ -2041,17 +2065,21 @@ function renderSpawnPanel(mapLabel){
     const known = list.filter(r => r.team === 1 || r.team === 2);
     const unknown = list.length - known.length;
     const stats = aggregate(known, r => r.team).sort((a, b) => a.label - b.label);
-    const side = (t) => { const b = lay.bases[t][0]; return b ? compassOf(b[2], b[3], lay.box) : null; };
+    const side = (t) => teamSide(lay, t);
     const label = (t) => {
-      if (/^assault/.test(modeRaw) && !lay.bases[2].length) return t === 1 ? 'Defending' + (side(1) ? ', ' + side(1) : '') : 'Attacking';
+      if (/^assault/.test(modeRaw) && !lay.bases[2].length) return (t === 1 ? 'Defending' : 'Attacking') + (side(t) ? ', ' + side(t) : '');
       const s = side(t);
       if (s) return s;
       if (lay.bases.c.length) return t === 1 ? 'Side A' : 'Side B';
       return '';
     };
     // Markers: numbered circles on each team's base; a diamond for a shared (neutral) base
-    const markers = [1, 2].flatMap(t => lay.bases[t].map(([l, tp]) => `<span class="sp-mark t${t}" style="left:${l}%;top:${tp}%">${t}</span>`))
-      .concat(lay.bases.c.map(([l, tp]) => `<span class="sp-mark c" style="left:${l}%;top:${tp}%" title="Shared base">◆</span>`)).join('');
+    // Bases as flags, spawn points as numbered diamonds (a team's points all carry its number)
+    const flags = [1, 2].flatMap(t => lay.listed[t].length ? lay.bases[t].map(([l, tp]) => `<span class="sp-base t${t}" style="left:${l}%;top:${tp}%" title="Team ${t} base">⚑</span>`) : [])
+      .concat(lay.bases.c.map(([l, tp]) => `<span class="sp-base c" style="left:${l}%;top:${tp}%" title="Shared base">⚑</span>`));
+    const markers = flags.concat([1, 2].flatMap(t => lay.spawns[t].map(([l, tp]) => lay.listed[t].length
+      ? `<span class="sp-mark spawn t${t}" style="left:${l}%;top:${tp}%" title="Team ${t} spawn"><b>${t}</b></span>`
+      : `<span class="sp-mark t${t}" style="left:${l}%;top:${tp}%" title="Team ${t} base and spawn">${t}</span>`))).join('');
     const rows = stats.map(g => {
       const t = g.label, name = 'Spawn ' + t + (label(t) ? ' (' + label(t) + ')' : '');
       return `<tr><td><span class="sp-dot t${t}">${t}</span>${escapeHtml(label(t) || 'Spawn ' + t)}</td><td class="r">${g.battles.toLocaleString()}</td>` +
@@ -2059,8 +2087,9 @@ function renderSpawnPanel(mapLabel){
         `<td class="r">${g.wins}</td><td class="r">${g.losses}</td><td class="r">${g.draws}</td><td class="r">${n0(g.avgDamage)}</td><td class="r">${n0(g.avgAssisted)}</td><td class="r">${n0(g.avgXp)}</td><td>${pct(g.survivalRate)}</td>` +
         `<td><button class="btn ghost small" data-go="1" data-map="${escapeHtml(mapLabel)}" data-team="${t}" data-mode="${escapeHtml(modeRaw)}" data-spawn-name="${escapeHtml(modeName + ' · ' + name)}">Battles ›</button></td></tr>`;
     }).join('');
-    const sideNote = lay.bases.c.length && !lay.bases[1].length ? 'Shared base in the middle; spawn sides are split by team, but their exact spots aren\u2019t in the map data.'
-      : (!lay.bases[1].length && !lay.bases[2].length && !lay.bases.c.length ? 'No base positions known for this map and battle type, so only the split by team is shown.' : '');
+    const anySpawn = lay.spawns[1].length || lay.spawns[2].length;
+    const sideNote = !anySpawn && lay.bases.c.length ? 'Shared base in the middle; spawn sides are split by team, but their exact spots aren\u2019t in the map data.'
+      : (!anySpawn && !lay.bases.c.length ? 'No spawn or base positions known for this map and battle type, so only the split by team is shown.' : '');
     return `<div class="sp-card">
       <div class="sp-map" data-pics="${escapeHtml(lay.pics.join('|'))}"><div class="sp-grid"></div>${markers}<span class="sp-n">N</span></div>
       <div class="sp-body">
