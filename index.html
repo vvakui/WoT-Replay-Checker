@@ -254,6 +254,8 @@
 
   .min-battles{display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);}
   .min-battles input{width:68px;text-align:center;padding:6px 6px;}
+  .min-battles input[type=checkbox]{width:15px;height:15px;padding:0;}
+  #altModesWrap{cursor:pointer;user-select:none;}
 
   /* ---- By Map: picture + spawn comparison ---- */
   td.map-card-cell{padding:4px 6px !important;}
@@ -568,6 +570,7 @@
       <input class="search" id="searchBox" placeholder="Filter by map, tank, or file name…">
       <input class="search" id="medalSearchBox" placeholder="Filter by medal (e.g. Kolobanov, Ace Tanker)…" style="display:none;">
       <label class="min-battles" id="minBattlesWrap" title="Hide rows with fewer battles than this">Min battles <input type="number" id="minBattles" min="0" step="1" value="0"></label>
+      <label class="min-battles" id="altModesWrap" title="Also count Encounter and Assault battles whose spawns are on the same two sides as Standard Battle"><input type="checkbox" id="altModes" checked> Include alt modes in spawn comparison</label>
       <button class="btn ghost small" id="thumbBtn" title="Make a MapThumbnails folder from the game's gui-part1.pkg and gui-part2.pkg (in res/packages)">Map thumbnails…</button>
       <input type="file" id="thumbInput" accept=".pkg" multiple style="display:none">
       <span class="chip" id="drillChip"><span id="drillChipText"></span><button id="drillChipClear" title="Remove filter">×</button></span>
@@ -1186,7 +1189,8 @@ let countIncompletes = false;
 let drill = null;               // {field, value} - set by clicking a map/tank row
 let page = 0;
 let pageSize = 100;
-let minBattles = 0;             // By Map / Tank / Mode: hide rows with fewer battles
+let minBattles = 0;
+let altModes = true;             // By Map spawn comparison: add Encounter / Assault on the same sides             // By Map / Tank / Mode: hide rows with fewer battles
 let busy = false;
 let expandedRows = new Map();   // replay key -> open tab
 let expandedMaps = new Set();   // map labels with the spawn breakdown open
@@ -1210,7 +1214,7 @@ function savePrefs(){
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify({
       remember: rememberToggle.checked, assumedWr: assumedWrInput.value,
-      countIncompletes: countIncompletesToggle.checked, pageSize, minBattles,
+      countIncompletes: countIncompletesToggle.checked, pageSize, minBattles, altModes,
     }));
   } catch (e) {}
 }
@@ -1220,6 +1224,7 @@ function savePrefs(){
   if (p.assumedWr) assumedWrInput.value = p.assumedWr;
   if (typeof p.countIncompletes === 'boolean') { countIncompletesToggle.checked = p.countIncompletes; countIncompletes = p.countIncompletes; }
   if (typeof p.pageSize === 'number') { pageSize = p.pageSize; $('pageSize').value = String(pageSize); }
+  if (typeof p.altModes === 'boolean') { altModes = p.altModes; $('altModes').checked = altModes; }
   if (typeof p.minBattles === 'number') { minBattles = p.minBattles; $('minBattles').value = String(minBattles); }
 })();
 
@@ -1269,6 +1274,7 @@ $('minBattles').addEventListener('input', debounce(() => {
   minBattles = Math.max(0, Math.floor(Number($('minBattles').value) || 0));
   savePrefs(); renderTable();
 }, 200));
+$('altModes').addEventListener('change', () => { altModes = $('altModes').checked; savePrefs(); renderTable(); });
 $('thumbBtn').addEventListener('click', () => $('thumbInput').click());
 $('thumbInput').addEventListener('change', async (e) => {
   const files = [...e.target.files]; e.target.value = '';
@@ -1286,6 +1292,7 @@ function switchTab(tab){
   currentTab = tab;
   medalSearchBox.style.display = (tab === 'all') ? '' : 'none';
   $('thumbBtn').style.display = (tab === 'map') ? '' : 'none';
+  $('altModesWrap').style.display = (tab === 'map') ? '' : 'none';
   $('minBattlesWrap').style.display = (tab === 'all') ? 'none' : '';
   modeFilter.disabled = (tab === 'mode');
   modeFilter.title = (tab === 'mode') ? 'Not used on the By Mode tab' : '';
@@ -2061,7 +2068,7 @@ function withSpawnSummary(rows, records){
     // Each battle as the main type's side it started on
     const sided = byMode.get(pick).map(r => ({ r, side: r.team }));
     const used = [pick];
-    if (COMBINE_MODES.includes(pick)) {
+    if (altModes && COMBINE_MODES.includes(pick)) {
       for (const [mode, recs] of byMode) {
         if (mode === pick || !COMBINE_MODES.includes(mode)) continue;
         const how = spawnAlignment(lay, spawnLayout(row.mapRaw, mode, row.wg));
