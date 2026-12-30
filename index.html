@@ -252,6 +252,33 @@
   tr.map-row.open td:first-child::after{content:' ▾';opacity:1;color:var(--brass);}
   tr.map-row.open td{background:color-mix(in srgb, var(--brass) 7%, transparent);}
 
+  /* ---- By Map: picture + spawn comparison ---- */
+  td.map-card-cell{padding:4px 6px !important;}
+  .map-card{position:relative;width:100%;min-width:200px;height:78px;border-radius:3px;overflow:hidden;background:var(--panel-2);}
+  .map-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .map-card img.minimap{object-position:center 40%;filter:saturate(.9) brightness(.85);}
+  .map-card::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg, rgba(0,0,0,.72), rgba(0,0,0,.05) 65%);}
+  .map-card span{position:absolute;left:10px;bottom:7px;z-index:1;font-family:'Oswald',sans-serif;font-size:17px;font-weight:500;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.01em;}
+  tr.map-row td:first-child::after{content:none !important;}
+  tr.map-row.open .map-card{box-shadow:0 0 0 2px var(--brass);}
+  td.spawncmp-cell{min-width:270px;}
+  .sc{display:flex;flex-direction:column;gap:3px;}
+  .sc-line{display:grid;grid-template-columns:62px 1fr 52px 34px;align-items:center;gap:8px;color:var(--text-faint);}
+  .sc-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:1px 6px;border-radius:3px;background:var(--panel-2);text-align:center;}
+  .sc-bar{height:5px;background:var(--panel-2);border-radius:3px;overflow:hidden;}
+  .sc-bar i{display:block;height:100%;background:var(--text-faint);}
+  .sc-line b{font-weight:500;text-align:right;}
+  .sc-line small{font-size:10.5px;text-align:right;}
+  .sc-line.best{color:var(--text);}
+  .sc-line.best b{font-weight:600;}
+  .sc-line.best.t1 .sc-tag{background:color-mix(in srgb, #2f7fd6 30%, transparent);color:#7fb6f0;}
+  .sc-line.best.t1 .sc-bar i{background:#2f7fd6;}
+  .sc-line.best.t2 .sc-tag{background:color-mix(in srgb, #e08a2f 30%, transparent);color:#f0b070;}
+  .sc-line.best.t2 .sc-bar i{background:#e08a2f;}
+  .sc-foot{display:flex;gap:8px;align-items:center;}
+  .sc-delta{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:1px 7px;border-radius:3px;background:color-mix(in srgb, var(--loss) 16%, transparent);color:var(--loss);}
+  .sc-mode{font-size:11px;color:var(--text-faint);}
+
   /* ---- Spawn breakdown (opens under a map) ---- */
   tr.spawn-row > td{background:var(--panel-2);padding:14px 16px 16px;white-space:normal;cursor:default;}
   tr.spawn-row:hover > td{background:var(--panel-2);}
@@ -523,6 +550,8 @@
     <div class="toolbar">
       <input class="search" id="searchBox" placeholder="Filter by map, tank, or file name…">
       <input class="search" id="medalSearchBox" placeholder="Filter by medal (e.g. Kolobanov, Ace Tanker)…" style="display:none;">
+      <button class="btn ghost small" id="thumbBtn" title="Make a MapThumbnails folder from the game's gui-part1.pkg and gui-part2.pkg (in res/packages)">Map thumbnails…</button>
+      <input type="file" id="thumbInput" accept=".pkg" multiple style="display:none">
       <span class="chip" id="drillChip"><span id="drillChipText"></span><button id="drillChipClear" title="Remove filter">×</button></span>
       <span class="row-count" id="rowCount"></span>
       <button class="btn ghost small" id="resetColsBtn" style="display:none;" title="Put this tab's columns back to automatic widths">Reset columns</button>
@@ -1166,10 +1195,23 @@ $('downloadAppBtn').addEventListener('click', downloadAppCopy);
 
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
 
+$('thumbBtn').addEventListener('click', () => $('thumbInput').click());
+$('thumbInput').addEventListener('change', async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  const say = (t) => { fileStatus.textContent = t; };
+  try {
+    const r = await makeMapThumbnails(files, say);
+    const where = Object.entries(r.folders).map(([k, v]) => `${k}: ${v}`).join(', ');
+    say(r.count ? `MapThumbnails.zip made with ${r.count} map pictures (found in ${where}). Unzip it next to index.html.`
+      : `No map pictures found in ${files.map(f => f.name).join(', ')}. Pick gui-part1.pkg and gui-part2.pkg from res/packages.`);
+  } catch (err) { say('Could not read those files: ' + err.message); }
+});
 function switchTab(tab){
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
   currentTab = tab;
   medalSearchBox.style.display = (tab === 'all') ? '' : 'none';
+  $('thumbBtn').style.display = (tab === 'map') ? '' : 'none';
   modeFilter.disabled = (tab === 'mode');
   modeFilter.title = (tab === 'mode') ? 'Not used on the By Mode tab' : '';
   page = 0;
@@ -1191,7 +1233,7 @@ function applyColWidths(){
   dataTable.classList.toggle('sized', !!w);
   $('resetColsBtn').style.display = w ? '' : 'none';
   if (!w) { tableCols.innerHTML = ''; dataTable.style.width = ''; return; }
-  const px = COLUMN_SETS[currentTab].map(c => w[c.key] || 120);
+  const px = COLUMN_SETS[currentTab].map(c => w[c.key] || c.w || 120);
   // The last, width-less column soaks up spare room so the others stay exactly as set.
   tableCols.innerHTML = px.map(p => `<col style="width:${p}px">`).join('') + '<col>';
   dataTable.style.width = `max(100%, ${px.reduce((a, b) => a + b, 0)}px)`;
@@ -1272,7 +1314,7 @@ tableHead.addEventListener('click', (e) => {
   const th = e.target.closest('th'); if (!th) return;
   const sort = sortState[currentTab];
   const key = th.dataset.key;
-  if (sort.key === key) sort.dir *= -1; else { sort.key = key; sort.dir = (th.dataset.type === 'text') ? 1 : -1; }
+  if (sort.key === key) sort.dir *= -1; else { sort.key = key; sort.dir = (th.dataset.type === 'text' || th.dataset.type === 'mapcard') ? 1 : -1; }
   page = 0;
   renderTable();
 });
@@ -1694,8 +1736,13 @@ const AGG_COLS = (first) => [
   {key:'survivalRate', label:'Survival', type:'winrate'},
   {key:'lastPlayed', label:'Last Played', type:'date'},
 ];
+const MAP_COLS = [
+  {key:'label', label:'Map', type:'mapcard', w:240},
+  {key:'spawnDelta', label:'Spawn comparison', type:'spawncmp', w:300},
+  ...AGG_COLS('Map').slice(1),
+];
 const COLUMN_SETS = {
-  map: AGG_COLS('Map'),
+  map: MAP_COLS,
   vehicle: AGG_COLS('Tank'),
   mode: AGG_COLS('Mode'),
   all: [
@@ -1720,7 +1767,7 @@ const RIGHT_TYPES = new Set(['num','dec1']);
 function getFilteredData(){
   const base = getFilteredRecords();
   const match = (d) => d.label.toLowerCase().includes(searchTerm);
-  if (currentTab === 'map')     { let d = aggregate(base, r => r.mapDisplay);     return searchTerm ? d.filter(match) : d; }
+  if (currentTab === 'map')     { let d = withSpawnSummary(aggregate(base, r => r.mapDisplay), base); return searchTerm ? d.filter(match) : d; }
   if (currentTab === 'vehicle') { let d = aggregate(base, r => r.vehicleDisplay); return searchTerm ? d.filter(match) : d; }
   if (currentTab === 'mode')    { let d = aggregate(base, r => r.modeDisplay);    return searchTerm ? d.filter(match) : d; }
 
@@ -1837,6 +1884,65 @@ function spawnLayout(mapRaw, modeRaw, wg){
   return { box, pics, bases: { 1: pos(g && g['1']), 2: pos(g && g['2']), c: pos(g && g.c) } };
 }
 
+// One-line spawn comparison for the By Map list: Standard Battle when it has team data,
+// otherwise the battle type played most on that map.
+const COMPASS_SHORT = { 'East': 'E', 'North-east': 'NE', 'North': 'N', 'North-west': 'NW', 'West': 'W', 'South-west': 'SW', 'South': 'S', 'South-east': 'SE', 'Centre': 'C' };
+function withSpawnSummary(rows, records){
+  const byMap = new Map();
+  for (const r of records) { let l = byMap.get(r.mapDisplay); if (!l) byMap.set(r.mapDisplay, l = []); l.push(r); }
+  for (const row of rows) {
+    const list = byMap.get(row.label) || [];
+    row.mapRaw = (list.find(r => r.mapRaw) || {}).mapRaw || '';
+    row.wg = list.filter(r => r.wg).length * 2 >= list.length;
+    const byMode = new Map();
+    for (const r of list) if (r.team === 1 || r.team === 2) { const k = r.modeRaw || ''; if (!byMode.has(k)) byMode.set(k, []); byMode.get(k).push(r); }
+    let pick = byMode.has('ctf') ? 'ctf' : null;
+    if (!pick) { let best = 0; for (const [k, l] of byMode) if (l.length > best) { best = l.length; pick = k; } }
+    row.spawn = null; row.spawnDelta = null;
+    if (pick == null) continue;
+    const recs = byMode.get(pick), lay = spawnLayout(row.mapRaw, pick, row.wg);
+    const st = aggregate(recs, r => r.team);
+    const side = (t) => { const b = lay.bases[t][0]; return b ? COMPASS_SHORT[compassOf(b[2], b[3], lay.box)] || '' : ''; };
+    const s = [1, 2].map(t => { const g = st.find(x => x.label === t); return { t, dir: side(t), wr: g ? g.winRate : null, battles: g ? g.battles : 0 }; });
+    const both = s[0].wr != null && s[1].wr != null;
+    row.spawn = { mode: pick, modeName: (recs[0] && recs[0].modeDisplay) || prettyModeName(pick), s };
+    if (both) { row.spawnDelta = Math.abs(s[0].wr - s[1].wr); row.spawn.best = s[0].wr === s[1].wr ? 0 : s[0].wr > s[1].wr ? 1 : 2; }
+  }
+  return rows;
+}
+function mapPictureSources(row){
+  const raw = row.mapRaw || '';
+  if (!/^[\w.-]+$/.test(raw)) return [];
+  return [ 'MapThumbnails/' + raw + '.png', ...(row.wg ? ['maps/' + raw + '_wg.png'] : []), 'maps/' + raw + '.png' ];
+}
+function renderMapCard(row){
+  const src = mapPictureSources(row);
+  // Try the thumbnail first, then the minimap; each failed picture moves on to the next one
+  const img = src.length ? `<img src="${escapeHtml(src[0])}" data-next="${escapeHtml(src.slice(1).join('|'))}" alt="" loading="lazy" onerror="mapImgFallback(this)">` : '';
+  return `<td class="map-card-cell"><div class="map-card">${img}<span>${escapeHtml(row.label)}</span></div></td>`;
+}
+function mapImgFallback(el){
+  const rest = (el.dataset.next || '').split('|').filter(Boolean);
+  if (!rest.length) { el.remove(); return; }
+  el.dataset.next = rest.slice(1).join('|');
+  if (/^maps\//.test(rest[0])) el.classList.add('minimap');
+  el.src = rest[0];
+}
+function renderSpawnCompare(row){
+  const sp = row.spawn;
+  if (!sp) return `<td class="spawncmp-cell"><span class="muted">No spawn data yet</span></td>`;
+  const lines = sp.s.map(x => {
+    const win = sp.best === x.t;
+    return `<div class="sc-line${win ? ' best t' + x.t : ''}"><span class="sc-tag">S${x.t}${x.dir ? ' · ' + x.dir : ''}</span>` +
+      `<span class="sc-bar"><i style="width:${x.wr == null ? 0 : Math.min(100, x.wr)}%"></i></span>` +
+      `<b>${x.wr == null ? '—' : x.wr.toFixed(1) + '%'}</b><small>${x.battles}</small></div>`;
+  }).join('');
+  const b = sp.best ? sp.s[sp.best - 1] : null;
+  const delta = row.spawnDelta == null ? '' : `<span class="sc-delta${b ? ' t' + b.t : ''}">Δ ${row.spawnDelta.toFixed(1)}%${b ? ' · S' + b.t + (b.dir ? ' ' + b.dir : '') : ''}</span>`;
+  const mode = sp.mode === 'ctf' ? '' : `<span class="sc-mode">${escapeHtml(sp.modeName)}</span>`;
+  return `<td class="spawncmp-cell"><div class="sc">${lines}<div class="sc-foot">${delta}${mode}</div></div></td>`;
+}
+
 function renderSpawnPanel(mapLabel){
   const recs = getFilteredRecords().filter(r => r.mapDisplay === mapLabel);
   const byMode = new Map();
@@ -1927,6 +2033,10 @@ function renderCell(row, col){
   switch(col.type){
     case 'text':
       return `<td class="name-cell">${escapeHtml(v ?? '—')}</td>`;
+    case 'mapcard':
+      return renderMapCard(row);
+    case 'spawncmp':
+      return renderSpawnCompare(row);
     case 'datestr':
       return `<td>${escapeHtml(v ?? '—')}</td>`;
     case 'file':
@@ -2882,6 +2992,82 @@ async function importMapPictures(files, suffix, onStep){
   return { count: done.size, problem };
 }
 // A plain (uncompressed) zip with maps/<name>.png, ready to put next to the page.
+// A plain (uncompressed) zip from a list of {name, bytes}
+function makeZip(entries){
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const parts = [], index = []; let at = 0, idxLen = 0;
+  for (const e of entries) {
+    const name = new TextEncoder().encode(e.name), body = e.bytes;
+    let crc = -1; for (const x of body) crc = table[(crc ^ x) & 255] ^ (crc >>> 8);
+    crc = ~crc >>> 0;
+    const common = [20, 0, 0, 0, 0x21, crc, body.length, body.length, name.length, 0];
+    const write = (dv, o) => { let p = o; common.forEach((v, k) => { if (k >= 5 && k <= 7) { dv.setUint32(p, v, true); p += 4; } else { dv.setUint16(p, v, true); p += 2; } }); };
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); write(lh, 4);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); write(ch, 6); ch.setUint32(42, at, true);
+    parts.push(lh.buffer, name, body); index.push(ch.buffer, name);
+    at += 30 + name.length + body.length; idxLen += 46 + name.length;
+  }
+  const n = entries.length, eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, n, true); eo.setUint16(10, n, true); eo.setUint32(12, idxLen, true); eo.setUint32(16, at, true);
+  return new Blob([...parts, ...index, eo.buffer], { type: 'application/zip' });
+}
+// Lists every file in a game package (a zip), reading only its index
+async function packageIndex(file){
+  const read = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+  const view = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const tailAt = Math.max(0, file.size - 66000), tail = await read(tailAt, file.size), tv = view(tail);
+  let e = tail.length - 22;
+  while (e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) return [];
+  let cdSize = tv.getUint32(e + 12, true), cdAt = tv.getUint32(e + 16, true);
+  if (cdAt === 0xffffffff && e >= 20 && tv.getUint32(e - 20, true) === 0x07064b50) {
+    const at = Number(tv.getBigUint64(e - 12, true)), z = view(await read(at, at + 56));
+    cdSize = Number(z.getBigUint64(40, true)); cdAt = Number(z.getBigUint64(48, true));
+  }
+  const cd = await read(cdAt, cdAt + cdSize), cv = view(cd), list = [];
+  for (let p = 0; p + 46 <= cd.length && cv.getUint32(p, true) === 0x02014b50;) {
+    const nameLen = cv.getUint16(p + 28, true), extra = cv.getUint16(p + 30, true), comment = cv.getUint16(p + 32, true);
+    list.push({ name: utf8.decode(cd.subarray(p + 46, p + 46 + nameLen)).replace(/\\/g, '/'), method: cv.getUint16(p + 10, true),
+      size: cv.getUint32(p + 20, true), full: cv.getUint32(p + 24, true), at: cv.getUint32(p + 42, true) });
+    p += 46 + nameLen + extra + comment;
+  }
+  return list;
+}
+async function packageFile(file, e){
+  const head = new DataView(await file.slice(e.at, e.at + 30).arrayBuffer());
+  const from = e.at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+  let b = new Uint8Array(await file.slice(from, from + e.size).arrayBuffer());
+  if (e.method === 8) b = await inflate(b, 'deflate-raw');
+  return b;
+}
+// Map previews (the pictures in training rooms and battle results) live in the gui
+// packages under gui/maps/icons/map/. Each map can have several sizes; the biggest one
+// under about 1 MB is kept, so it looks sharp without being a loading-screen image.
+async function makeMapThumbnails(pkgFiles, say){
+  const best = new Map(), folders = {};
+  for (const f of pkgFiles) {
+    say(`Reading the file list of ${f.name}…`);
+    let list = [];
+    try { list = await packageIndex(f); } catch (e) { continue; }
+    for (const e of list) {
+      const m = e.name.match(/(?:^|\/)gui\/maps\/icons\/map\/(?:([\w-]+)\/)?(\d+_[\w-]+)\.png$/i);
+      if (!m || e.at === 0xffffffff || e.full > 1100000) continue;
+      const folder = m[1] || '(main)';
+      folders[folder] = (folders[folder] || 0) + 1;
+      const cur = best.get(m[2].toLowerCase());
+      if (!cur || e.full > cur.e.full) best.set(m[2].toLowerCase(), { e, f, folder });
+    }
+  }
+  if (!best.size) return { count: 0, folders };
+  const entries = [], used = {}; let n = 0;
+  for (const [map, { e, f, folder }] of best) {
+    if (++n % 20 === 0) say(`Copying map pictures: ${n} of ${best.size}…`);
+    try { entries.push({ name: 'MapThumbnails/' + map + '.png', bytes: await packageFile(f, e) }); used[folder] = (used[folder] || 0) + 1; } catch (err) {}
+  }
+  downloadBlob(makeZip(entries), 'application/zip', 'MapThumbnails.zip');
+  return { count: entries.length, folders, used };
+}
+
 async function downloadMapPictures(){
   const tx = (await openMapDB()).transaction('maps', 'readonly'), st = tx.objectStore('maps');
   const keys = st.getAllKeys(), vals = st.getAll();
