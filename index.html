@@ -2152,7 +2152,7 @@ async function spawnPicture(pics){
 function fillSpawnMaps(){
   tableBody.querySelectorAll('.sp-map[data-pics]').forEach(async (box) => {
     const img = await spawnPicture(box.dataset.pics.split('|'));
-    if (!img || !box.isConnected || box.querySelector('img')) return;
+    if (!img || !box.isConnected || box.querySelector('.sp-img')) return;   // the icons are images too, so look for the map picture itself
     const el = document.createElement('img'); el.src = img.src; el.alt = ''; el.className = 'sp-img';
     box.prepend(el); box.classList.add('has-img');
   });
