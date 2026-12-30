@@ -323,6 +323,8 @@
   .pill.win{background:color-mix(in srgb, var(--win) 16%, transparent);color:var(--win);}
   .pill.loss{background:color-mix(in srgb, var(--loss) 16%, transparent);color:var(--loss);}
   .pill.draw{background:color-mix(in srgb, var(--draw) 16%, transparent);color:var(--draw);}
+  .pill.mod{box-shadow:inset 0 0 0 1px currentColor;}
+  .pill.mod::after{content:' \2022';opacity:.7;}
   .pill.incomplete{background:color-mix(in srgb, var(--draw) 10%, transparent);color:var(--text-faint);}
   .muted{color:var(--text-faint);}
 
@@ -776,7 +778,7 @@ function resolveMasteryMedal(masteryValue) {
 /* ============================= PARSING ============================= */
 
 // Bump this whenever parsing logic changes, so saved results get re-parsed.
-const PARSER_VERSION = 6;
+const PARSER_VERSION = 7;
 // Older saved results are still shown, and each replay is read again on the next folder scan.
 const isOnslaught = (r) => r.modeRaw === 'comp7' || /onslaught/i.test(r.fileName || '');
 const isOutdated = (r) => r.parserVersion !== PARSER_VERSION;
@@ -804,13 +806,16 @@ async function parseReplayFile(file) {
   if (!(blockCount === 1 || blockCount === 2)) {
     throw new Error('Unrecognized replay header (block count ' + blockCount + ')');
   }
-  let offset = 8;
+  let offset = 8, arenaIdText = null;
   const blocks = [];
   for (let i = 0; i < blockCount; i++) {
     await ensure(offset + 4);
     const len = u32(offset); offset += 4;
     await ensure(offset + len);
-    blocks.push(JSON.parse(utf8.decode(bytes.subarray(offset, offset + len))));
+    const text = utf8.decode(bytes.subarray(offset, offset + len));
+    // Arena IDs are bigger than JavaScript numbers can hold exactly, so read them as text
+    if (i === 0) { const m = text.match(/"arenaUniqueID"\s*:\s*(\d+)/); arenaIdText = m ? m[1] : null; }
+    blocks.push(JSON.parse(text));
     offset += len;
   }
 
@@ -934,6 +939,7 @@ async function parseReplayFile(file) {
   }
   if (record.team == null) record.team = null;
   record.wg = isWargaming(start, file.name);
+  record.arenaUniqueID = arenaIdText;
 
   record.mapDisplay = prettyMapName(record.mapRaw);
   record.vehicleDisplay = picked || prettyVehicleName(record.vehicleRaw);
@@ -1370,8 +1376,48 @@ document.addEventListener('drop', async (e) => {
 
 function isReplay(f){ const n = f.name.toLowerCase(); return n.endsWith('.wotreplay') || n.endsWith('.mtreplay'); }
 
+/* ============================= RESULTS FROM THE REPLAY LEDGER MOD ============================= */
+// The game mod saves every battle's server result to replays/replay_ledger/results.json,
+// including battles you left early. Those fill in replays that have no results of their own.
+function findModResultsFile(files){
+  return files.find(f => f.name.toLowerCase() === 'results.json' && /replay_ledger/i.test(f.webkitRelativePath || f.relPath || '')) || null;
+}
+async function readModResults(file){
+  try {
+    const data = JSON.parse(await file.text());
+    return data && data.format === 'replay-ledger-results' && data.battles && typeof data.battles === 'object' ? data.battles : null;
+  } catch (e) { return null; }
+}
+const OUTCOMES = new Set(['win', 'loss', 'draw']);
+function applyModResults(records, battles){
+  let full = 0, outcomeOnly = 0;
+  for (const r of records) {
+    const e = r.arenaUniqueID && battles[r.arenaUniqueID];
+    if (!e || !OUTCOMES.has(e.outcome)) continue;
+    if (r.hasResult && !r.modResult) continue;            // the replay has its own full result
+    r.modResult = e.source || 'mod';
+    r.outcome = e.outcome;
+    if (typeof e.damage === 'number') {
+      Object.assign(r, {
+        hasResult: true, modOutcome: null, damage: e.damage, damageAssisted: e.assisted || 0,
+        damageBlocked: typeof e.blocked === 'number' ? e.blocked : null, kills: e.kills || 0,
+        spotted: e.spotted || 0, xp: e.xp || 0, credits: typeof e.credits === 'number' ? e.credits : null,
+        shots: typeof e.shots === 'number' ? e.shots : r.shots, hits: typeof e.hits === 'number' ? e.hits : r.hits,
+      });
+      if (typeof e.survived === 'boolean') r.survived = e.survived;
+      full++;
+    } else {
+      r.modOutcome = e.outcome;                            // win/loss known, stats not
+      outcomeOnly++;
+    }
+  }
+  return { full, outcomeOnly };
+}
+
 async function handleFiles(rawFiles){
   if (busy) return;
+  const modFile = findModResultsFile(rawFiles);
+  const modBattles = modFile ? await readModResults(modFile) : null;
   const files = rawFiles.filter(isReplay);
   if (files.length === 0){ fileStatus.textContent = 'No .wotreplay / .mtreplay files found in that folder.'; return; }
 
@@ -1447,10 +1493,12 @@ async function handleFiles(rawFiles){
   const skipped = out.length - records.length;
 
   progressWrap.classList.remove('active');
+  const fromMod = modBattles ? applyModResults(records, modBattles) : null;
   setRecords(records);
   fileStatus.textContent = `${records.length.toLocaleString()} loaded` +
     (reused ? ` (${todo.length.toLocaleString()} new)` : '') +
     (skipped ? `, ${skipped} skipped (unreadable)` : '') +
+    (fromMod && (fromMod.full + fromMod.outcomeOnly) ? `, ${(fromMod.full + fromMod.outcomeOnly).toLocaleString()} results from the mod` : '') +
     ` · ${elapsed.toFixed(1)}s`;
 
   if (rememberToggle.checked) await persist();
@@ -1533,7 +1581,10 @@ function aggregate(records, keyFn){
     g.battles++;
     if (r.dateTimeSort && r.dateTimeSort > g.last) g.last = r.dateTimeSort;
     if (r.survived === true) g.survivedCount++;
-    if (!r.hasResult) { g.incomplete++; continue; }
+    if (!r.hasResult) {
+      if (r.modOutcome === 'win') g.wins++; else if (r.modOutcome === 'loss') g.losses++; else if (r.modOutcome === 'draw') g.draws++; else g.incomplete++;
+      continue;
+    }
     if (r.outcome === 'win') g.wins++;
     else if (r.outcome === 'loss') g.losses++;
     else if (r.outcome === 'draw') g.draws++;
@@ -1598,7 +1649,10 @@ function renderSummary(){
   let wins = 0, losses = 0, draws = 0, incompletes = 0, n = 0, dmg = 0, xp = 0, kills = 0, assist = 0, surv = 0;
   for (const r of records) {
     if (r.survived === true) surv++;
-    if (!r.hasResult) { incompletes++; continue; }
+    if (!r.hasResult) {
+      if (r.modOutcome === 'win') wins++; else if (r.modOutcome === 'loss') losses++; else if (r.modOutcome === 'draw') draws++; else incompletes++;
+      continue;
+    }
     n++; dmg += r.damage; xp += r.xp; kills += r.kills; assist += r.damageAssisted;
     if (r.outcome === 'win') wins++; else if (r.outcome === 'loss') losses++; else if (r.outcome === 'draw') draws++;
   }
@@ -1690,7 +1744,7 @@ function sortData(data){
   const val = (r) => {
     let v = r[key];
     if (key === 'medals') v = (v||[]).length;
-    else if (key === 'outcome') v = r.hasResult ? v : 'zz';
+    else if (key === 'outcome') v = r.hasResult ? v : (r.modOutcome || 'zz');
     if (v === null || v === undefined) return null;
     return typeof v === 'string' ? v.toLowerCase() : v;
   };
@@ -1887,8 +1941,10 @@ function renderCell(row, col){
       if (v === null || v === undefined) return `<td>${DASH}</td>`;
       return `<td><div class="winrate-cell"><span>${v.toFixed(1)}%</span><div class="wr-bar"><div class="wr-fill${v < 50 && col.key === 'winRate' ? ' low' : ''}" style="width:${Math.min(100,v)}%"></div></div></div></td>`;
     case 'outcome':
+      if (!row.hasResult && row.modOutcome) return `<td><span class="pill ${row.modOutcome} mod" title="Result saved by the Replay Ledger mod (this replay has no stats of its own)">${row.modOutcome}</span></td>`;
       if (!row.hasResult) return `<td><span class="pill incomplete">incomplete</span></td>`;
       if (v === 'n/a') return `<td><span class="pill draw">n/a</span></td>`;
+      if (row.modResult) return `<td><span class="pill ${v} mod" title="Result saved by the Replay Ledger mod">${v}</span></td>`;
       return `<td><span class="pill ${v}">${v}</span></td>`;
     case 'survived':
       if (!row.hasResult) return row.early && row.leftAlive ? `<td><span class="pill incomplete">left alive</span></td>` : row.early ? `<td><span class="pill loss">died</span></td>` : `<td><span class="pill loss">died*</span></td>`;
@@ -4917,7 +4973,7 @@ function exportCSV(){
     let v = row[c.key];
     if (c.type === 'medals') v = (v || []).map(m => m.name + (m.count > 1 ? ' x' + m.count : '')).join('; ');
     else if (c.type === 'date') v = v ? new Date(v).toISOString().slice(0, 10) : '';
-    else if (c.type === 'outcome' && !row.hasResult) v = 'incomplete';
+    else if (c.type === 'outcome' && !row.hasResult) v = row.modOutcome || 'incomplete';
     if (v === null || v === undefined) v = '';
     if (typeof v === 'number') v = Math.round(v * 100) / 100;
     return '"' + String(v).replace(/"/g, '""') + '"';
