@@ -2018,6 +2018,32 @@ function spawnLayout(mapRaw, modeRaw, wg){
 // One-line spawn comparison for the By Map list: Standard Battle when it has team data,
 // otherwise the battle type played most on that map.
 const COMPASS_SHORT = { 'East': 'E', 'North-east': 'NE', 'North': 'N', 'North-west': 'NW', 'West': 'W', 'South-west': 'SW', 'South': 'S', 'South-east': 'SE', 'Centre': 'C' };
+// Middle of each team's spawn points (or base) in map metres: { 1: [x, z], 2: [x, z] }, or null
+function spawnCentres(lay){
+  const c = (t) => { const p = lay.spawns[t]; return p && p.length ? [p.reduce((a, q) => a + q[2], 0) / p.length, p.reduce((a, q) => a + q[3], 0) / p.length] : null; };
+  const a = c(1), b = c(2);
+  return a && b ? { 1: a, 2: b } : null;
+}
+// How another battle type's spawns line up with the main one's. The game numbers teams
+// separately per battle type, so the line from team 1 to team 2 is compared instead:
+// roughly the same way = same teams (1), the opposite way = numbers flipped (-1),
+// across it (e.g. east/west against north/south) = a different layout (0).
+const SAME_AXIS = Math.cos(35 * Math.PI / 180);
+function spawnAlignment(main, other){
+  const a = spawnCentres(main), b = spawnCentres(other);
+  if (!a || !b) return 0;
+  const u = [a[2][0] - a[1][0], a[2][1] - a[1][1]], v = [b[2][0] - b[1][0], b[2][1] - b[1][1]];
+  const lu = Math.hypot(...u), lv = Math.hypot(...v);
+  if (!lu || !lv) return 0;
+  const cos = (u[0] * v[0] + u[1] * v[1]) / (lu * lv);
+  return cos >= SAME_AXIS ? 1 : cos <= -SAME_AXIS ? -1 : 0;
+}
+// Battle types that can be added to the main one's spawn comparison
+const COMBINE_MODES = ['ctf', 'domination', 'assault'];
+
+// Spawn comparison for the By Map list. Standard Battle is the main battle type (or the most
+// played one); Encounter and Assault are added when their spawns are on the same two sides,
+// matched by position, not by team number.
 function withSpawnSummary(rows, records){
   const byMap = new Map();
   for (const r of records) { let l = byMap.get(r.mapDisplay); if (!l) byMap.set(r.mapDisplay, l = []); l.push(r); }
@@ -2031,12 +2057,26 @@ function withSpawnSummary(rows, records){
     if (!pick) { let best = 0; for (const [k, l] of byMode) if (l.length > best) { best = l.length; pick = k; } }
     row.spawn = null; row.spawnDelta = null;
     if (pick == null) continue;
-    const recs = byMode.get(pick), lay = spawnLayout(row.mapRaw, pick, row.wg);
-    const st = aggregate(recs, r => r.team);
+    const lay = spawnLayout(row.mapRaw, pick, row.wg);
+    // Each battle as the main type's side it started on
+    const sided = byMode.get(pick).map(r => ({ r, side: r.team }));
+    const used = [pick];
+    if (COMBINE_MODES.includes(pick)) {
+      for (const [mode, recs] of byMode) {
+        if (mode === pick || !COMBINE_MODES.includes(mode)) continue;
+        const how = spawnAlignment(lay, spawnLayout(row.mapRaw, mode, row.wg));
+        if (!how) continue;
+        used.push(mode);
+        for (const r of recs) sided.push({ r, side: how === 1 ? r.team : 3 - r.team });
+      }
+    }
+    const sideOf = new Map(sided.map(x => [x.r, x.side]));
+    const st = aggregate(sided.map(x => x.r), r => sideOf.get(r));
     const side = (t) => COMPASS_SHORT[teamSide(lay, t)] || '';
     const s = [1, 2].map(t => { const g = st.find(x => x.label === t); return { t, dir: side(t), wr: g ? g.winRate : null, battles: g ? g.battles : 0 }; });
     const both = s[0].wr != null && s[1].wr != null;
-    row.spawn = { mode: pick, modeName: (recs[0] && recs[0].modeDisplay) || prettyModeName(pick), s };
+    const name = (m) => { const rr = byMode.get(m); return (rr && rr[0] && rr[0].modeDisplay) || prettyModeName(m); };
+    row.spawn = { mode: pick, modeName: name(pick), modes: used.map(name), s };
     if (both) { row.spawnDelta = Math.abs(s[0].wr - s[1].wr); row.spawn.best = s[0].wr === s[1].wr ? 0 : s[0].wr > s[1].wr ? 1 : 2; }
   }
   return rows;
@@ -2076,7 +2116,8 @@ function renderSpawnCompare(row){
   }).join('');
   const b = sp.best ? sp.s[sp.best - 1] : null;
   const delta = row.spawnDelta == null ? '' : `<span class="sc-delta" style="--dc:${deltaColor(row.spawnDelta)}">Δ ${row.spawnDelta.toFixed(1)}%${b ? ' · S' + b.t + (b.dir ? ' ' + b.dir : '') : ''}</span>`;
-  const mode = sp.mode === 'ctf' ? '' : `<span class="sc-mode">${escapeHtml(sp.modeName)}</span>`;
+  const modes = sp.modes || [sp.modeName];
+  const mode = modes.length === 1 && sp.mode === 'ctf' ? '' : `<span class="sc-mode" title="Battle types counted, matched by spawn position">${escapeHtml(modes.join(' + '))}</span>`;
   return `<td class="spawncmp-cell"><div class="sc">${lines}<div class="sc-foot">${delta}${mode}</div></div></td>`;
 }
 
