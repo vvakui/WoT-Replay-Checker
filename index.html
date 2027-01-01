@@ -508,112 +508,93 @@
   .recap-msg{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--text-dim);}
   .recap-msg:empty{display:none;}
 
-  /* ---- Yearly recap: slides ---- */
-  #recap{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;background:var(--bg);color:var(--text);}
-  #recap.show{display:flex;}
+  /* ---- Yearly recap: a replay of the year ---- */
+  #recap{position:fixed;inset:0;z-index:45;display:none;grid-template:"top top" auto "nav stage" minmax(0,1fr) "tape tape" auto / 196px minmax(0,1fr);background:var(--bg);color:var(--text);outline:none;}
+  #recap.show{display:grid;}
   body.recap-open{overflow:hidden;}
-  .rc-top{display:flex;align-items:center;gap:16px;padding:14px 22px 8px;position:relative;z-index:3;}
-  .rc-who{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);white-space:nowrap;}
-  .rc-steps{flex:1;display:flex;gap:4px;}
-  .rc-steps button{flex:1;height:18px;padding:7px 0;background:none;border:none;cursor:pointer;}
-  .rc-steps button::before{content:'';display:block;height:4px;border-radius:2px;background:var(--line);}
-  .rc-steps button.past::before{background:var(--brass-dim);}
-  .rc-steps button.on::before{background:var(--brass);}
-  .rc-stage{flex:1;min-height:0;overflow:auto;position:relative;display:flex;}
-  .rc-slide{margin:auto;width:min(1160px,100%);padding:20px 28px 28px;}
-  .rc-bottom{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 22px 18px;position:relative;z-index:3;}
-  .rc-count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-faint);min-width:64px;text-align:center;}
-  .rc-slide h2{font-family:'Oswald',sans-serif;font-weight:500;font-size:clamp(20px,2.3vw,28px);margin:0 0 10px;color:var(--text);}
-  .rc-big{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(60px,11.5vw,148px);line-height:1;letter-spacing:-.01em;color:var(--brass);overflow-wrap:anywhere;}
-  .rc-big.mid{font-size:clamp(42px,7.4vw,96px);}
-  .rc-big small{font-size:.42em;font-weight:500;color:var(--text-dim);margin-left:.18em;}
-  .rc-sub{font-size:clamp(15px,1.45vw,19px);line-height:1.5;color:var(--text-dim);margin:12px 0 0;max-width:76ch;}
-  .rc-sub b{color:var(--text);font-weight:600;}
-  .rc-note{font-size:12.5px;line-height:1.5;color:var(--text-faint);margin:16px 0 0;max-width:80ch;}
-  .rc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-top:22px;}
-  .rc-tile{background:var(--panel);border-radius:4px;padding:12px 14px;min-width:0;}
-  .rc-tile > span{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-dim);}
-  .rc-tile b{display:block;font-family:'Oswald',sans-serif;font-weight:600;font-size:24px;margin-top:3px;font-variant-numeric:tabular-nums;}
-  .rc-tile em{font-style:normal;font-size:12px;color:var(--text-faint);}
-  .rc-key{width:10px;height:10px;border-radius:2px;flex:none;}
-  .rc-wr{display:inline-block;padding:1px 9px;border-radius:3px;color:#fff;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.55);}
+  .rc-top{grid-area:top;display:flex;align-items:baseline;gap:14px;padding:14px 26px 10px;border-bottom:1px solid var(--line);}
+  .rc-top b{font-family:'Oswald',sans-serif;font-weight:500;font-size:20px;} .rc-top .btn{margin-left:auto;align-self:center;}
+  .rc-nav{grid-area:nav;overflow:auto;padding:22px 0 22px 26px;display:flex;flex-direction:column;border-right:1px solid var(--line);}
+  .rc-nav button{position:relative;background:none;border:none;color:var(--text-dim);font:400 14px/1.3 'Inter',sans-serif;text-align:left;padding:6px 14px 6px 0;cursor:pointer;border-right:3px solid transparent;margin-right:-1px;}
+  .rc-nav button:hover{color:var(--text);} .rc-nav button.on{color:var(--text);font-weight:600;border-right-color:var(--brass);}
+  .rc-stage{grid-area:stage;overflow:auto;position:relative;}
+  .rc-page{max-width:1180px;padding:30px 44px 34px;position:relative;}
+  .rc-page h2{font-family:'Oswald',sans-serif;font-weight:500;font-size:clamp(25px,2.75vw,40px);line-height:1.22;letter-spacing:0;text-transform:none;margin:0;max-width:25em;color:var(--text);text-wrap:balance;}
+  .rc-page p{font-size:16px;line-height:1.55;color:var(--text-dim);margin:12px 0 0;max-width:80ch;text-wrap:pretty;} .rc-page p b{color:var(--text);font-weight:600;}
+  .rc-page p.rc-note{font-size:13px;margin-top:16px;}
+  .rc-draw{margin-top:26px;position:relative;}
+  .rc-page canvas{display:block;}
 
-  .rc-months{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:190px;margin-top:34px;align-items:end;border-bottom:1px solid var(--line);}
-  .rc-months div{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;}
-  .rc-months i{display:block;width:100%;max-width:64px;border-radius:4px 4px 0 0;min-height:2px;}
-  .rc-months b{font-size:12.5px;font-weight:600;margin-bottom:5px;font-variant-numeric:tabular-nums;}
-  .rc-axis{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;text-align:center;font-size:12px;color:var(--text-dim);padding-top:7px;}
-  .rc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-dim);margin-top:14px;align-items:center;}
-  .rc-legend span{display:inline-flex;align-items:center;gap:6px;}
+  /* the tape: every day of the year, wins above the line and losses below */
+  .rc-tape{grid-area:tape;display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:0 26px;border-top:1px solid var(--line);background:var(--panel);padding:10px 26px 10px;}
+  .rc-keys{display:flex;align-items:center;gap:6px;}
+  .rc-keys button{width:40px;height:40px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:3px;color:var(--text);cursor:pointer;} .rc-keys button:hover{border-color:var(--brass);} .rc-keys button:disabled{opacity:.35;cursor:default;border-color:var(--line);}
+  .rc-keys button.main{width:52px;background:var(--brass);border-color:var(--brass);color:var(--on-accent);} .rc-keys svg{width:16px;height:16px;fill:currentColor;}
+  .rc-strip{position:relative;height:104px;} .rc-strip canvas{position:absolute;inset:0;width:100%;height:100%;}
+  .rc-head{position:absolute;top:14px;bottom:16px;width:2px;margin-left:-1px;background:var(--text);pointer-events:none;opacity:0;}
+  .rc-head span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--text);padding-bottom:1px;} .rc-head.l span{left:0;transform:none;} .rc-head.r span{left:auto;right:0;transform:none;} .rc-head.on{opacity:1;}
+  .rc-tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:6px 9px;font-size:12.5px;line-height:1.45;white-space:pre-line;max-width:300px;display:none;z-index:47;color:var(--text);}
+  @media (prefers-reduced-motion:no-preference){ .rc-head{transition:left .6s cubic-bezier(.3,.7,.2,1),opacity .3s;} }
 
-  .rc-rows{margin-top:22px;border-top:1px solid var(--line);}
-  .rc-row{display:grid;grid-template-columns:minmax(150px,230px) 1fr 58px 62px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;}
-  .rc-row small{color:var(--text-faint);margin-right:7px;font-size:12px;}
-  .rc-row .bar{height:16px;border-radius:0 4px 4px 0;min-width:2px;}
-  .rc-row .n{text-align:right;font-variant-numeric:tabular-nums;}
-  .rc-stack{display:flex;gap:2px;height:34px;margin-top:26px;}
-  .rc-stack i{display:block;min-width:2px;}
-  .rc-stack i:first-child{border-radius:4px 0 0 4px;} .rc-stack i:last-child{border-radius:0 4px 4px 0;}
+  .rc-field{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:38px minmax(0,1fr) 118px;gap:0 14px;height:clamp(300px,47vh,520px);}
+  .rc-field ol{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(12,1fr);font-size:13px;color:var(--text-dim);font-variant-numeric:tabular-nums;} .rc-field li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);} .rc-field li b{color:var(--text);font-weight:500;}
+  .rc-field canvas{width:100%;height:100%;min-height:0;min-width:0;cursor:pointer;}
+  .rc-keyline{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:13px;color:var(--text-dim);} .rc-keyline span{display:inline-flex;align-items:center;gap:7px;} .rc-keyline i{width:10px;height:10px;border-radius:50%;flex:none;} .rc-keyline i.sq{border-radius:1px;}
 
-  .rc-battle{position:relative;overflow:hidden;border-radius:6px;background:var(--panel);padding:34px 36px 30px;isolation:isolate;min-height:min(56vh,500px);display:flex;flex-direction:column;justify-content:flex-end;}
-  .rc-battle .map{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.9;}
-  .rc-battle::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.18) 75%),linear-gradient(0deg,rgba(0,0,0,.72),transparent 62%);}
-  .rc-battle .rc-big{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);}
-  .rc-battle .rc-tile{background:rgba(10,11,12,.72);color:#f4f4f2;} .rc-battle .rc-tile > span{color:#c9cac6;}
-  .rc-battle .rc-sub,.rc-battle .rc-sub b{color:#f4f4f2;} .rc-battle .rc-sub span{color:#c9cac6;}
-  .rc-tankpic{position:absolute;right:10px;top:12px;width:min(44%,440px);z-index:-1;pointer-events:none;}
-  .rc-res{position:absolute;right:26px;top:24px;font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;padding:3px 13px;border-radius:3px;color:#fff;}
-  .rc-res.win{background:#2f7d3b;} .rc-res.loss{background:#a92f2f;} .rc-res.draw{background:#6b6f73;}
-
-  .rc-two{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
-  .rc-map .pic{position:relative;aspect-ratio:16/8;border-radius:5px;overflow:hidden;background:var(--panel-2);}
-  .rc-map .pic img{width:100%;height:100%;object-fit:cover;display:block;}
-  .rc-map.bad .pic img{filter:grayscale(1) brightness(.8);}
-  .rc-map h3{font-size:14px;font-weight:500;color:var(--text-dim);margin:0 0 9px;}
-  .rc-map .nm{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(28px,3.9vw,50px);line-height:1.1;margin:14px 0 8px;}
-  .rc-map p{margin:0;color:var(--text-dim);font-size:15px;line-height:1.6;}
-  .rc-map p b{color:var(--text);}
-
-  .rc-streak{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:center;padding:20px 0;}
-  .rc-streak + .rc-streak{border-top:1px solid var(--line);}
-  .rc-streak .rc-big{font-size:clamp(64px,10vw,124px);}
-  .rc-streak h3{font-family:'Oswald',sans-serif;font-weight:500;font-size:clamp(21px,2.5vw,30px);margin:0;}
-  .rc-streak p{margin:6px 0 0;color:var(--text-dim);font-size:15px;line-height:1.55;}
-  .rc-pips{grid-column:1/-1;display:flex;gap:3px;flex-wrap:wrap;} .rc-pips i{flex:1 1 10px;max-width:42px;height:12px;border-radius:2px;}
-
-  .rc-chart{position:relative;margin-top:22px;background:var(--panel);border-radius:5px;padding:14px 14px 8px;}
-  .rc-chart svg{display:block;width:100%;height:auto;overflow:visible;}
-  .rc-chart text{font-family:'Inter',sans-serif;font-size:12px;fill:var(--text-dim);}
-  .rc-tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;display:none;z-index:4;}
-  .rc-table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px;}
-  .rc-table th{position:static;background:none;text-align:right;font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--text-dim);padding:8px 10px;border-bottom:1px solid var(--line);cursor:default;}
-  .rc-table td{font-family:'Inter',sans-serif;font-size:14px;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;}
-  .rc-table th:first-child,.rc-table td:first-child{text-align:left;padding-left:0;}
-  .rc-table td small{display:block;font-size:12.5px;font-weight:400;color:var(--text-dim);margin-top:2px;}
-  .rc-table tr.sum td{font-weight:600;color:var(--text);}
+  .rc-table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  .rc-table th{position:static;background:none;text-align:right;font-family:'Inter',sans-serif;font-size:13px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--text-dim);padding:7px 0 7px 18px;border-bottom:1px solid var(--text-faint);cursor:default;}
+  .rc-table td{font-family:'Inter',sans-serif;font-size:14.5px;text-align:right;padding:7px 0 7px 18px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--text-dim);white-space:nowrap;}
+  .rc-table tbody tr:hover td{background:none;}
+  .rc-table th:first-child,.rc-table td:first-child{text-align:left;padding-left:0;color:var(--text);} .rc-table td.main{color:var(--text);font-weight:600;}
+  .rc-table tfoot td{border-bottom:none;border-top:3px double var(--text-dim);color:var(--text);font-weight:600;padding-top:9px;}
+  .rc-table small{display:block;font-size:12.5px;color:var(--text-dim);}
   .rc-scroll{overflow-x:auto;}
-  .rc-bill{display:grid;grid-template-columns:1fr auto;margin-top:22px;max-width:620px;font-size:16px;}
-  .rc-bill > *{padding:9px 0;border-bottom:1px solid var(--line);} .rc-bill b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums;}
-  .rc-bill .tot{font-weight:600;font-size:18px;border-bottom:none;padding-top:13px;}
-  .rc-ranks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:26px;align-items:end;}
-  .rc-ranks div{text-align:center;font-size:13px;color:var(--text-faint);}
-  .rc-ranks i{display:block;border-radius:4px 4px 0 0;background:var(--panel-2);margin-top:7px;}
-  .rc-ranks .got{color:var(--text-dim);} .rc-ranks .got i{background:var(--brass-dim);}
-  .rc-ranks .top{color:var(--text);font-weight:600;} .rc-ranks .top i{background:var(--brass);}
-  .rc-way{margin-top:26px;max-width:620px;} .rc-way > div:not(.rc-prog){display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;}
-  .rc-way span:last-child{color:var(--text-dim);font-variant-numeric:tabular-nums;}
-  .rc-way > div.next{border-bottom:none;} .rc-prog{height:8px;border-radius:3px;background:var(--line);overflow:hidden;} .rc-prog i{display:block;height:100%;background:var(--brass);}
-  .rc-card{max-width:620px;margin:0 auto;background:var(--panel);border-radius:8px;overflow:hidden;}
-  .rc-card .hd{display:flex;justify-content:space-between;padding:13px 20px;background:var(--panel-2);font-size:14px;} .rc-card .hd span{color:var(--text-dim);}
-  .rc-card .hero{position:relative;padding:24px 20px 20px;min-height:170px;overflow:hidden;isolation:isolate;}
-  .rc-card .hero img{position:absolute;right:-12px;top:0;height:112%;max-width:62%;object-fit:contain;z-index:-1;}
-  .rc-card .hero .nm{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(30px,5vw,46px);line-height:1.08;max-width:62%;text-shadow:0 2px 10px var(--panel);}
-  .rc-card .hero p{margin:9px 0 0;color:var(--text-dim);font-size:14px;}
-  .rc-card .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px;} .rc-card .three .rc-tile{background:var(--panel-2);text-align:center;} .rc-card .three span{justify-content:center;}
-  .rc-card dl{display:grid;grid-template-columns:1fr auto;margin:12px 20px 18px;font-size:14.5px;} .rc-card dt,.rc-card dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line);} .rc-card dt{color:var(--text-dim);} .rc-card dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
-  .rc-card dl > :nth-last-child(-n+2){border-bottom:none;}
-  @media (prefers-reduced-motion:no-preference){ .rc-slide{animation:rcIn .32s ease-out;} @keyframes rcIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}} }
-  @media (max-width:720px){ .recap-box{margin-left:0;} .rc-two{grid-template-columns:1fr;} .rc-slide{padding:14px 16px 20px;} .rc-battle{padding:22px 18px;} .rc-tankpic{opacity:.35;width:70%;} .rc-row{grid-template-columns:110px 1fr 40px 56px;gap:8px;font-size:13px;} .rc-months,.rc-axis{gap:3px;} .rc-months b{font-size:10px;} .rc-streak{grid-template-columns:1fr;} }
+
+  .rc-lanes{display:grid;grid-template-columns:minmax(150px,230px) repeat(12,minmax(0,1fr)) 62px 62px;gap:0 3px;align-items:end;font-size:14px;}
+  .rc-lanes > *{border-bottom:1px solid var(--line);height:58px;display:flex;align-items:flex-end;} .rc-lanes .hd{height:24px;border:none;font-size:12.5px;color:var(--text-dim);justify-content:center;align-items:center;}
+  .rc-lanes .nm{align-items:center;gap:10px;} .rc-lanes .nm img{width:70px;height:42px;object-fit:cover;flex:none;} .rc-lanes .num{align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums;color:var(--text-dim);}
+  .rc-lanes i{display:block;width:100%;background:var(--text-faint);} .rc-lanes .fav i{background:var(--brass);} .rc-lanes .nm.fav{font-weight:600;}
+  .rc-tank{position:absolute;right:44px;top:12px;width:212px;height:158px;object-fit:contain;} .rc-page:has(> .rc-tank) > h2,.rc-page:has(> .rc-tank) > p{max-width:min(25em,calc(100% - 236px));} .rc-page:has(> .rc-tank) > p{max-width:min(80ch,calc(100% - 236px));}
+
+  .rc-side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 46px;align-items:start;}
+  .rc-map{position:relative;width:min(48vh,430px,40vw);aspect-ratio:1;margin:18px 0 0 20px;} .rc-map canvas{width:100%;height:100%;background:var(--panel);}
+  .rc-map .col,.rc-map .row{position:absolute;display:grid;font-size:11.5px;color:var(--text-dim);line-height:1;place-items:center;} .rc-map .col{left:0;right:0;top:-17px;grid-template-columns:repeat(10,1fr);} .rc-map .row{top:0;bottom:0;left:-18px;grid-template-rows:repeat(10,1fr);}
+  .rc-waffle{position:absolute;inset:0;display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);gap:2px;} .rc-waffle i{display:block;}
+  .rc-sq{display:inline-block;width:11px;height:11px;margin-right:9px;vertical-align:-1px;}
+  .rc-page .btn{margin-top:16px;} .rc-side .rc-table td{padding-top:6px;padding-bottom:6px;}
+
+  .rc-odo{display:inline-flex;gap:3px;padding:9px;background:#0b0c0d;border-radius:5px;margin-top:26px;align-items:center;}
+  .rc-odo span{position:relative;width:clamp(36px,5vw,58px);height:clamp(58px,8vw,92px);overflow:hidden;background:#24272a;color:#f3f2ec;font:500 clamp(34px,5vw,58px)/1 'Oswald',sans-serif;display:grid;place-items:center;font-variant-numeric:tabular-nums;}
+  .rc-odo span::before,.rc-odo span::after{position:absolute;left:0;right:0;text-align:center;opacity:.4;} .rc-odo span::before{content:attr(data-a);bottom:74%;} .rc-odo span::after{content:attr(data-b);top:74%;}
+  .rc-odo span.t{background:#e9e6dc;color:#16181a;} .rc-odo em{font:400 20px 'Inter',sans-serif;color:#f3f2ec;padding:0 8px 0 6px;}
+  .rc-facts{margin-top:26px;max-width:760px;border-top:1px solid var(--line);} .rc-facts div{display:flex;justify-content:space-between;gap:24px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;} .rc-facts span{color:var(--text-dim);} .rc-facts b{font-weight:500;text-align:right;}
+
+  .rc-axis{position:relative;border-bottom:1px solid var(--text-faint);} .rc-axis .pin{position:absolute;overflow:hidden;background:var(--panel-2);font-size:9px;line-height:1.1;color:var(--text-dim);overflow-wrap:anywhere;} .rc-axis .pin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;} .rc-axis .pin.hi{outline:3px solid var(--win);z-index:2;} .rc-axis .pin.lo{outline:3px solid var(--loss);z-index:2;}
+  .rc-axis .avg{position:absolute;top:0;bottom:0;border-left:1px dashed var(--text-dim);} .rc-axis .avg span{position:absolute;top:0;left:7px;white-space:nowrap;font-size:13px;color:var(--text-dim);}
+  .rc-ticks{position:relative;height:24px;font-size:13px;color:var(--text-dim);} .rc-ticks span{position:absolute;top:6px;transform:translateX(-50%);}
+  .rc-ends{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px;} .rc-ends div{border-top:3px solid;padding-top:10px;} .rc-ends .lo{border-color:var(--loss);} .rc-ends .hi{border-color:var(--win);}
+  .rc-ends b{display:block;font:500 24px/1.2 'Oswald',sans-serif;} .rc-ends span{display:block;font-size:14.5px;line-height:1.55;color:var(--text-dim);margin-top:4px;}
+
+  .rc-page svg{display:block;width:100%;height:auto;overflow:visible;} .rc-page svg text{font-family:'Inter',sans-serif;font-size:12px;fill:var(--text-dim);}
+  .rc-runs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px;} .rc-runs h3{font:500 20px/1.3 'Oswald',sans-serif;margin:0;padding-top:9px;border-top:3px solid;letter-spacing:0;text-transform:none;} .rc-runs p{font-size:14.5px;margin:3px 0 10px;}
+  .rc-runs ol{margin:0;padding:0;list-style:none;columns:2;column-gap:20px;font-size:13px;line-height:1.3;} .rc-runs li{break-inside:avoid;padding:4px 0;border-bottom:1px solid var(--line);color:var(--text-dim);} .rc-runs li b{display:block;font-weight:500;color:var(--text);}
+
+  .rc-guns{display:grid;grid-template-columns:minmax(130px,210px) minmax(0,1fr) 112px 150px;gap:0 18px;align-items:center;font-size:14px;} .rc-guns > *{height:42px;display:flex;align-items:center;} .rc-guns .hd{height:22px;font-size:12.5px;color:var(--text-dim);position:relative;} .rc-guns .hd em{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap;}
+  .rc-gun{position:relative;background:linear-gradient(90deg,transparent calc(65% - 1px),var(--line) 0 65%,transparent 0 calc(85% - 1px),var(--line) 0 85%,transparent 0 calc(95% - 1px),var(--line) 0 95%,transparent 0);} .rc-gun .tube{position:relative;height:11px;background:var(--text-dim);} .rc-gun .tube::after{content:'';position:absolute;right:-2px;top:-3px;width:13px;height:17px;background:var(--text-dim);} .rc-gun .tube i{position:absolute;top:0;bottom:0;width:4px;background:var(--bg);} .rc-gun .was{position:absolute;top:6px;bottom:6px;width:0;border-left:2px solid var(--brass);}
+  .rc-guns .num{font-variant-numeric:tabular-nums;} .rc-guns small{display:block;font-size:12px;line-height:1.2;color:var(--text-dim);} .rc-guns svg{height:30px;}
+
+  .rc-card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border:1px solid var(--line);background:var(--panel);margin-top:4px;max-width:1040px;}
+  .rc-card .l{padding:26px 28px 20px;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:330px;} .rc-card .l > span{font-size:14.5px;color:var(--text-dim);} .rc-card .l h2{font-size:clamp(26px,3.1vw,42px);margin:3px 0 4px;} .rc-card .l img{width:100%;max-height:240px;object-fit:contain;margin:auto 0 0;}
+  .rc-card .r{padding:16px 28px;} .rc-card .f{grid-column:1/-1;border-top:1px solid var(--line);padding:12px 28px 14px;} .rc-card .f canvas{width:100%;height:58px;} .rc-card .f span{font-size:13px;color:var(--text-dim);}
+  @media (max-height:760px){ .rc-page{padding-top:20px;} .rc-draw{margin-top:16px;} .rc-strip{height:84px;} }
+  @media (max-width:860px){
+    #recap{grid-template:"top" auto "nav" auto "stage" minmax(0,1fr) "tape" auto / minmax(0,1fr);}
+    .rc-top{padding:10px 16px;} .rc-nav{flex-direction:row;padding:0 16px;border-right:none;border-bottom:1px solid var(--line);gap:16px;} .rc-nav button{padding:9px 0;white-space:nowrap;border-right:none;border-bottom:3px solid transparent;margin:0 0 -1px;} .rc-nav button.on{border-bottom-color:var(--brass);}
+    .rc-page{padding:20px 16px 26px;} .rc-tape{grid-template-columns:minmax(0,1fr);padding:8px 16px;} .rc-keys{justify-content:center;} .rc-strip{height:78px;}
+    .rc-side,.rc-ends,.rc-runs,.rc-card{grid-template-columns:minmax(0,1fr);} .rc-map{width:min(100% - 20px,360px);} .rc-tank{display:none;} .rc-page:has(> .rc-tank) > h2,.rc-page:has(> .rc-tank) > p{max-width:none;}
+    .rc-field{grid-template-columns:30px minmax(0,1fr) 92px;gap:0 8px;} .rc-lanes{grid-template-columns:96px repeat(12,minmax(0,1fr)) 36px 52px;gap:0 1px;font-size:12px;} .rc-lanes .nm img{display:none;} .rc-lanes .hd{font-size:0;} .rc-guns{grid-template-columns:92px minmax(0,1fr) 84px;gap:0 10px;font-size:12.5px;} .rc-guns .sp{display:none;} .rc-guns .hd em:nth-child(2){transform:translateX(-85%);} .rc-guns .hd em:nth-child(3){transform:translateX(-5%);} .rc-runs ol{columns:1;} .rc-card .l{border-right:none;min-height:0;}
+    .recap-box{margin-left:0;}
+  }
 </style>
 </head>
 <body>
@@ -685,6 +666,9 @@
       <div class="grp">
         <span class="ctl-label">Mode</span>
         <select id="modeFilter"><option value="ALL">All Modes</option></select>
+      </div>
+      <div class="grp" id="testWrap" style="display:none" title="Battles played on the common test server. The yearly recap never counts them.">
+        <label class="chk"><input type="checkbox" id="testToggle"> Include common test battles <span id="testCount"></span></label>
       </div>
       <div class="grp" id="gameFilterWrap" style="display:none">
         <span class="ctl-label">Game</span>
@@ -821,9 +805,18 @@
 
 
 <div id="recap" role="dialog" aria-modal="true" aria-label="Yearly recap" tabindex="-1">
-  <div class="rc-top"><span class="rc-who" id="rcWho"></span><div class="rc-steps" id="rcSteps"></div><button class="btn ghost small" id="rcClose">Close</button></div>
+  <div class="rc-top"><b id="rcWho"></b><button class="btn ghost small" id="rcClose">Close</button></div>
+  <nav class="rc-nav" id="rcNav" aria-label="Chapters"></nav>
   <div class="rc-stage" id="rcStage"></div>
-  <div class="rc-bottom"><button class="btn ghost small" id="rcBack">‹ Back</button><span class="rc-count" id="rcCount"></span><button class="btn small" id="rcNext">Next ›</button></div>
+  <div class="rc-tape">
+    <div class="rc-keys">
+      <button id="rcBack" aria-label="Previous chapter" title="Previous (←)"><svg viewBox="0 0 16 16"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg></button>
+      <button id="rcPlay" class="main" aria-label="Play" title="Play (space)"></button>
+      <button id="rcNext" aria-label="Next chapter" title="Next (→)"><svg viewBox="0 0 16 16"><path d="M12 2h2v12h-2zM2 2v12l9-6z"/></svg></button>
+    </div>
+    <div class="rc-strip" id="rcStrip"><canvas id="rcTape"></canvas><div class="rc-head" id="rcHead"><span></span></div></div>
+  </div>
+  <div class="rc-tip" id="rcTip"></div>
 </div>
 
 <script>
@@ -971,7 +964,7 @@ function resolveMasteryMedal(masteryValue) {
 /* ============================= PARSING ============================= */
 
 // Bump this whenever parsing logic changes, so saved results get re-parsed.
-const PARSER_VERSION = 8;
+const PARSER_VERSION = 9;
 // Older saved results are still shown, and each replay is read again on the next folder scan.
 const isOnslaught = (r) => r.modeRaw === 'comp7' || /onslaught/i.test(r.fileName || '');
 const isOutdated = (r) => r.parserVersion !== PARSER_VERSION;
@@ -985,6 +978,8 @@ async function readHead(file, n) {
   return new Uint8Array(await file.slice(0, Math.min(file.size, n)).arrayBuffer());
 }
 
+// Common test and supertest clients name their own server and region, for example PT1 / CT
+function isTestServer(start){ return /^(CT|ST|PT)\b/i.test(start.regionCode || '') || /^(PT|CT|ST)\d*$|test/i.test(start.serverName || '') || /common test|supertest|\u043e\u0431\u0449\u0438\u0439 \u0442\u0435\u0441\u0442/i.test(start.clientVersionFromXml || ''); }
 async function parseReplayFile(file) {
   let bytes = await readHead(file, HEAD_BYTES);
   const ensure = async (n) => {
@@ -1108,6 +1103,7 @@ async function parseReplayFile(file) {
     }
   }
   record.bt = typeof start.battleType === 'number' ? start.battleType : null;
+  if (isTestServer(start)) record.test = true;
   if (isOnslaught(record)) { try { record.se = onslaughtSeason(start); } catch (e) {} }
   if (record.hasResult) { try { Object.assign(record, recapFields(start, result)); } catch (e) {} }
   if (!record.medals) record.medals = [];
@@ -1333,6 +1329,7 @@ let sortState = { map: {key:'battles', dir:-1}, vehicle: {key:'battles', dir:-1}
 let searchTerm = '';
 let medalSearchTerm = '';
 let modeFilterValue = 'ALL';
+let includeTest = false;         // battles on the common test server
 let gameFilterValue = 'ALL';     // ALL / mir / wg, only offered when both are loaded
 let timePreset = 'all';         // 7d / 30d / 3m / 6m / 1y / all / custom
 let customFrom = '', customTo = '';   // yyyy-mm-dd, for the custom range
@@ -1398,6 +1395,7 @@ function refresh(){ page = 0; renderSummary(); renderTable(); }
 dirInput.addEventListener('change', (e) => { const files = Array.from(e.target.files); dirInput.value = ''; handleFiles(files); });
 searchBox.addEventListener('input', debounce(() => { searchTerm = searchBox.value.trim().toLowerCase(); page = 0; renderTable(); }, 150));
 medalSearchBox.addEventListener('input', debounce(() => { medalSearchTerm = medalSearchBox.value.trim().toLowerCase(); page = 0; renderTable(); }, 150));
+$('testToggle').addEventListener('change', () => { includeTest = $('testToggle').checked; refresh(); updateTabCounts(); });
 $('gameFilter').addEventListener('change', () => { gameFilterValue = $('gameFilter').value; refresh(); updateTabCounts(); });
 modeFilter.addEventListener('change', () => { modeFilterValue = modeFilter.value; refresh(); });
 countIncompletesToggle.addEventListener('change', () => { countIncompletes = countIncompletesToggle.checked; savePrefs(); refresh(); });
@@ -1884,6 +1882,7 @@ function getFilteredRecords(ignoreMode) {
   let base = allRecords;
   const [from, to] = timeRange();
   if (from != null || to != null) base = base.filter(r => r.dateTimeSort && (from == null || r.dateTimeSort >= from) && (to == null || r.dateTimeSort < to));
+  if (!includeTest) base = base.filter(r => !r.test);
   if (gameFilterValue !== 'ALL') base = base.filter(r => gameOf(r) === gameFilterValue);
   const skipMode = ignoreMode || currentTab === 'mode';
   if (!skipMode) {
@@ -1942,6 +1941,7 @@ function aggregate(records, keyFn){
 /* ============================= RENDER ============================= */
 
 function populateModeFilter(){
+  const tests = allRecords.filter(r => r.test).length; $('testWrap').style.display = tests ? '' : 'none'; $('testCount').textContent = `(${tests.toLocaleString()})`;
   const both = new Set(allRecords.map(gameOf)).size > 1; $('gameFilterWrap').style.display = both ? '' : 'none'; if (!both) gameFilterValue = $('gameFilter').value = 'ALL';
   const modes = Array.from(new Set(allRecords.map(r => r.modeDisplay))).sort();
   let opts = '<option value="ALL">All Modes</option>';
@@ -5469,7 +5469,7 @@ document.addEventListener('keyup', (e) => { emu.keys.delete(e.key.toLowerCase())
 window.addEventListener('blur', () => emu.keys.clear());
 
 /* ============================= YEARLY RECAP ============================= */
-// Builds a slide show from the loaded replays of one account and one year. Everything except
+// Builds a replay of the year from the loaded replays of one account and one year. Everything except
 // the Onslaught slides counts random battles only (Standard, Encounter and Assault).
 
 // WN8 expected values: id:damage,frags,spots,defence,win rate. Source: XVM, 2026-11-22.
@@ -5544,15 +5544,10 @@ const RC_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'
 const RC_RANKS = ['', 'Legend', 'Champion', 'Gold', 'Silver', 'Bronze', 'Iron'], RC_DIVS = ['', 'A', 'B', 'C', 'D', 'E'];
 const RC_CLASS = { L: 'Light tank', M: 'Medium tank', H: 'Heavy tank', T: 'Tank destroyer', S: 'Artillery' };
 const RC_NATION = { ussr: 'USSR', germany: 'Germany', usa: 'USA', china: 'China', france: 'France', uk: 'UK', japan: 'Japan', czech: 'Czechoslovakia', sweden: 'Sweden', poland: 'Poland', italy: 'Italy', intunion: 'International' };
-const RC_COL = { dmg: '#3f86d9', spot: '#d07a22', track: '#2c9c80', other: '#7d8790' };
-// Win-rate colours, lowest first: [up to, colour]
-const RC_WR = [[46, '#a92f2f'], [49, '#b8641f'], [52, '#8d7f1c'], [56, '#3f8a3f'], [60, '#2a6fc4'], [101, '#7a3fb0']];
-const rcWrColor = (v) => v == null ? '#5b6268' : RC_WR.find(s => v < s[0])[1];
+const RC_COL = { dmg: '#3f86d9', spot: '#d07a22', track: '#2c9c80', block: '#a765c4', other: '#7d8790' };
 const rcN = (v) => Math.round(v).toLocaleString('en');
-const rcWr = (v) => v == null ? 'no results' : `<span class="rc-wr" style="background:${rcWrColor(v)}">${v.toFixed(1)}%</span>`;
 const rcDay = (t, short) => new Date(t).toLocaleDateString('en', { month: short ? 'short' : 'long', day: 'numeric' });
 const rcPlural = (n, one, many) => `${rcN(n)} ${n === 1 ? one : many || one + 's'}`;
-const rcTile = (k, v, sub, color) => `<div class="rc-tile"><span>${color ? `<i class="rc-key" style="background:${color}"></i>` : ''}${k}</span><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
 const rcOutcome = (r) => { const o = r.hasResult ? r.outcome : r.modOutcome; return o === 'win' || o === 'loss' || o === 'draw' ? o : null; };
 const rcMapName = (s) => String(s || '').replace(/^#\d+\s+/, '');
 const rcMax = (list, f) => list.reduce((best, r) => { const v = f(r); return v != null && (best == null || v > best.v) ? { r, v } : best; }, null);
@@ -5575,7 +5570,7 @@ const rcSameName = (a, b) => String(a || '').trim().toLowerCase() === String(b |
 function recapBattles(name, year){
   const seen = new Map();
   for (const r of allRecords) {
-    if (!r.dateTimeSort || !rcSameName(r.playerName, name) || new Date(r.dateTimeSort).getFullYear() !== year) continue;
+    if (r.test || !r.dateTimeSort || !rcSameName(r.playerName, name) || new Date(r.dateTimeSort).getFullYear() !== year) continue;
     const key = r.arenaUniqueID || r.dateTime + '|' + r.vehicleRaw, had = seen.get(key);     // the same replay can sit in two folders
     if (!had || (!had.hasResult && r.hasResult)) seen.set(key, r);
   }
@@ -5607,206 +5602,328 @@ async function startRecap(){
   const all = recapBattles(name, year);
   if (!all.length) return say(`No replays by "${name}" in ${year || 'that year'}.`);
   try { localStorage.setItem('replayLedgerRecapName', name); } catch (e) {}
-  // Results saved by an older version of this page have no distance, costs, marks or rank in them
-  const old = all.filter(r => r.hasResult && isOutdated(r) && !r.rx).length;
-  if (old && rcWarned !== name + year) { rcWarned = name + year; return say(`${rcPlural(old, 'battle was', 'battles were')} saved before the recap existed and lack${old === 1 ? 's' : ''} some stats. Select your game folder once to re-read them, or click View Recap again to go ahead without them.`); }
+  // Results saved by an older version of this page lack things the recap needs
+  const old = all.filter(isOutdated).length;
+  if (old && rcWarned !== name + year) { rcWarned = name + year; return say(`${rcPlural(old, 'battle was', 'battles were')} saved by an older version of this page, which didn't note everything the recap needs (test server battles, for example). Check for new battles or select your game folder once to re-read them, or click View Recap again to go ahead anyway.`); }
   await loadWnx();
-  const slides = buildRecap(all, all[0].playerName, year);
-  if (!slides.length) return say(`"${name}" has no random or Onslaught battles in ${year}.`);
-  openRecap(slides, `${all[0].playerName} · ${year}`);
+  const chapters = buildRecap(all, all[0].playerName, year, allRecords.filter(r => r.test && r.dateTimeSort && rcSameName(r.playerName, name) && new Date(r.dateTimeSort).getFullYear() === year).length);
+  if (!chapters.length) return say(`"${name}" has no random or Onslaught battles in ${year}.`);
+  openRecap(chapters, all[0].playerName, year, all);
 }
 
-/* ---------- slides ---------- */
-function rcBattleSlide(title, best, unit, skip, note){
-  const r = best.r, t = rcTank(r), o = rcOutcome(r), w8 = battleWn8(r), wx = battleWnx(r);
-  const tiles = [['damage', 'Damage', r.damage], ['assist', 'Assistance', r.damageAssisted], ['blocked', 'Blocked', r.damageBlocked], ['kills', 'Kills', r.kills], ['xp', 'Base XP', r.rx && r.rx.x != null ? r.rx.x : r.xp],
-    ['wnx', 'WNX', wx && wx.v], ['wn8', w8 && w8.est ? 'WN8 (estimated)' : 'WN8', w8 && w8.v]].filter(x => x[0] !== skip && x[2] != null);
-  return `<h2>${title}</h2><div class="rc-battle">${rcMapPic(r, 'map')}${rcPic(t.pic, 'rc-tankpic')}${o ? `<div class="rc-res ${o}">${{ win: 'Victory', loss: 'Defeat', draw: 'Draw' }[o]}</div>` : ''}
-    <div class="rc-big">${rcN(best.v)}</div><p class="rc-sub">${unit} in the <b>${escapeHtml(t.name)}</b> on ${escapeHtml(rcMapName(r.mapDisplay))}, ${rcDay(r.dateTimeSort)}${t.line ? `<br><span>${escapeHtml(t.line)}</span>` : ''}</p>
-    <div class="rc-tiles">${tiles.map(x => rcTile(x[1], rcN(x[2]))).join('')}</div></div>${note ? `<p class="rc-note">${note}</p>` : ''}`;
+/* ---------- chapters ---------- */
+// The recap is a replay of the year. Each chapter has a sentence, a drawing made from the
+// battles themselves, and the moments it marks on the tape at the bottom.
+const rcBig = (v) => { const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + ' billion' : a >= 1e6 ? (v / 1e6).toFixed(1) + ' million' : rcN(v); };
+const rcPct = (v) => v == null ? '–' : v.toFixed(1) + '%';
+const rcKeyOf = (r) => r.cacheKey || (r.fileName + '|' + r.dateTimeSort);
+const rcTipOf = (r) => { const o = rcOutcome(r); return `${rcDay(r.dateTimeSort)}, ${o ? { win: 'won', loss: 'lost', draw: 'draw' }[o] : 'result not known'}\n${r.vehicleDisplay} on ${rcMapName(r.mapDisplay)}${r.damage != null ? `\n${rcN(r.damage)} damage` : ''}`; };
+const rcCss = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// A canvas sized for the screen it is on; returns [context, width, height]
+function rcCanvas(c){ const b = c.getBoundingClientRect(), k = Math.min(3, window.devicePixelRatio || 1); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.scale(k, k); return [g, b.width, b.height]; }
+const RC_COLS = '1234567890', RC_ROWS = 'ABCDEFGHJK';
+const rcGrid = (inner) => `<div class="rc-map"><div class="col">${[...RC_COLS].map(x => `<span>${x}</span>`).join('')}</div><div class="row">${[...RC_ROWS].map(x => `<span>${x}</span>`).join('')}</div>${inner}</div>`;
+
+// Marks of excellence are given once per tank: the first time it reaches 65, 85 or 95%. Falling below
+// and climbing back gives nothing new, so every battle up to the end of the year is looked at, earlier
+// years included. The first battle known in a tank only tells which marks it already had.
+function rcMarks(name, year){
+  const list = allRecords.filter(r => !r.test && r.rx && r.rx.mk > 0 && r.dateTimeSort && new Date(r.dateTimeSort).getFullYear() <= year && isRandomBattle(r) && rcSameName(r.playerName, name)).sort((a, b) => a.dateTimeSort - b.dateTimeSort), most = new Map(), earned = [], key = (r) => gameOf(r) + '|' + r.vehicleRaw;
+  for (const r of list) { const k = key(r), had = most.get(k), now = r.rx.mg || 0; if (had !== undefined && new Date(r.dateTimeSort).getFullYear() === year) for (let m = had + 1; m <= now; m++) earned.push({ n: r.vehicleDisplay, k: m, t: r.dateTimeSort }); most.set(k, Math.max(had || 0, now)); }
+  return { earned, most: (l) => Math.max(0, ...l.map(r => most.get(key(r)) || 0)) };
 }
 // Longest runs of one outcome. A battle with no known result ends a run: it could have gone either way.
 function rcStreaks(list, want){
   const runs = []; let cur = null;
-  for (const r of list) { if (rcOutcome(r) === want) { if (!cur) runs.push(cur = { n: 0, from: r.dateTimeSort }); cur.n++; cur.to = r.dateTimeSort; } else cur = null; }
-  const n = Math.max(0, ...runs.map(x => x.n)); return { n, runs: runs.filter(x => x.n === n) };
+  for (const r of list) { if (rcOutcome(r) === want) { if (!cur) runs.push(cur = { list: [] }); cur.list.push(r); } else cur = null; }
+  const n = Math.max(0, ...runs.map(x => x.list.length)); return { n, runs: runs.filter(x => x.list.length === n) };
 }
-function rcStreakHtml(s, label, color){
-  const when = (x) => { const a = rcDay(x.from), b = rcDay(x.to); return a === b ? a : `${a} to ${b}`; }, count = new Map();
-  for (const x of s.runs) count.set(when(x), (count.get(when(x)) || 0) + 1);
-  const dates = [...count].map(([d, n]) => n > 1 && count.size > 1 ? `${d} (${n} times)` : d), more = dates.length - 8;
-  const text = `${s.runs.length > 1 ? `Reached ${s.runs.length === 2 ? 'twice' : s.runs.length + ' times'}: ` : ''}${dates.slice(0, 8).join('; ')}${more > 0 ? `; and on ${more} more ${more === 1 ? 'date' : 'dates'}` : ''}.`;
-  return `<div class="rc-streak"><div class="rc-big" style="color:${color}">${s.n}</div><div><h3>${s.n === 1 ? label.split(' ')[0].replace(/^wins$/, 'win').replace(/^losses$/, 'loss') : label}</h3><p>${text}</p></div><div class="rc-pips">${`<i style="background:${color}"></i>`.repeat(Math.min(s.n, 60))}</div></div>`;
+const rcSpan = (x) => [x.list[0].dateTimeSort, x.list[x.list.length - 1].dateTimeSort];
+function rcRunDates(s){
+  const count = new Map(); for (const x of s.runs) { const [a, b] = rcSpan(x).map(t => rcDay(t)), k = a === b ? a : `${a} to ${b}`; count.set(k, (count.get(k) || 0) + 1); }
+  const d = [...count].map(([k, n]) => n > 1 && count.size > 1 ? `${k} (${n} times)` : k), more = d.length - 8;
+  return `${s.runs.length > 1 ? `Reached ${s.runs.length === 2 ? 'twice' : s.runs.length + ' times'}: ` : ''}${d.slice(0, 8).join('; ')}${more > 0 ? `; and on ${more} more ${more === 1 ? 'date' : 'dates'}` : ''}.`;
 }
-// Line chart. groups: [{ name, pts: [{ t, v, tip }] }]; x is the order of the battles
-function rcLine(groups, { lines = [], min, max, fmt, label }){
-  const W = 1000, H = 300, L = 46, R = 14, T = 12, B = 24, n = groups.reduce((a, g) => a + g.pts.length, 0), gap = groups.length > 1 ? Math.max(1, Math.round(n * 0.02)) : 0, span = Math.max(1, n + gap * (groups.length - 1) - 1);
-  const Y = (v) => T + (H - T - B) * (1 - (v - min) / (max - min || 1)), X = (i) => L + (W - L - R) * i / span; let i = 0, out = ''; const pts = []; let lastLabel = -99;
-  for (const [v, text] of lines) out += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${text}</text>`;
+
+// Line through battles in order. groups: [{ name, pts: [{ v, tip }] }]; lines: [value, text]; extra: drawn on top, gets x and y functions
+function rcLine(groups, { lines, min, max, label, height = 300, left = 46, extra }){
+  const W = 1000, H = height, L = left, R = 10, T = 10, B = groups.some(g => g.name) ? 24 : 8, n = groups.reduce((a, g) => a + g.pts.length, 0), gap = groups.length > 1 ? Math.max(1, Math.round(n * 0.02)) : 0, span = Math.max(1, n + gap * (groups.length - 1) - 1);
+  const Y = (v) => T + (H - T - B) * (1 - (v - min) / (max - min || 1)), X = (i) => L + (W - L - R) * i / span; let i = 0, out = '', lastLabel = -99; const pts = [];
+  for (const [v, text, strong] of lines) out += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${strong ? '--text-faint' : '--line'})"/><text x="${L - 9}" y="${Y(v) + 4}" text-anchor="end">${text}</text>`;
   for (const g of groups) {
     const row = g.pts.map(p => { const q = { x: X(i++), y: Y(p.v), tip: p.tip }; pts.push(q); return q; }), a = row[0], z = row[row.length - 1]; i += gap;
-    const d = row.map((q, k) => (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join('');
-    out += `<path d="${d}L${z.x.toFixed(1)} ${H - B}L${a.x.toFixed(1)} ${H - B}Z" fill="var(--brass)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${z.x}" cy="${z.y}" r="5" fill="var(--brass)" stroke="var(--panel)" stroke-width="2"/>`;
+    out += `<path d="${row.map((q, k) => (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join('')}" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${row.length === 1 ? `<circle cx="${a.x}" cy="${a.y}" r="3.5" fill="var(--brass)"/>` : ''}`;
     // Season names go under their stretch; one that would run into the name before it is left to the tooltip
     const half = (g.name || '').length * 3.4, mid = Math.max(half, Math.min(W - half, (a.x + z.x) / 2));
-    if (g.name && mid - half > lastLabel + 10) { out += `<text x="${mid}" y="${H - 5}" text-anchor="middle">${escapeHtml(g.name)}</text>`; lastLabel = mid + half; }
+    if (g.name && mid - half > lastLabel + 10) { out += `<text x="${mid}" y="${H - 4}" text-anchor="middle">${escapeHtml(g.name)}</text>`; lastLabel = mid + half; }
   }
-  return `<div class="rc-chart" data-pts="${escapeHtml(JSON.stringify(pts.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.tip])))}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}">${out}<line class="cur" y1="${T}" y2="${H - B}" stroke="var(--text-faint)" style="display:none"/><circle class="dot" r="5" fill="var(--brass)" stroke="var(--panel)" stroke-width="2" style="display:none"/></svg><div class="rc-tip"></div></div>`;
+  return `<svg class="rc-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}" data-pts="${escapeHtml(JSON.stringify(pts.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.tip])))}">${out}${extra ? extra(X, Y) : ''}<circle class="dot" r="4.5" fill="var(--text)" style="display:none"/></svg>`;
 }
-const RC_TRIPS = [[42.2, 'A marathon'], [82, 'The Panama Canal'], [193, 'The Suez Canal'], [446, 'The Grand Canyon, end to end'], [878, 'Paris to Berlin'], [2200, 'Across the Sahara, north to south'], [3940, 'Route 66'], [6650, 'The Nile'], [9289, 'The Trans-Siberian Railway'], [12742, "Through the Earth's centre"], [21196, 'The Great Wall of China'], [40075, 'Around the Earth'], [384400, 'To the Moon']];
 
-function buildRecap(all, name, year){
-  const S = [], rnd = all.filter(isRandomBattle), full = rnd.filter(r => r.hasResult), ons = all.filter(isOnslaught);
-  const missing = rnd.filter(r => !rcOutcome(r)).length;
-  const lacking = (n, what) => n < rnd.length ? `<p class="rc-note">${what} ${rcN(n)} of your ${rcN(rnd.length)} random battles. Replays you left early have no battle results in them.</p>` : '';
-  let favSlide = '', favCard = '';
+// One dot per battle, a row per month
+function rcDotField(c, months){
+  const [g, W, H] = rcCanvas(c), rowH = H / 12, most = Math.max(1, ...months.map(m => m.length)), colours = [rcCss('--win'), rcCss('--loss'), rcCss('--text-faint')]; let p = 16;
+  while (p > 2.2 && Math.floor(W / p) * Math.floor((rowH - 5) / p) < most) p -= 0.1;
+  const per = Math.max(1, Math.floor((rowH - 5) / p)), hits = [], r = p * 0.39;
+  months.forEach((list, m) => list.forEach((b, i) => {
+    const x = Math.floor(i / per) * p + p / 2, y = m * rowH + 3 + (rowH - 5 - per * p) / 2 + (i % per) * p + p / 2, o = rcOutcome(b); hits.push([x, y, b]);
+    g.beginPath(); g.arc(x, y, o ? r : r * .55, 0, 7);
+    if (o === 'loss') { g.lineWidth = Math.max(1, p * .2); g.strokeStyle = colours[1]; g.beginPath(); g.arc(x, y, r - g.lineWidth / 2, 0, 7); g.stroke(); } else { g.fillStyle = o === 'win' ? colours[0] : colours[2]; g.fill(); }
+  }));
+  const at = (e) => { const b = c.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, d = Math.max(64, p * p); for (const h of hits) { const q = (h[0] - x) ** 2 + (h[1] - y) ** 2; if (q < d) { d = q; best = h[2]; } } return best; };
+  c.onpointermove = (e) => { const r = at(e); rcTip(r && rcTipOf(r) + '\nClick to watch', e); }; c.onpointerleave = () => rcTip(); c.onclick = (e) => { const r = at(e); if (r) { rcTip(); rcPause(); $('recap').focus(); openReplay(rcKeyOf(r)); } };
+}
+
+// The minimap of a battle with the route you drove, read from the replay itself when its file is at hand
+const rcRoutes = new Map();
+async function rcRoute(r){
+  const key = rcKeyOf(r); if (rcRoutes.has(key)) return rcRoutes.get(key);
+  let f = null; try { f = await openFile(fileByKey.get(r.cacheKey)); if (!f && games[gameOf(r)]) f = await replayFile(r); } catch (e) {}
+  if (!f) return null;
+  let out = null;
+  try {
+    const b = await decodeBattle(f), me = b.V.get(b.own), end = Math.min(me.deadAt, b.end), path = []; for (let i = 0; i < me.T.length && me.T[i] <= end + .5; i++) if (me.T[i] >= 0) path.push([me.X[i], me.Z[i], me.T[i]]);
+    const where = (t) => { const i = lastAt(me.T, t); return i < 0 ? null : [me.X[i], me.Z[i]]; }, hits = b.dmg.filter(d => d.from === b.own && b.V.get(d.target) && b.V.get(d.target).team !== me.team).map(d => ({ p: where(d.t), amt: d.amt })).filter(h => h.p);
+    out = { path, hits, died: me.deadAt < Infinity, box: guessBox(b) };
+  } catch (e) {}
+  rcRoutes.set(key, out); return out;
+}
+async function rcDrawMap(c, r, note){
+  const b = { map: r.mapRaw, wg: r.wg, gameplay: r.modeRaw }, info = mapInfo(b), gp = info && info.g && info.g[r.modeRaw]; let box = (gp && gp.b) || (info && info.b);
+  const pic = await mapPictureFor(b, box || [-500, -500, 500, 500], gp).catch(() => ({})); if (!c.isConnected) return;
+  const paint = (route) => {
+    const area = box || (route && route.box) || [-500, -500, 500, 500], ib = pic.box || area, [g, W, H] = rcCanvas(c), X = (x) => (x - area[0]) / (area[2] - area[0]) * W, Y = (z) => (area[3] - z) / (area[3] - area[1]) * H;
+    if (pic.img) g.drawImage(pic.img, X(ib[0]), Y(ib[3]), X(ib[2]) - X(ib[0]), Y(ib[1]) - Y(ib[3]));
+    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; for (let i = 1; i < 10; i++) { g.beginPath(); g.moveTo(W * i / 10, 0); g.lineTo(W * i / 10, H); g.moveTo(0, H * i / 10); g.lineTo(W, H * i / 10); g.stroke(); }
+    if (!route || route.path.length < 2) return;
+    const line = (w, s) => { g.lineWidth = w; g.strokeStyle = s; g.lineJoin = g.lineCap = 'round'; g.beginPath(); route.path.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); };
+    line(6, 'rgba(0,0,0,.6)'); line(2.5, '#fff');
+    for (const h of route.hits) { g.beginPath(); g.arc(X(h.p[0]), Y(h.p[1]), 3 + Math.sqrt(h.amt) / 5.5, 0, 7); g.fillStyle = 'rgba(255,176,32,.5)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
+    const a = route.path[0], z = route.path[route.path.length - 1], dot = (p, s) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5.5, 0, 7); g.fillStyle = s; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); };
+    dot(a, '#fff');
+    if (route.died) { const x = X(z[0]), y = Y(z[1]); for (const [w, s] of [[7, '#000'], [3.5, '#ff5340']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } } else dot(z, '#7fd88a');
+    note.innerHTML = `<span><i style="background:#fff"></i>start</span><span><i style="background:#ffb020"></i>where you dealt damage from</span><span>${route.died ? '<i style="background:#ff5340"></i>destroyed' : '<i style="background:#7fd88a"></i>end of the battle'}</span>`;
+  };
+  paint(null); const route = await rcRoute(r); if (!c.isConnected) return;
+  if (route) paint(route); else note.textContent = 'Select your game folder in this visit to see the route you drove.';
+}
+
+function rcRecord(nav, best, sentence, key, avg, extra){
+  const r = best.r, t = rcTank(r), o = rcOutcome(r), w8 = battleWn8(r), wx = battleWnx(r), place = `the ${escapeHtml(t.name)} on ${escapeHtml(rcMapName(r.mapDisplay))}`;
+  const rows = [['damage', 'Damage', r.damage, avg.damage], ['assist', 'Assistance', r.damageAssisted, avg.assist], ['blocked', 'Blocked', r.damageBlocked, avg.blocked], ['kills', 'Kills', r.kills, avg.kills, 2], ['xp', 'Base XP', r.rx && r.rx.x != null ? r.rx.x : r.xp, avg.xp],
+    ['wnx', 'WNX', wx && wx.v, avg.wnx], ['wn8', w8 && w8.est ? 'WN8 (estimated)' : 'WN8', w8 && w8.v, avg.wn8], ['km', 'Kilometres driven', r.rx && r.rx.m / 1000, avg.km, 1], ['min', 'Minutes alive', r.rx && r.rx.l / 60, avg.min, 1]].filter(x => typeof x[2] === 'number' && !isNaN(x[2]));
+  const f = (v, d) => v == null ? '–' : d ? v.toFixed(d) : rcN(v);
+  return { nav, mark: [[r.dateTimeSort, r.dateTimeSort]], title: sentence(rcN(best.v), place),
+    html: `${rcPic(t.pic, 'rc-tank')}<p>${rcDay(r.dateTimeSort)}. ${o === 'win' ? 'Your team won.' : o === 'loss' ? 'Your team still lost.' : o === 'draw' ? 'It ended in a draw.' : ''}</p>
+      <div class="rc-draw rc-side"><div>${rcGrid('<canvas class="mm"></canvas>')}<div class="rc-keyline mmk" style="margin-left:20px;max-width:430px"></div></div>
+      <div><table class="rc-table"><thead><tr><th></th><th>This battle</th><th>Your average</th></tr></thead><tbody>${rows.map(x => `<tr><td>${x[1]}</td><td${x[0] === key ? ' class="main"' : ''}>${x[0] === 'kills' ? x[2] : f(x[2], x[4])}</td><td>${f(x[3], x[4])}</td></tr>`).join('')}</tbody></table>
+      <button class="btn" data-watch="${escapeHtml(rcKeyOf(r))}">Watch this battle</button>${extra ? `<p class="rc-note">${extra}</p>` : ''}</div></div>`,
+    draw: (el) => rcDrawMap(el.querySelector('.mm'), r, el.querySelector('.mmk')) };
+}
+
+// Every map at its place on a scale, so the best and the worst are seen against all the others
+function rcMapScale(maps, val, avg, fmt, step){
+  const v = maps.map(val), lo = Math.floor((Math.min(...v) - step * .15) / step) * step, hi = Math.ceil((Math.max(...v) + step * .15) / step) * step, ticks = []; for (let x = lo; x <= hi + 1e-9; x += step) ticks.push(x);
+  const X = (x) => (x - lo) / (hi - lo);
+  return { html: `<div class="rc-draw"><div class="rc-axis" data-n="${maps.length}"><div class="avg" style="left:${(X(avg) * 100).toFixed(2)}%"><span>Your average, ${fmt(avg)}</span></div>${maps.map((m, i) => `<div class="pin${i === 0 ? ' hi' : i === maps.length - 1 ? ' lo' : ''}" data-x="${X(val(m)).toFixed(4)}" data-tip="${escapeHtml(`${rcMapName(m.m)}\n${fmt(val(m))} in ${rcPlural(m.cnt, 'battle')}`)}">${escapeHtml(rcMapName(m.m))}${rcMapPic(m.r, '')}</div>`).join('')}</div><div class="rc-ticks">${ticks.map(t => `<span style="left:${(X(t) * 100).toFixed(2)}%">${fmt(t, true)}</span>`).join('')}</div></div>`,
+    draw: (el) => {
+      // Pictures shrink until the tallest pile fits
+      const ax = el.querySelector('.rc-axis'), W = ax.clientWidth, G = 3, room = Math.max(150, innerHeight * .4), pins = [...ax.querySelectorAll('.pin')]; let put, top, S = W < 600 ? 36 : 56;
+      for (;; S -= 2) {
+        put = []; top = 0; for (const q of pins.map(p => ({ p, x: Math.max(0, Math.min(W - S, p.dataset.x * W - S / 2)) })).sort((a, b) => a.x - b.x)) { q.y = 0; while (put.some(o => Math.abs(o.x - q.x) < S + G && Math.abs(o.y - q.y) < S + G)) q.y += S + G; put.push(q); top = Math.max(top, q.y); }
+        if (top + S <= room || S <= 24) break;
+      }
+      ax.style.height = top + S + 34 + 'px'; for (const q of put) Object.assign(q.p.style, { left: q.x + 'px', bottom: q.y + 8 + 'px', width: S + 'px', height: S + 'px' });
+    } };
+}
+
+function buildRecap(all, name, year, tests){
+  const C = [], rnd = all.filter(isRandomBattle), full = rnd.filter(r => r.hasResult), ons = all.filter(isOnslaught), missing = rnd.filter(r => !rcOutcome(r)).length;
+  const cover = (n, what) => n < rnd.length ? `<p class="rc-note">${what} ${rcN(n)} of your ${rcN(rnd.length)} random battles. Replays you left early have no battle results in them.</p>` : '';
+  let card = null;
 
   if (rnd.length) {
     const wr = rcWinRate(rnd), life = rcSum(full, r => r.rx && r.rx.l), hours = life.t / 3600;
     /* 1. battles */
-    const months = RC_MONTHS.map((m, i) => { const l = rnd.filter(r => new Date(r.dateTimeSort).getMonth() === i); return { m, n: l.length, ...rcWinRate(l) }; }), top = Math.max(...months.map(m => m.n));
-    S.push(`<h2>Random battles</h2><div class="rc-big">${rcN(rnd.length)}</div>
-      <div class="rc-tiles" style="max-width:620px">${rcTile('Wins', rcN(wr.w))}${rcTile('Win rate', rcWr(wr.wr))}${life.n ? rcTile('Hours alive', hours < 10 ? hours.toFixed(1) : rcN(hours)) : ''}</div>
-      <div class="rc-months">${months.map(m => `<div title="${m.m}: ${rcPlural(m.n, 'battle')}${m.wr == null ? '' : ', ' + m.wr.toFixed(1) + '% won'}">${m.n ? `<b>${rcN(m.n)}</b><i style="height:${(m.n / top * 82).toFixed(1)}%;background:${rcWrColor(m.wr)}"></i>` : ''}</div>`).join('')}</div>
-      <div class="rc-axis">${RC_MONTHS.map(m => `<span>${m}</span>`).join('')}</div>
-      <div class="rc-legend">Bar colour shows win rate: ${RC_WR.map(([v, c], i) => `<span><i class="rc-key" style="background:${c}"></i>${i === 0 ? 'under 46%' : i === RC_WR.length - 1 ? '60% or more' : RC_WR[i - 1][0] + '–' + v + '%'}</span>`).join('')}</div>
-      ${missing ? `<p class="rc-note">${rcPlural(missing, 'battle has', 'battles have')} no known result, so ${missing === 1 ? "it isn't" : "they aren't"} in the wins or the win rate.</p>` : ''}`);
+    const months = RC_MONTHS.map((m, i) => rnd.filter(r => new Date(r.dateTimeSort).getMonth() === i));
+    C.push({ nav: 'Battles', title: `You fought ${rcPlural(rnd.length, 'random battle')} in ${year} and won ${rcN(wr.w)} of them.`,
+      html: `<p>That's a win rate of <b>${rcPct(wr.wr)}</b>${life.n ? `, with <b>${hours < 10 ? hours.toFixed(1) : rcN(hours)} hours</b> alive on the battlefield` : ''}. Every mark below is one battle.</p>
+        <div class="rc-draw rc-field"><ol>${RC_MONTHS.map(m => `<li>${m}</li>`).join('')}</ol><canvas></canvas><ol>${months.map(l => `<li>${l.length ? `<b>${rcN(l.length)}</b><span>${rcPct(rcWinRate(l).wr)}</span>` : ''}</li>`).join('')}</ol></div>
+        <div class="rc-keyline"><span><i style="background:var(--win)"></i>won</span><span><i style="border:2px solid var(--loss);box-sizing:border-box"></i>lost</span>${missing ? `<span><i style="background:var(--text-faint);width:6px;height:6px"></i>result not known (${rcN(missing)}, not in the win rate)</span>` : ''}</div>${tests ? `<p class="rc-note">${rcPlural(tests, 'battle')} on the common test server ${tests === 1 ? 'is' : 'are'} left out.</p>` : ''}`,
+      draw: (el) => rcDotField(el.querySelector('canvas'), months) });
 
     /* 2. favourite tank */
     const tanks = rcGroup(rnd, r => r.vehicleDisplay).sort((a, b) => b[1].length - a[1].length), [favName, fav] = tanks[0], favFull = fav.filter(r => r.hasResult), ft = rcTank(favFull[favFull.length - 1] || fav[fav.length - 1]), fw = rcWinRate(fav);
-    const fa = { dmg: rcSum(favFull, r => r.damage), ast: rcSum(favFull, r => r.damageAssisted), blk: rcSum(favFull, r => r.damageBlocked), kil: rcSum(favFull, r => r.kills) }, second = tanks[1] ? tanks[1][1].length : 1;
-    S.push(`<div style="position:relative;isolation:isolate">${rcPic(ft.pic, 'rc-tankpic')}<h2>Your favourite tank</h2><div class="rc-big mid" style="max-width:${ft.pic ? '64%' : 'none'}">${escapeHtml(favName)}</div>
-      <p class="rc-sub">${ft.line ? escapeHtml(ft.line) + '<br>' : ''}<b>${rcPlural(fav.length, 'battle')}</b>, ${rcWr(fw.wr)} won. That's ${(fav.length / rnd.length * 100).toFixed(0)}% of your random battles.</p>
-      ${favFull.length ? `<div class="rc-tiles" style="max-width:640px">${rcTile('Average damage', rcN(fa.dmg.avg))}${rcTile('Average assistance', rcN(fa.ast.avg))}${fa.blk.n ? rcTile('Average blocked', rcN(fa.blk.avg)) : ''}${rcTile('Average kills', fa.kil.avg.toFixed(2))}</div>` : ''}
-      ${tanks.length > 1 ? `<div class="rc-rows">${tanks.slice(1, 5).map(([n, l]) => { const w = rcWinRate(l).wr; return `<div class="rc-row"><span>${escapeHtml(n)}</span><div><div class="bar" style="width:${(l.length / second * 100).toFixed(1)}%;background:${rcWrColor(w)}"></div></div><span class="n">${rcN(l.length)}</span><span class="n" style="color:var(--text-dim)">${w == null ? '—' : w.toFixed(1) + '%'}</span></div>`; }).join('')}</div>` : ''}</div>`);
+    const fa = { dmg: rcSum(favFull, r => r.damage), ast: rcSum(favFull, r => r.damageAssisted), blk: rcSum(favFull, r => r.damageBlocked), kil: rcSum(favFull, r => r.kills) };
+    const top5 = tanks.slice(0, 5).map(([n, l]) => { const m = Array(12).fill(0); for (const r of l) m[new Date(r.dateTimeSort).getMonth()]++; const own = l.find(r => tankDisplayName(r.vehicleRaw, r.wg) === n) || l[0]; return { n, l, m, pic: tankIcon(own) }; }), peak = Math.max(...top5.flatMap(t => t.m));
+    C.push({ nav: 'Tanks', title: `The ${escapeHtml(favName)} was your favourite, with ${rcPlural(fav.length, 'battle')}.`,
+      html: `${rcPic(ft.pic, 'rc-tank')}<p>${ft.line ? escapeHtml(ft.line.replace(/ · /g, ', ')) + '. ' : ''}You took it into <b>${(fav.length / rnd.length * 100).toFixed(0)}%</b> of your random battles and won <b>${rcPct(fw.wr)}</b> of them.</p>
+        ${favFull.length ? `<p>A typical battle in it: <b>${rcN(fa.dmg.avg)}</b> damage, <b>${rcN(fa.ast.avg)}</b> assistance, ${fa.blk.n ? `<b>${rcN(fa.blk.avg)}</b> blocked ` : ''}and <b>${fa.kil.avg.toFixed(2)}</b> kills.</p>` : ''}
+        <div class="rc-draw rc-lanes"><span class="hd"></span>${RC_MONTHS.map(m => `<span class="hd">${m}</span>`).join('')}<span class="hd" style="justify-content:flex-end">Battles</span><span class="hd" style="justify-content:flex-end">Won</span>
+        ${top5.map((t, i) => { const c = i ? '' : ' fav'; return `<span class="nm${c}">${t.pic ? `<img src="${escapeHtml(t.pic)}" alt="">` : ''}${escapeHtml(t.n)}</span>${t.m.map((n, k) => `<span class="${c}"${n ? ` data-tip="${escapeHtml(t.n)}\n${RC_MONTHS[k]}: ${rcPlural(n, 'battle')}"` : ''}>${n ? `<i style="height:${Math.max(2, n / peak * 46).toFixed(1)}px"></i>` : ''}</span>`).join('')}<span class="num">${rcN(t.l.length)}</span><span class="num">${rcPct(rcWinRate(t.l).wr)}</span>`; }).join('')}</div>` });
 
     if (full.length) {
       /* 3. totals */
-      const dmg = rcSum(full, r => r.damage), ast = rcSum(full, r => r.damageAssisted), blk = rcSum(full, r => r.damageBlocked), rad = rcSum(full, r => r.rx && r.rx.ra).t, trk = rcSum(full, r => r.rx && r.rx.tr).t, oth = Math.max(0, ast.t - rad - trk), sum = dmg.t + ast.t || 1;
-      const parts = [['Damage dealt', dmg.t, RC_COL.dmg], ['Spotting', rad, RC_COL.spot], ['Tracking', trk, RC_COL.track], ...(oth ? [['Other assistance', oth, RC_COL.other, 'stuns, or not split by the replay']] : [])];
-      S.push(`<h2>Damage dealt</h2><div class="rc-big">${rcN(dmg.t)}</div><p class="rc-sub">Plus <b>${rcN(ast.t)}</b> in assistance and <b>${rcN(blk.t)}</b> blocked by your armour, over ${rcPlural(rnd.length, 'battle')}.</p>
-        <div class="rc-stack">${parts.map(p => p[1] ? `<i style="width:${(p[1] / sum * 100).toFixed(2)}%;background:${p[2]}" title="${p[0]}: ${rcN(p[1])}"></i>` : '').join('')}</div>
-        <div class="rc-tiles">${parts.map(p => rcTile(p[0], rcN(p[1]), p[3], p[2])).join('')}${rcTile('Blocked', rcN(blk.t))}${rcTile('Kills', rcN(rcSum(full, r => r.kills).t))}</div>${lacking(full.length, 'Totals cover')}`);
+      const dmg = rcSum(full, r => r.damage), ast = rcSum(full, r => r.damageAssisted), blk = rcSum(full, r => r.damageBlocked), rad = rcSum(full, r => r.rx && r.rx.ra).t, trk = rcSum(full, r => r.rx && r.rx.tr).t, oth = Math.max(0, ast.t - rad - trk), n = full.length;
+      const parts = [['Damage you dealt', dmg.t, RC_COL.dmg], ['Assistance by spotting', rad, RC_COL.spot], ['Assistance by tracking', trk, RC_COL.track], ...(oth ? [['Other assistance', oth, RC_COL.other, 'stuns, or not split by the replay']] : []), ['Blocked by your armour', blk.t, RC_COL.block]], sum = parts.reduce((a, p) => a + p[1], 0) || 1;
+      const cells = parts.map(p => { const x = p[1] / sum * 100; return { n: Math.floor(x), f: x % 1, p }; }); let left = 100 - cells.reduce((a, c) => a + c.n, 0); for (const c of [...cells].sort((a, b) => b.f - a.f)) if (left-- > 0) c.n++;
+      C.push({ nav: 'Damage', title: `You dealt ${rcBig(dmg.t)} damage and made another ${rcBig(ast.t)} possible for your team.`,
+        html: `<div class="rc-draw rc-side"><div>${rcGrid(`<div class="rc-waffle">${cells.map(c => `<i style="background:${c.p[2]}"></i>`.repeat(c.n)).join('')}</div>`)}<p class="rc-note" style="margin-left:20px;max-width:38ch">Each square is 1% of everything you dealt, assisted with and blocked.</p></div>
+          <div><table class="rc-table"><thead><tr><th></th><th>In the year</th><th>Per battle</th></tr></thead><tbody>${parts.map(p => `<tr><td><i class="rc-sq" style="background:${p[2]}"></i>${p[0]}${p[3] ? `<small>${p[3]}</small>` : ''}</td><td class="main">${rcN(p[1])}</td><td>${rcN(p[1] / n)}</td></tr>`).join('')}<tr><td>Tanks destroyed</td><td class="main">${rcN(rcSum(full, r => r.kills).t)}</td><td>${rcSum(full, r => r.kills).avg.toFixed(2)}</td></tr><tr><td>Battles</td><td class="main">${rcN(rnd.length)}</td><td></td></tr></tbody></table>${cover(n, 'Totals cover')}</div></div>` });
       /* 4-7. record battles */
-      const bd = rcMax(full, r => r.damage), ba = rcMax(full, r => r.damageAssisted), bb = rcMax(full, r => r.damageBlocked);
-      if (bd && bd.v) S.push(rcBattleSlide('Highest damage battle', bd, 'damage', 'damage'));
-      if (ba && ba.v) S.push(rcBattleSlide('Highest assistance battle', ba, 'assistance damage', 'assist'));
-      if (bb && bb.v) S.push(rcBattleSlide('Highest blocked battle', bb, 'damage blocked', 'blocked'));
-      const useX = wnxTable && full.filter(r => r.wg).length * 2 > full.length, rate = useX ? battleWnx : battleWn8, br = rcMax(full, r => { const x = rate(r); return x && x.v; }), rated = br ? rate(br.r) : null;
-      if (br) S.push(rcBattleSlide(`Highest ${useX ? 'WNX' : 'WN8'} battle`, br, useX ? 'WNX' : 'WN8', useX ? 'wnx' : 'wn8', rated.est ? "XVM has no expected values for this tank yet, so this WN8 is an estimate based on tanks of the same tier and class." : ''));
+      const useX = wnxTable && full.filter(r => r.wg).length * 2 > full.length, avg = { damage: dmg.avg, assist: ast.avg, blocked: blk.avg, kills: rcSum(full, r => r.kills).avg, xp: rcSum(full, r => r.rx && r.rx.x != null ? r.rx.x : r.xp).avg, km: rcSum(full, r => r.rx && r.rx.m / 1000).avg, min: rcSum(full, r => r.rx && r.rx.l / 60).avg, wn8: (totalWn8(full) || {}).v, wnx: wnxTable ? rcSum(full, r => (battleWnx(r) || {}).v).avg : null };
+      const bd = rcMax(full, r => r.damage), ba = rcMax(full, r => r.damageAssisted), bb = rcMax(full, r => r.damageBlocked), rate = useX ? battleWnx : battleWn8, unit = useX ? 'WNX' : 'WN8', br = rcMax(full, r => { const x = rate(r); return x && x.v; });
+      if (bd && bd.v) C.push(rcRecord('Best damage', bd, (v, at) => `Your most damage in one battle was ${v}, in ${at}.`, 'damage', avg));
+      if (ba && ba.v) C.push(rcRecord('Best assistance', ba, (v, at) => `You helped your team to ${v} damage in one battle, in ${at}.`, 'assist', avg));
+      if (bb && bb.v) C.push(rcRecord('Best blocked', bb, (v, at) => `Your armour stopped ${v} damage in one battle, in ${at}.`, 'blocked', avg));
+      if (br) C.push(rcRecord('Best ' + unit, br, (v, at) => `Your best battle by ${unit} was worth ${v}, in ${at}.`, unit.toLowerCase(), avg, rate(br.r).est ? "XVM has no expected values for this tank yet, so its WN8 is an estimate from tanks of the same tier and class." : ''));
     }
     /* 8. distance */
     const way = rcSum(full, r => r.rx && r.rx.m), km = way.t / 1000;
     if (km >= 1) {
-      const done = RC_TRIPS.filter(t => t[0] <= km).slice(-3), next = RC_TRIPS.find(t => t[0] > km);
-      S.push(`<h2>Distance driven</h2><div class="rc-big">${rcN(km)}<small>km</small></div><p class="rc-sub">${(km / way.n).toFixed(1)} km in an average battle.</p>
-        <div class="rc-way">${done.map(t => `<div><span>${t[1]}</span><span>done, ${rcN(t[0])} km</span></div>`).join('')}${next ? `<div class="next"><span>${next[1]}</span><span>${rcN(next[0] - km)} km to go</span></div><div class="rc-prog"><i style="width:${(km / next[0] * 100).toFixed(1)}%"></i></div>` : ''}</div>${lacking(way.n, 'Distance covers')}`);
+      const far = rcMax(full, r => r.rx && r.rx.m), byTank = tanks.map(([n, l]) => [n, rcSum(l, r => r.rx && r.rx.m).t / 1000]).sort((a, b) => b[1] - a[1])[0], digits = km.toFixed(1).replace('.', '').padStart(6, '0');
+      C.push({ nav: 'Distance', mark: [[far.r.dateTimeSort, far.r.dateTimeSort]], title: `You drove ${rcN(km)} kilometres.`,
+        html: `<div class="rc-odo" role="img" aria-label="${km.toFixed(1)} kilometres">${[...digits].map((d, i) => `<span${i === digits.length - 1 ? ' class="t"' : ''} data-a="${(Number(d) + 9) % 10}" data-b="${(Number(d) + 1) % 10}">${d}</span>`).join('')}<em>km</em></div>
+          <div class="rc-facts"><div><span>In an average battle</span><b>${(km / way.n).toFixed(1)} km</b></div><div><span>Longest drive in one battle</span><b>${(far.v / 1000).toFixed(1)} km, ${escapeHtml(far.r.vehicleDisplay)} on ${escapeHtml(rcMapName(far.r.mapDisplay))}, ${rcDay(far.r.dateTimeSort)}</b></div><div><span>The tank that drove the most</span><b>${escapeHtml(byTank[0])}, ${rcN(byTank[1])} km</b></div><div><span>Crossings of a map 1 km wide</span><b>${rcN(km)}</b></div></div>${cover(way.n, 'Distance covers')}` });
     }
     /* 9-10. maps */
     const need = rnd.length >= 2000 ? 30 : rnd.length >= 500 ? 15 : rnd.length >= 100 ? 5 : 2;
-    const maps = rcGroup(rnd, r => r.mapDisplay).map(([m, l]) => { const f = l.filter(r => r.hasResult), w = rcWinRate(l); return { m, r: l[0], n: l.length, d: w.d, wr: w.wr, f: f.length, dmg: rcSum(f, r => r.damage).avg, ast: rcSum(f, r => r.damageAssisted).avg }; });
-    const mapHtml = (x, head, text, bad) => `<div class="rc-map${bad ? ' bad' : ''}"><h3>${head}</h3><div class="pic">${rcMapPic(x.r, '')}</div><div class="nm">${escapeHtml(rcMapName(x.m))}</div><p>${text}</p></div>`;
-    const byWr = maps.filter(x => x.d >= need).sort((a, b) => b.wr - a.wr || b.d - a.d), byDo = maps.filter(x => x.f >= need).sort((a, b) => b.dmg + b.ast - a.dmg - a.ast), only = `<p class="rc-note">Only maps with at least ${need} battles with a result are compared.</p>`;
-    if (byWr.length > 1) { const a = byWr[0], z = byWr[byWr.length - 1], t = (x) => `${rcWr(x.wr)} won in ${rcPlural(x.d, 'battle')}`; S.push(`<h2>Your maps by win rate</h2><div class="rc-two">${mapHtml(a, 'Highest win rate', t(a))}${mapHtml(z, 'Lowest win rate', t(z), true)}</div>${only}`); }
-    if (byDo.length > 1) { const a = byDo[0], z = byDo[byDo.length - 1], t = (x) => `<b>${rcN(x.dmg + x.ast)}</b> damage and assistance per battle<br>${rcN(x.dmg)} damage, ${rcN(x.ast)} assistance, over ${rcPlural(x.f, 'battle')}`; S.push(`<h2>Your maps by performance</h2><div class="rc-two">${mapHtml(a, 'You did the most here', t(a))}${mapHtml(z, 'You did the least here', t(z), true)}</div>${only}`); }
+    const maps = rcGroup(rnd, r => r.mapDisplay).map(([m, l]) => { const f = l.filter(r => r.hasResult), w = rcWinRate(l); return { m, r: l[0], d: w.d, w: w.w, wr: w.wr, f: f.length, dmg: rcSum(f, r => r.damage).avg, ast: rcSum(f, r => r.damageAssisted).avg }; });
+    const only = `<p class="rc-note">Maps with fewer than ${need} battles with a known result are left out.</p>`, nm = (x) => escapeHtml(rcMapName(x.m));
+    const byWr = maps.filter(x => x.d >= need).map(x => ({ ...x, cnt: x.d })).sort((a, b) => b.wr - a.wr || b.d - a.d), byDo = maps.filter(x => x.f >= need).map(x => ({ ...x, cnt: x.f })).sort((a, b) => b.dmg + b.ast - a.dmg - a.ast);
+    const ends = (lo, hi) => `<div class="rc-ends"><div class="lo">${lo}</div><div class="hi">${hi}</div></div>`;
+    if (byWr.length > 1) { const a = byWr[0], z = byWr[byWr.length - 1], s = rcMapScale(byWr, x => x.wr, wr.wr, (v, t) => t ? v + '%' : rcPct(v), byWr[0].wr - z.wr > 60 ? 20 : 5), e = (x) => `<b>${nm(x)}</b><span>${rcPct(x.wr)}: won ${rcN(x.w)} of ${rcPlural(x.d, 'battle')}</span>`;
+      C.push({ nav: 'Maps by wins', title: `You won the most on ${nm(a)} and the least on ${nm(z)}.`, html: s.html + ends(e(z), e(a)) + only, draw: s.draw }); }
+    if (byDo.length > 1) { const a = byDo[0], z = byDo[byDo.length - 1], rng = a.dmg + a.ast - z.dmg - z.ast, all5 = rcSum(full, r => r.damage + r.damageAssisted).avg, s = rcMapScale(byDo, x => x.dmg + x.ast, all5, (v) => rcN(v), rng > 4000 ? 1000 : rng > 1500 ? 500 : 250), e = (x) => `<b>${nm(x)}</b><span>${rcN(x.dmg + x.ast)} per battle: ${rcN(x.dmg)} damage and ${rcN(x.ast)} assistance, over ${rcPlural(x.f, 'battle')}</span>`;
+      C.push({ nav: 'Maps by damage', title: `You played your best on ${nm(a)} and struggled on ${nm(z)}.`, html: `<p>Measured by damage and assistance together, without blocked damage.</p>` + s.html + ends(e(z), e(a)) + only, draw: s.draw }); }
     /* 11. streaks */
     const sw = rcStreaks(rnd, 'win'), sl = rcStreaks(rnd, 'loss');
-    if (sw.n || sl.n) S.push(`<h2>Your longest streaks</h2>${sw.n ? rcStreakHtml(sw, 'wins in a row', 'var(--win)') : ''}${sl.n ? rcStreakHtml(sl, 'losses in a row', 'var(--loss)') : ''}${missing ? '<p class="rc-note">A battle with no known result ends a streak, because it could have gone either way.</p>' : ''}`);
+    if (sw.n || sl.n) {
+      let sumUp = 0; const bal = rnd.map(r => { const o = rcOutcome(r); sumUp += o === 'win' ? 1 : o === 'loss' ? -1 : 0; return { v: sumUp, tip: `${rcTipOf(r)}\nBalance: ${sumUp > 0 ? '+' : ''}${sumUp}` }; }), vs = [0, ...bal.map(x => x.v)], lo = Math.min(...vs), hi = Math.max(...vs), idx = new Map(rnd.map((r, i) => [r, i]));
+      const span = Math.max(1, hi - lo), step = [1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000, 2000].find(s => span / s <= 5) || 5000, lines = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) lines.push([v, (v > 0 ? '+' : '') + rcN(v || 0), v === 0]);
+      const seg = (s, col) => (X, Y) => s.runs.slice(0, 12).map(x => { const a = idx.get(x.list[0]), z = a + x.list.length - 1, y0 = Y(a ? bal[a - 1].v : 0), y1 = Y(bal[z].v), xa = X(Math.max(0, a - 1)), xz = X(z); return `<path d="M${xa} ${y0}L${xz} ${y1}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="${(xa + xz) / 2}" cy="${(y0 + y1) / 2}" r="11" fill="none" stroke="${col}" stroke-width="2"/>`; }).join('');
+      const run = (s, word, col) => { const last = s.runs[s.runs.length - 1].list; return `<div><h3 style="border-color:${col}">${s.n === 1 ? `1 ${word}` : `${s.n} ${word === 'win' ? 'wins' : 'losses'} in a row`}</h3><p>${rcRunDates(s)}</p><ol>${last.slice(0, 16).map(r => `<li><b>${escapeHtml(r.vehicleDisplay)}</b>${escapeHtml(rcMapName(r.mapDisplay))}</li>`).join('')}</ol>${last.length > 16 ? `<p class="rc-note">And ${last.length - 16} more.</p>` : ''}</div>`; };
+      C.push({ nav: 'Streaks', mark: [...sw.runs, ...sl.runs].slice(0, 12).map(rcSpan), title: sw.n && sl.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row. Your worst was ${rcPlural(sl.n, 'loss', 'losses')}.` : sw.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row.` : `Your longest run was ${rcPlural(sl.n, 'loss', 'losses')}.`,
+        html: `<p>The line goes up with every win and down with every loss. You ended the year at <b>${sumUp > 0 ? '+' : ''}${rcN(sumUp)}</b>.</p><div class="rc-draw">${rcLine([{ pts: bal }], { min: lo, max: hi, lines, height: 230, label: 'Wins minus losses, battle by battle', extra: (X, Y) => (sl.n ? seg(sl, 'var(--loss)')(X, Y) : '') + (sw.n ? seg(sw, 'var(--win)')(X, Y) : '') })}</div>
+          <div class="rc-runs">${sw.n ? run(sw, 'win', 'var(--win)') : ''}${sl.n ? run(sl, 'loss', 'var(--loss)') : ''}</div>${missing ? '<p class="rc-note">A battle with no known result ends a streak, because it could have gone either way.</p>' : ''}` });
+    }
     /* 12. marks of excellence */
-    const marked = tanks.map(([n, l]) => [n, l.filter(r => r.rx && r.rx.mk > 0)]).filter(x => x[1].length), fm = marked.find(x => x[0] === favName) || marked[0], earned = [];
-    for (const [n, l] of marked) for (let i = 1; i < l.length; i++) if (l[i].rx.mg > l[i - 1].rx.mg) earned.push({ n, k: l[i].rx.mg, t: l[i].dateTimeSort });
-    earned.sort((a, b) => b.k - a.k || a.t - b.t);
+    const marked = tanks.map(([n, l]) => [n, l.filter(r => r.rx && r.rx.mk > 0)]).filter(x => x[1].length), fm = marked.find(x => x[0] === favName) || marked[0], { earned, most } = rcMarks(name, year);
     if (fm && (fm[1].length > 1 || earned.length)) {
-      const l = fm[1], a = l[0].rx.mk, z = l[l.length - 1].rx.mk, hi = rcMax(l, r => r.rx.mk), nM = l[l.length - 1].rx.mg || 0;
-      S.push(`<h2>Marks of excellence: your ${escapeHtml(fm[0])}</h2><div class="rc-big mid">${a}% → ${z}%</div><p class="rc-sub">${nM ? `${rcPlural(nM, 'mark')} on the gun. ` : ''}Your best was ${hi.v}%, on ${rcDay(hi.r.dateTimeSort)}.</p>
-        ${l.length > 1 ? rcLine([{ pts: l.map(r => ({ v: r.rx.mk, tip: `${rcDay(r.dateTimeSort, true)}: ${r.rx.mk}%` })) }], { min: 0, max: 100, lines: [[0, '0%'], [65, '65%'], [85, '85%'], [95, '95%']], label: `Marks of excellence percentage in the ${fm[0]}, battle by battle` }) : ''}
-        ${earned.length ? `<p class="rc-sub" style="max-width:none">Marks earned this year: ${earned.slice(0, 12).map(e => `<b>${escapeHtml(e.n)}</b> (${['', '1st', '2nd', '3rd'][e.k] || e.k}, ${rcDay(e.t, true)})`).join(', ')}${earned.length > 12 ? `, and ${earned.length - 12} more` : ''}.</p>` : ''}
-        <p class="rc-note">The 1st, 2nd and 3rd mark come at 65%, 85% and 95%. Replays store this as a whole percentage.</p>`);
+      const l = fm[1], a = l[0].rx.mk, z = l[l.length - 1].rx.mk, hi = rcMax(l, r => r.rx.mk), ord = (k) => ['', '1st', '2nd', '3rd'][k] || k;
+      const spark = (l) => { const v = l.map(r => r.rx.mk); if (v.length < 2) return ''; return `<svg viewBox="0 0 150 30" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((y, i) => `${i ? 'L' : 'M'}${(i / (v.length - 1) * 150).toFixed(1)} ${(28 - y / 100 * 26).toFixed(1)}`).join('')}" fill="none" stroke="var(--brass)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`; };
+      C.push({ nav: 'Marks', mark: earned.length ? earned.slice(0, 40).map(e => [e.t, e.t]) : null, title: a === z ? `Your ${escapeHtml(fm[0])} ended the year where it began, at ${z}% on its marks of excellence.` : `Your ${escapeHtml(fm[0])} went from ${a}% to ${z}% on its marks of excellence.`,
+        html: `<p>Its best was <b>${hi.v}%</b>, on ${rcDay(hi.r.dateTimeSort)}. ${earned.length ? `Marks you earned this year: ${earned.slice(0, 12).map(e => `<b>${escapeHtml(e.n)}</b> (${ord(e.k)}, ${rcDay(e.t, true)})`).join(', ')}${earned.length > 12 ? `, and ${earned.length - 12} more` : ''}.` : ''}</p>
+          <div class="rc-draw rc-guns"><span class="hd"></span><span class="hd">${[[65, '1st'], [85, '2nd'], [95, '3rd']].map(x => `<em style="left:${x[0]}%">${x[1]}</em>`).join('')}</span><span class="hd"></span><span class="hd sp">Battle by battle</span>
+          ${marked.slice(0, 8).map(([n, l]) => { const s = l[0].rx.mk, e = l[l.length - 1].rx.mk, g = most(l), top = Math.max(...l.map(r => r.rx.mk)); return `<span>${escapeHtml(n)}</span><span class="rc-gun" data-tip="${escapeHtml(`${n}\nFrom ${s}% to ${e}%, best ${top}%\n${g ? rcPlural(g, 'mark') + ' on the gun' : 'No marks yet'}`)}"><span class="tube" style="width:${Math.max(2, e)}%">${[...Array(g)].map((_, i) => `<i style="right:${20 + i * 9}px"></i>`).join('')}</span><span class="was" style="left:${s}%"></span></span><span class="num"><span>${s === e ? e + '%' : `${s}% to ${e}%`}${top > s && top > e ? `<small>best ${top}%</small>` : ''}</span></span><span class="sp">${spark(l)}</span>`; }).join('')}</div>
+          <p class="rc-note">Each barrel is as long as the tank's percentage at the end of the year, with a ring for every mark it has earned. The coloured line is where it started.</p>` });
     }
     /* 13. credits */
-    const paid = full.filter(r => r.rx && r.rx.c != null), c = (k) => rcSum(paid, r => r.rx[k]).t;
+    const paid = full.filter(r => r.rx && r.rx.c != null), sumOf = (l, k) => rcSum(l, r => r.rx[k]).t;
     if (paid.length) {
-      const inc = c('c'), cost = [['Repairs', c('rp')], ['Shells', c('ld')], ['Consumables', c('eq')], ['Directives', c('bs')]].filter(x => x[1]), out = cost.reduce((a, x) => a + x[1], 0), net = inc - out;
-      S.push(`<h2>Credits</h2><div class="rc-big">${net < 0 ? '−' : ''}${rcN(Math.abs(net))}</div><p class="rc-sub">${net < 0 ? 'lost' : 'left over'} after costs, or ${net < 0 ? '−' : ''}${rcN(Math.abs(net / paid.length))} per battle.</p>
-        <div class="rc-bill"><span>Earned in battles</span><b>${rcN(inc)}</b>${cost.map(x => `<span>${x[0]}</span><b>−${rcN(x[1])}</b>`).join('')}<span class="tot">Total spent</span><b class="tot">−${rcN(out)}</b></div>
-        <p class="rc-note">Earnings include premium bonuses and mission credits paid with the battle.</p>${lacking(paid.length, 'Credits cover')}`);
+      const kinds = [['Repairs', 'rp'], ['Shells', 'ld'], ['Consumables', 'eq'], ['Directives', 'bs']].filter(x => sumOf(paid, x[1])), line = (l) => { const inc = sumOf(l, 'c'), out = kinds.map(k => sumOf(l, k[1])), spent = out.reduce((a, b) => a + b, 0); return { inc, out, spent, net: inc - spent }; }, T = line(paid), sg = (v) => (v < 0 ? '−' : '') + rcN(Math.abs(v));
+      C.push({ nav: 'Credits', title: T.net >= 0 ? `You earned ${rcBig(T.inc)} credits, spent ${rcBig(T.spent)} and kept ${rcBig(T.net)}.` : `You earned ${rcBig(T.inc)} credits and spent ${rcBig(T.spent)}, ${rcBig(-T.net)} more than you made.`,
+        html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>${year}</th><th>Battles</th><th>Earned</th>${kinds.map(k => `<th>${k[0]}</th>`).join('')}<th>Spent</th><th>Kept</th></tr></thead><tbody>${RC_MONTHS.map((m, i) => { const l = paid.filter(r => new Date(r.dateTimeSort).getMonth() === i); if (!l.length) return ''; const x = line(l); return `<tr><td>${m}</td><td>${rcN(l.length)}</td><td>${rcN(x.inc)}</td>${x.out.map(v => `<td>${rcN(v)}</td>`).join('')}<td>${rcN(x.spent)}</td><td class="main"${x.net < 0 ? ' style="color:var(--loss)"' : ''}>${sg(x.net)}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${rcN(paid.length)}</td><td>${rcN(T.inc)}</td>${T.out.map(v => `<td>${rcN(v)}</td>`).join('')}<td>${rcN(T.spent)}</td><td>${sg(T.net)}</td></tr></tfoot></table></div>
+          <p class="rc-note">Earnings include premium bonuses and mission credits paid with the battle. On average you kept ${sg(T.net / paid.length)} per battle.</p>${cover(paid.length, 'Credits cover')}` });
     }
-    /* last. card */
+    /* last: the card */
     const fl = rcSum(favFull, r => r.rx && r.rx.l), w8 = totalWn8(fav), fb = rcMax(favFull, r => r.damage), fm2 = fav.filter(r => r.rx && r.rx.mk > 0), surv = favFull.filter(r => r.survived === true).length, fk = rcSum(favFull, r => r.rx && r.rx.m);
-    const rows = [['Battles', rcN(fav.length)], ['Wins', rcN(fw.w)], ...(favFull.length ? [['Average assistance', rcN(fa.ast.avg)], ...(fa.blk.n ? [['Average blocked', rcN(fa.blk.avg)]] : []), ['Average kills', fa.kil.avg.toFixed(2)], ['Battles survived', (surv / favFull.length * 100).toFixed(1) + '%'], ['Best damage', rcN(fb.v)]] : []),
-      ...(fl.t ? [['Hours alive', (fl.t / 3600).toFixed(fl.t < 36000 ? 1 : 0)]] : []), ...(fk.t ? [['Distance driven', rcN(fk.t / 1000) + ' km']] : []), ...(fm2.length ? [['Marks of excellence', fm2[fm2.length - 1].rx.mk + '%']] : [])];
-    favCard = `<div class="rc-card"><div class="hd"><b>${escapeHtml(name)}</b><span>${year} recap</span></div><div class="hero">${rcPic(ft.pic, '')}<div class="nm">${escapeHtml(favName)}</div><p>${escapeHtml(ft.line)}</p></div>
-      <div class="three">${rcTile('Win rate', rcWr(fw.wr))}${favFull.length ? rcTile('Average damage', rcN(fa.dmg.avg)) : ''}${w8 ? rcTile(w8.est ? 'WN8 (estimated)' : 'WN8', rcN(w8.v)) : ''}</div><dl>${rows.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl></div>`;
+    const rows = [['Battles', rcN(fav.length)], ['Won', `${rcN(fw.w)} (${rcPct(fw.wr)})`], ...(favFull.length ? [['Damage per battle', rcN(fa.dmg.avg)], ['Assistance per battle', rcN(fa.ast.avg)], ...(fa.blk.n ? [['Blocked per battle', rcN(fa.blk.avg)]] : []), ['Kills per battle', fa.kil.avg.toFixed(2)], ['Battles survived', rcPct(surv / favFull.length * 100)], ['Most damage in a battle', rcN(fb.v)]] : []),
+      ...(w8 ? [[w8.est ? 'WN8 (estimated)' : 'WN8', rcN(w8.v)]] : []), ...(fm2.length ? [['Highest mark of excellence', `${Math.max(...fm2.map(r => r.rx.mk))}%${most(fm2) ? `, ${rcPlural(most(fm2), 'mark')}` : ''}`]] : []), ...(fl.t ? [['Hours alive', (fl.t / 3600).toFixed(fl.t < 36000 ? 1 : 0)]] : []), ...(fk.t ? [['Distance driven', rcN(fk.t / 1000) + ' km']] : [])];
+    card = { nav: 'Your card', only: new Set(fav), title: '', html: `<div class="rc-card"><div class="l"><span>${escapeHtml(name)}'s tank of ${year}</span><h2>${escapeHtml(favName)}</h2><span>${escapeHtml(ft.line.replace(/ · /g, ', '))}</span>${rcPic(ft.pic, '')}</div><div class="r"><table class="rc-table"><tbody>${rows.map(x => `<tr><td>${x[0]}</td><td class="main">${x[1]}</td></tr>`).join('')}</tbody></table></div><div class="f"><canvas></canvas><span>Every day you played it, with wins above the line and losses below</span></div></div>`,
+      draw: (el) => rcDrawDays(el.querySelector('canvas'), rcDays(fav, year), null, false) };
   }
 
   /* 14. Onslaught */
   const of = ons.filter(r => r.hasResult);
   if (ons.length) {
-    const tot = (l) => { const f = l.filter(r => r.hasResult), g = (k) => rcSum(f, r => r[k]); return { n: l.length, wr: rcWinRate(l).wr, d: g('damage'), a: g('damageAssisted'), b: g('damageBlocked') }; }, T = tot(ons), av = (x) => x.avg == null ? '—' : rcN(x.avg);
-    const seasons = rcGroup(ons, r => r.se ? r.se[0] : '').sort((a, b) => a[0] < b[0] ? -1 : 1), label = ([id, l]) => { const s = l[0].se; if (!s) return 'Season not recorded'; const a = new Date(s[2] * 1000), b = new Date(s[3] * 1000); const ya = a.getFullYear(), yb = b.getFullYear(); return `${RC_MONTHS[a.getMonth()]}${ya === yb ? '' : ' ' + ya}–${RC_MONTHS[b.getMonth()]} ${yb}`; };
-    const cell = (x) => `<td>${rcN(x.t)}<small>${av(x)} per battle</small></td>`, row = (n, x, cls) => `<tr class="${cls || ''}"><td>${n}</td><td>${rcN(x.n)}</td><td>${x.wr == null ? '—' : x.wr.toFixed(1) + '%'}</td>${x.d.n ? cell(x.d) + cell(x.a) + cell(x.b) : '<td>—</td><td>—</td><td>—</td>'}</tr>`;
-    S.push(`<h2>Onslaught battles</h2><div class="rc-big">${rcN(ons.length)}</div><p class="rc-sub">${rcWr(T.wr)} won.</p><div class="rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Win rate</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.length > 1 ? seasons.map(s => row(label(s), tot(s[1]))).join('') : ''}${row(seasons.length > 1 ? 'Whole year' : label(seasons[0]), T, 'sum')}</tbody></table></div>
-      ${of.length < ons.length ? `<p class="rc-note">Damage, assistance and blocked cover the ${rcN(of.length)} battles with results in the replay.</p>` : ''}`);
+    const tot = (l) => { const f = l.filter(r => r.hasResult), g = (k) => rcSum(f, r => r[k]); return { n: l.length, wr: rcWinRate(l).wr, d: g('damage'), a: g('damageAssisted'), b: g('damageBlocked') }; }, T = tot(ons);
+    const seasons = rcGroup(ons, r => r.se ? r.se[0] : '').sort((a, b) => a[0] < b[0] ? -1 : 1), label = ([id, l]) => { const s = l[0].se; if (!s) return 'Season not recorded'; const a = new Date(s[2] * 1000), b = new Date(s[3] * 1000), ya = a.getFullYear(), yb = b.getFullYear(); return `${RC_MONTHS[a.getMonth()]}${ya === yb ? '' : ' ' + ya} to ${RC_MONTHS[b.getMonth()]} ${yb}`; };
+    const cell = (x) => x.n ? `<td><span style="color:var(--text)">${rcN(x.t)}</span><small>${rcN(x.avg)} per battle</small></td>` : '<td>–</td>', row = (n, x) => `<tr><td>${n}</td><td>${rcN(x.n)}</td><td>${rcPct(x.wr)}</td>${cell(x.d)}${cell(x.a)}${cell(x.b)}</tr>`, known = seasons.filter(s => s[0]).length;
+    C.push({ nav: 'Onslaught', tape: 'ons', title: `You played ${rcPlural(ons.length, 'Onslaught battle')}${known > 1 ? ` over ${known} seasons` : ''}${T.wr == null ? '' : ` and won ${rcPct(T.wr)}`}.`,
+      html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Won</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.map(s => row(label(s), tot(s[1]))).join('')}</tbody>${seasons.length > 1 ? `<tfoot>${row('Whole year', T)}</tfoot>` : ''}</table></div>${of.length < ons.length ? `<p class="rc-note">Damage, assistance and blocked cover the ${rcN(of.length)} battles with results in the replay.</p>` : ''}` });
     /* 15. best rank */
     const rk = of.filter(r => r.c7 && r.c7[2] && !r.c7[4]);
     if (rk.length) {
-      const best = rk.reduce((a, r) => !a || r.c7[2] < a.c7[2] || (r.c7[2] === a.c7[2] && (r.c7[3] < a.c7[3] || (r.c7[3] === a.c7[3] && r.c7[0] > a.c7[0]))) ? r : a, null), peak = rcMax(rk, r => Math.max(r.c7[0], r.c7[0] + r.c7[1])), vals = rk.map(r => r.c7[0]);
-      const lo = Math.floor(Math.min(...vals) / 500) * 500, hi = Math.ceil(Math.max(...vals) / 500) * 500 || 500, step = hi - lo > 2500 ? 1000 : 500, lines = []; for (let v = lo; v <= hi; v += step) lines.push([v, rcN(v)]);
-      const title = (r) => (RC_RANKS[r.c7[2]] || '?') + (r.c7[2] > 1 && RC_DIVS[r.c7[3]] ? ' ' + RC_DIVS[r.c7[3]] : '');
-      S.push(`<h2>Your highest Onslaught rank</h2><div class="rc-big mid">${title(best)}</div><p class="rc-sub">You first played at this rank on ${rcDay(rk.find(r => title(r) === title(best)).dateTimeSort)}. Your highest rating was <b>${rcN(peak.v)}</b>, on ${rcDay(peak.r.dateTimeSort)}.</p>
-        <div class="rc-ranks">${[6, 5, 4, 3, 2, 1].map((k, i) => `<div class="${k === best.c7[2] ? 'top' : k > best.c7[2] ? 'got' : ''}">${RC_RANKS[k]}<i style="height:${10 + i * 9}px"></i></div>`).join('')}</div>
-        ${rk.length > 1 ? rcLine(rcGroup(rk, r => r.se ? r.se[0] : '').map(s => ({ name: label(s), pts: s[1].map(r => ({ v: r.c7[0], tip: `${rcDay(r.dateTimeSort, true)}: ${rcN(r.c7[0])}, ${title(r)} (${label(s)})` })) })), { min: lo, max: hi, lines, label: 'Onslaught rating, battle by battle' }) : ''}
-        <p class="rc-note">Replays store the rank you had when the battle started, so a rank reached in the last battle of a season only shows in the rating.</p>`);
+      const title = (r) => (RC_RANKS[r.c7[2]] || '?') + (r.c7[2] > 1 && RC_DIVS[r.c7[3]] ? ' ' + RC_DIVS[r.c7[3]] : ''), best = rk.reduce((a, r) => !a || r.c7[2] < a.c7[2] || (r.c7[2] === a.c7[2] && r.c7[3] < a.c7[3]) ? r : a, null), peak = rcMax(rk, r => Math.max(r.c7[0], r.c7[0] + r.c7[1]));
+      const vals = rk.map(r => r.c7[0]), lo = Math.min(...vals), hi = Math.max(...vals), floor = new Map(); for (const r of rk) { const k = title(r); floor.set(k, Math.min(floor.get(k) ?? Infinity, r.c7[0])); }
+      const lines = []; for (const [k, v] of [...floor].sort((a, b) => b[1] - a[1])) if (!lines.length || lines[lines.length - 1][0] - v > (hi - lo) * .065) lines.push([v, k]);
+      C.push({ nav: 'Onslaught rank', tape: 'ons', mark: [[peak.r.dateTimeSort, peak.r.dateTimeSort]], title: `Your highest Onslaught rank was ${title(best)}.`,
+        html: `<p>You first played a battle at this rank on ${rcDay(best.dateTimeSort)}. Your highest rating was <b>${rcN(peak.v)}</b>, on ${rcDay(peak.r.dateTimeSort)}.</p>
+          ${rk.length > 1 ? `<div class="rc-draw">${rcLine(rcGroup(rk, r => r.se ? r.se[0] : '').map(s => ({ name: label(s), pts: s[1].map(r => ({ v: r.c7[0], tip: `${rcDay(r.dateTimeSort)}\n${title(r)}, rating ${rcN(r.c7[0])}` })) })), { min: lo - (hi - lo) * .04, max: hi + (hi - lo) * .04, lines, left: 96, label: 'Onslaught rating, battle by battle' })}</div>` : ''}
+          <p class="rc-note">The line is your rating, battle by battle. Rank names stand at the lowest rating you held that rank with. Replays store the rank from before the battle, so one reached in the last battle of a season only shows in the rating.</p>` });
     }
   }
-  if (favCard) S.push(favCard);
-  return S;
+  if (card) C.push(card);
+  return C;
 }
 
-/* ---------- showing them ---------- */
-let rcSlides = [], rcAt = 0, rcBackTo = null;
-function openRecap(slides, who){
-  rcSlides = slides; rcBackTo = document.activeElement; $('rcWho').textContent = who;
-  $('rcSteps').innerHTML = slides.map((s, i) => `<button data-i="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
-  $('recap').classList.add('show'); document.body.classList.add('recap-open'); showRecapSlide(0); $('recap').focus();
+/* ---------- the tape ---------- */
+const rcDayNo = (t, year) => Math.round((new Date(new Date(t).getFullYear(), new Date(t).getMonth(), new Date(t).getDate()) - new Date(year, 0, 1)) / 86400000);
+function rcDays(list, year){ const n = rcDayNo(new Date(year, 11, 31), year) + 1, days = Array.from({ length: n }, () => ({ w: 0, l: 0, u: 0, dmg: 0, f: 0 })); days.year = year; for (const r of list) { const d = days[rcDayNo(r.dateTimeSort, year)]; if (!d) continue; const o = rcOutcome(r); d[o === 'win' ? 'w' : o === 'loss' ? 'l' : 'u']++; if (r.hasResult) { d.dmg += r.damage; d.f++; } } return days; }
+function rcDrawDays(c, days, marks, labels = true){
+  const [g, W, H] = rcCanvas(c), top = labels ? 15 : 2, bot = labels ? 17 : 2, most = Math.max(1, ...days.map(d => d.w), ...days.map(d => d.l)), mid = top + (H - top - bot) / 2, unit = (H - top - bot) / 2 / most, cw = W / days.length, lit = marks && new Set(marks.flatMap(([a, b]) => { const o = []; for (let i = rcDayNo(a, days.year); i <= rcDayNo(b, days.year); i++) o.push(i); return o; }));
+  const win = rcCss('--win'), loss = rcCss('--loss'), faint = rcCss('--text-faint'), line = rcCss('--line');
+  g.fillStyle = line; g.fillRect(0, mid - .5, W, 1);
+  days.forEach((d, i) => { const x = i * cw, w = Math.max(1, cw - (cw > 2.4 ? .8 : 0)); g.globalAlpha = lit && !lit.has(i) ? .38 : 1; if (d.w) { g.fillStyle = win; g.fillRect(x, mid - 1 - d.w * unit, w, d.w * unit); } if (d.l) { g.fillStyle = loss; g.fillRect(x, mid + 1, w, d.l * unit); } if (d.u && !d.w && !d.l) { g.fillStyle = faint; g.fillRect(x, mid - 1.5, w, 3); } });
+  g.globalAlpha = 1;
+  if (labels) { g.font = "12px 'Inter',sans-serif"; g.textAlign = 'left'; for (let m = 0; m < 12; m++) { const x = rcDayNo(new Date(days.year, m, 1), days.year) * cw; g.fillStyle = line; g.fillRect(x, H - bot + 3, 1, bot - 4); g.fillStyle = rcCss('--text-dim'); if (W > 420 || m % 2 === 0) g.fillText(RC_MONTHS[m], x + 5, H - 3); } }
 }
-function closeRecap(){ $('recap').classList.remove('show'); document.body.classList.remove('recap-open'); $('rcStage').innerHTML = ''; if (rcBackTo) rcBackTo.focus(); }
-function showRecapSlide(i){
-  rcAt = Math.max(0, Math.min(rcSlides.length - 1, i));
-  $('rcStage').innerHTML = `<div class="rc-slide">${rcSlides[rcAt]}</div>`; $('rcStage').scrollTop = 0;
-  document.querySelectorAll('#rcSteps button').forEach((b, k) => { b.className = k === rcAt ? 'on' : k < rcAt ? 'past' : ''; });
-  $('rcCount').textContent = `${rcAt + 1} of ${rcSlides.length}`; $('rcBack').disabled = rcAt === 0; $('rcNext').textContent = rcAt === rcSlides.length - 1 ? 'Finish' : 'Next ›';
-  const box = $('rcStage').querySelector('.rc-chart'); if (box) wireRecapChart(box);
+
+/* ---------- showing it ---------- */
+const RC_ICONS = { play: '<svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>', pause: '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>' };
+let rcChapters = [], rcAt = 0, rcBackTo = null, rcTimer = 0, rcTapes = {};
+function rcTip(text, e){ const t = $('rcTip'); if (!text) { t.style.display = 'none'; return; } t.textContent = text; t.style.display = 'block'; t.style.left = Math.min(innerWidth - t.offsetWidth - 8, Math.max(8, e.clientX - t.offsetWidth / 2)) + 'px'; t.style.top = Math.max(8, e.clientY - t.offsetHeight - 14) + 'px'; }
+function openRecap(chapters, name, year, all){
+  rcChapters = chapters; rcBackTo = document.activeElement; $('rcWho').textContent = `${name}, ${year}`;
+  rcTapes = { rnd: rcDays(all.filter(isRandomBattle), year), ons: rcDays(all.filter(isOnslaught), year) };
+  $('rcNav').innerHTML = chapters.map((c, i) => `<button data-i="${i}">${c.nav}</button>`).join('');
+  $('recap').classList.add('show'); document.body.classList.add('recap-open'); rcPause(); showChapter(0); $('recap').focus();
 }
-function wireRecapChart(box){
-  const pts = JSON.parse(box.dataset.pts), svg = box.querySelector('svg'), tip = box.querySelector('.rc-tip'), cur = svg.querySelector('.cur'), dot = svg.querySelector('.dot');
-  svg.addEventListener('pointermove', (e) => {
-    const b = svg.getBoundingClientRect(), k = 1000 / b.width, x = (e.clientX - b.left) * k; let p = pts[0]; for (const q of pts) if (Math.abs(q[0] - x) < Math.abs(p[0] - x)) p = q;
-    cur.setAttribute('x1', p[0]); cur.setAttribute('x2', p[0]); dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); cur.style.display = dot.style.display = '';
-    tip.textContent = p[2]; tip.style.display = 'block'; const o = box.getBoundingClientRect(), left = p[0] / k + b.left - o.left; tip.style.left = Math.min(o.width - tip.offsetWidth - 6, Math.max(6, left - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(2, p[1] / k + b.top - o.top - tip.offsetHeight - 12) + 'px';
-  });
-  svg.addEventListener('pointerleave', () => { cur.style.display = dot.style.display = 'none'; tip.style.display = 'none'; });
+function closeRecap(){ rcPause(); rcTip(); $('recap').classList.remove('show'); document.body.classList.remove('recap-open'); $('rcStage').innerHTML = ''; if (rcBackTo) rcBackTo.focus(); }
+function showChapter(i){
+  rcAt = Math.max(0, Math.min(rcChapters.length - 1, i)); const c = rcChapters[rcAt], st = $('rcStage'); rcTip();
+  st.innerHTML = `<div class="rc-page">${c.title ? `<h2>${c.title}</h2>` : ''}${c.html}</div>`; st.scrollTop = 0;
+  document.querySelectorAll('#rcNav button').forEach((b, k) => { b.classList.toggle('on', k === rcAt); if (k === rcAt) { b.setAttribute('aria-current', 'step'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current'); });
+  $('rcBack').disabled = rcAt === 0; $('rcNext').disabled = rcAt === rcChapters.length - 1;
+  drawChapter(); const svg = st.querySelector('.rc-line'); if (svg) wireRecapLine(svg);
+  if (rcTimer) rcPlay();
 }
-let rcWheelAt = 0;
-$('rcStage').addEventListener('wheel', (e) => {                  // scrolling past the end of a slide moves on
-  const st = $('rcStage'), down = e.deltaY > 0, edge = down ? st.scrollTop + st.clientHeight >= st.scrollHeight - 2 : st.scrollTop <= 1;
-  if (!edge || Math.abs(e.deltaY) < 12) { if (!edge) rcWheelAt = Date.now() - 400; return; }
-  if (Date.now() - rcWheelAt < 800) return;
-  const to = rcAt + (down ? 1 : -1); if (to < 0 || to >= rcSlides.length) return;
-  rcWheelAt = Date.now(); showRecapSlide(to);
-}, { passive: true });
-const recapNext = () => rcAt === rcSlides.length - 1 ? closeRecap() : showRecapSlide(rcAt + 1);
+function drawChapter(){
+  const c = rcChapters[rcAt]; if (!c) return; if (c.draw) c.draw($('rcStage'));
+  const days = rcTapes[c.tape || 'rnd'], h = $('rcHead'), m = c.mark && c.mark[c.mark.length - 1]; rcDrawDays($('rcTape'), days, c.mark);
+  // The playhead stands at the moment the chapter is about
+  h.classList.toggle('on', !!m);
+  if (m) { const x = (rcDayNo(m[1], days.year) + .5) / days.length, d = [...new Set(m.map(t => rcDay(t, true)))].join(' to '); h.style.left = x * 100 + '%'; h.classList.toggle('l', x < .06); h.classList.toggle('r', x > .94); h.firstElementChild.textContent = d; }
+}
+function wireRecapLine(svg){
+  const pts = JSON.parse(svg.dataset.pts), dot = svg.querySelector('.dot');
+  svg.addEventListener('pointermove', (e) => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * 1000 / b.width; let p = pts[0]; for (const q of pts) if (Math.abs(q[0] - x) < Math.abs(p[0] - x)) p = q; dot.setAttribute('cx', p[0]); dot.setAttribute('cy', p[1]); dot.style.display = ''; rcTip(p[2], { clientX: b.left + p[0] * b.width / 1000, clientY: b.top + p[1] * b.width / 1000 }); });
+  svg.addEventListener('pointerleave', () => { dot.style.display = 'none'; rcTip(); });
+}
+// Playing moves through the chapters by itself and stops at the last one
+function rcPlay(){ clearTimeout(rcTimer); rcTimer = setTimeout(() => { if (rcAt < rcChapters.length - 1) showChapter(rcAt + 1); else rcPause(); }, 9000); $('rcPlay').innerHTML = RC_ICONS.pause; $('rcPlay').setAttribute('aria-label', 'Pause'); $('rcPlay').title = 'Pause (space)'; }
+function rcPause(){ clearTimeout(rcTimer); rcTimer = 0; $('rcPlay').innerHTML = RC_ICONS.play; $('rcPlay').setAttribute('aria-label', 'Play'); $('rcPlay').title = 'Play (space)'; }
+const rcToggle = () => { if (rcTimer) return rcPause(); if (rcAt === rcChapters.length - 1) showChapter(0); rcPlay(); };
 $('recapBtn').addEventListener('click', startRecap);
 $('recapName').addEventListener('input', debounce(() => { $('recapMsg').textContent = ''; updateRecapControls(); }, 150));
 $('recapName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { updateRecapControls(); startRecap(); } });
-$('rcClose').addEventListener('click', closeRecap); $('rcBack').addEventListener('click', () => showRecapSlide(rcAt - 1)); $('rcNext').addEventListener('click', recapNext);
-$('rcSteps').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showRecapSlide(Number(b.dataset.i)); });
+$('rcClose').addEventListener('click', closeRecap); $('rcPlay').addEventListener('click', rcToggle);
+$('rcBack').addEventListener('click', () => showChapter(rcAt - 1)); $('rcNext').addEventListener('click', () => showChapter(rcAt + 1));
+$('rcNav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { showChapter(Number(b.dataset.i)); if (e.detail) $('recap').focus(); } });     // after a mouse click, space plays again
+$('rcStage').addEventListener('click', (e) => { const b = e.target.closest('[data-watch]'); if (b) { rcPause(); $('recap').focus(); openReplay(b.dataset.watch); } });
+$('rcStage').addEventListener('pointermove', (e) => { if (e.target.closest('canvas,.rc-line')) return; const t = e.target.closest('[data-tip]'); rcTip(t && t.dataset.tip, e); });
+$('rcStage').addEventListener('pointerleave', () => rcTip());
+$('rcStrip').addEventListener('pointermove', (e) => { const b = $('rcTape').getBoundingClientRect(), days = rcTapes[rcChapters[rcAt].tape || 'rnd'], i = Math.max(0, Math.min(days.length - 1, Math.floor((e.clientX - b.left) / b.width * days.length))), d = days[i], n = d.w + d.l + d.u; rcTip(`${rcDay(new Date(days.year, 0, 1 + i))}\n${n ? `${rcPlural(n, 'battle')}: ${d.w} won, ${d.l} lost${d.u ? `, ${d.u} not known` : ''}${d.f ? `\n${rcN(d.dmg / d.f)} damage per battle` : ''}` : 'No battles'}`, e); });
+$('rcStrip').addEventListener('pointerleave', () => rcTip());
+window.addEventListener('resize', debounce(() => { if ($('recap').classList.contains('show')) drawChapter(); }, 150));
 document.addEventListener('keydown', (e) => {
-  if (!$('recap').classList.contains('show')) return;
+  if (!$('recap').classList.contains('show') || rp.open || emu.open) return;      // a battle opened from here has its own keys
   const onButton = e.target.closest && e.target.closest('#recap button');
   if (e.key === 'Escape') closeRecap();
-  else if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !onButton)) recapNext();
-  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') showRecapSlide(rcAt - 1);
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') showChapter(rcAt + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') showChapter(rcAt - 1);
+  else if (e.key === ' ' && !onButton) rcToggle();
   else if (e.key === 'Tab') {                                    // keep Tab inside the recap
     const f = [...$('recap').querySelectorAll('button:not(:disabled)')], a = document.activeElement;
     if (e.shiftKey ? a === f[0] || a === $('recap') : a === f[f.length - 1]) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
@@ -5950,7 +6067,7 @@ async function replayFile(rec){
 /* ---------- reading many replays at once ---------- */
 // The same reader as on the page, running in background threads
 function parseWorker(){
-  const fns = [num, readHead, parseReplayFile, parseReplayDateTime, recapFields, onslaughtSeason, resolveMedals, resolveMasteryMedal, prettifyMedalKey, getMedalDisplayName, getTieredMedalName, buildDetail, findPickedTank, piWords, getBlowfish, decryptReplay, inflate, unpickle, readAnnouncements, tankById, tankFromDescr, isWargaming, prettyVehicleName, prettyMapName, fileMapName, prettyModeName];
+  const fns = [num, isTestServer, readHead, parseReplayFile, parseReplayDateTime, recapFields, onslaughtSeason, resolveMedals, resolveMasteryMedal, prettifyMedalKey, getMedalDisplayName, getTieredMedalName, buildDetail, findPickedTank, piWords, getBlowfish, decryptReplay, inflate, unpickle, readAnnouncements, tankById, tankFromDescr, isWargaming, prettyVehicleName, prettyMapName, fileMapName, prettyModeName];
   const vals = { HEAD_BYTES, REPLAY_KEY, TANK_IDS, MEDAL_ID_TO_KEY, MEDAL_TIERED_KEYS, MEDAL_ICON_PLAIN, MEDAL_NAME_OVERRIDES, MEDAL_TIER_NAME_OVERRIDES, MEDAL_ICON_BASE, MAP_DISPLAY_NAMES, MODE_NAMES };
   const src = Object.entries(vals).map(([k, v]) => `const ${k}=${JSON.stringify(v)};`).join('') +
     `const MEDAL_ICON_PLAIN_SET=new Set(MEDAL_ICON_PLAIN),utf8=new TextDecoder('utf-8'),isOnslaught=${isOnslaught},titleCase=${titleCase};var gameTiers=${JSON.stringify(gameTiers)},gameMaps=null,blowfishTables=null,tankTables=null;${fns.map(f => f.toString()).join('\n')}
