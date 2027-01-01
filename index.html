@@ -209,6 +209,56 @@
   .chip button{background:none;border:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 4px;}
   .row-count{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-faint);margin-left:auto;}
 
+  /* ---- Onslaught tab ---- */
+  .ons-only{display:none !important;} .ons-on .ons-only{display:block !important;} .ons-on .grp.ons-only{display:flex !important;}
+  .ons-on :is(#modeGrp,#ratingWrap,#minBattlesWrap,#altModesWrap,#timeSeg,#timeCustom,#summaryCards){display:none !important;}
+  .ons-on .tabs{margin-top:18px;}
+  #seasonFilter{max-width:min(420px,70vw);}
+  .ons-stage{position:relative;overflow:hidden;border:1px solid var(--line);border-bottom:none;padding:20px 24px 24px;
+background:var(--panel);}
+  .ons-stage::before{content:'';position:absolute;inset:0 0 120px;pointer-events:none;
+    background:radial-gradient(60% 34% at 50% 92%,color-mix(in srgb,var(--brass) 13%,transparent),transparent 72%),
+      conic-gradient(from 171deg at 50% -46%,transparent 0 2deg,color-mix(in srgb,var(--brass) 17%,transparent) 8deg 10deg,transparent 16deg 360deg),
+      conic-gradient(from 152deg at 22% -40%,transparent 0 3deg,color-mix(in srgb,var(--olive) 28%,transparent) 8deg,transparent 15deg 360deg),
+      conic-gradient(from 193deg at 78% -40%,transparent 0 3deg,color-mix(in srgb,var(--olive) 28%,transparent) 8deg,transparent 15deg 360deg);
+    -webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);}
+  .ons-stage header{position:relative;z-index:1;}
+  .ons-stage h2{font-family:'Oswald',sans-serif;font-weight:600;font-size:34px;line-height:1.1;margin:0;}
+  .ons-stage header p{margin:4px 0 0;color:var(--text-dim);font-size:13.5px;}
+  .ons-podium{position:relative;list-style:none;margin:-34px auto 0;padding:0;max-width:1420px;display:grid;grid-template-columns:1fr 1.240fr 1fr;align-items:end;gap:0 3px;}
+  .ons-podium li{grid-row:1;min-width:0;} .ons-podium .p1{grid-column:2;} .ons-podium .p2{grid-column:1;} .ons-podium .p3{grid-column:3;}
+  .ons-podium .pic{display:flex;justify-content:center;align-items:flex-end;height:clamp(150px,17vw,262px);margin-bottom:-26px;position:relative;z-index:1;pointer-events:none;}
+  .ons-podium .p1 .pic{height:clamp(190px,22.500vw,346px);margin-bottom:-36px;}
+  .ons-podium .pic img{max-width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 20px 16px rgba(0,0,0,.5));}
+  .ons-podium .pic:empty{height:46px !important;} .ons-podium:not(:has(img)){margin-top:0;}
+  .plinth{background:linear-gradient(180deg,color-mix(in srgb,var(--panel-2) 88%,var(--text) 12%),var(--panel-2) 34%,var(--panel));border-top:2px solid var(--line);padding:38px 18px 18px;text-align:center;}
+  .p1 .plinth{border-top-color:var(--brass);padding:48px 20px 44px;}
+  .plinth h3{font-family:'Oswald',sans-serif;font-weight:500;font-size:19px;margin:0;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;} .p1 .plinth h3{font-size:25px;}
+  .plinth h3 .t{display:inline-flex;align-items:center;gap:5px;color:var(--text-dim);font-size:.8em;} .plinth h3 svg{width:.95em;height:.95em;fill:currentColor;}
+  .plinth .n{margin:6px 0 14px;color:var(--text-dim);font-size:13px;} .plinth .n b{font-family:'Oswald',sans-serif;font-weight:600;font-size:30px;color:var(--text);margin-right:3px;} .p1 .plinth .n b{font-size:46px;color:var(--brass);line-height:1.1;}
+  .plinth dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0 auto;max-width:390px;} .plinth dt{font-size:12px;color:var(--text-dim);} .plinth dd{margin:2px 0 0;font-family:'Oswald',sans-serif;font-size:19px;} .p1 .plinth dd{font-size:23px;}
+  .ons-stage .win,.ons-prog .win{color:var(--win);} .ons-stage .loss,.ons-prog .loss{color:var(--loss);} .ons-stage .brass{color:var(--brass);}
+  .ons-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px;position:relative;}
+  .ons-tile{background:var(--panel-2);padding:14px 18px;display:flex;align-items:center;gap:14px;min-width:0;} .ons-tile span{display:block;} .ons-tile>div{min-width:0;}
+  .ons-tile .k{font-size:13px;color:var(--text-dim);} .ons-tile .v{font-family:'Oswald',sans-serif;font-weight:600;font-size:32px;line-height:1.200;} .ons-tile .s{font-size:12.5px;color:var(--text-dim);}
+  .ons-badge{width:46px;height:54px;flex:none;} .ons-badge .b{fill:var(--rc);} .ons-badge .i{fill:color-mix(in srgb,var(--rc) 28%,var(--bg));} .ons-badge text{font-family:'Oswald',sans-serif;font-weight:600;font-size:21px;fill:color-mix(in srgb,var(--rc) 65%,#fff);} .ons-badge .s{fill:color-mix(in srgb,var(--rc) 65%,#fff);}
+  .ons-prog{background:var(--panel);border:1px solid var(--line);border-bottom:none;padding:22px 24px 24px;}
+  .ons-prog header{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px;} .ons-prog h3{font-family:'Oswald',sans-serif;font-weight:500;font-size:22px;margin:0;} .ons-prog header p{margin:0;flex:1 0 100%;font-size:13px;color:var(--text-dim);}
+  .ons-seg{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;} .ons-seg button{background:none;border:none;border-right:1px solid var(--line);color:var(--text-dim);font:500 13px 'Inter',sans-serif;padding:7px 13px;cursor:pointer;} .ons-seg button:last-child{border-right:none;} .ons-seg button:hover{color:var(--text);} .ons-seg button.on{background:color-mix(in srgb,var(--brass) 16%,transparent);color:var(--brass);} .ons-seg button:focus-visible{outline-offset:-2px;}
+  .ons-chart{position:relative;} .ons-chart svg{display:block;cursor:pointer;touch-action:pan-y;} .ons-chart text{font:11.5px 'Inter',sans-serif;fill:var(--text-dim);font-variant-numeric:tabular-nums;} .ons-chart text.strong{fill:var(--text);font-weight:600;}
+  .ons-chart .cross{pointer-events:none;} .ons-chart .cross line{stroke:var(--text-dim);} .ons-chart .cross circle{fill:var(--brass);stroke:var(--panel);stroke-width:2;}
+  .ons-chart .flag line{stroke:var(--rc);stroke-width:1.500;} .ons-chart .flag circle{fill:var(--rc);stroke:var(--panel);stroke-width:2;} .ons-chart .flag rect{fill:var(--panel-2);stroke:var(--rc);} .ons-chart .flag text{fill:var(--text);font-size:12.5px;font-weight:600;}
+  .ons-tip{position:absolute;pointer-events:none;background:var(--panel-2);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);padding:10px 13px;font-size:12.5px;max-width:260px;min-width:170px;z-index:3;} .ons-tip>*{display:block;} .ons-tip .h{font:600 20px/1.200 'Oswald',sans-serif;} .ons-tip .h span,.ons-tip .h small{font-size:15px;} .ons-tip .h small{font-weight:400;} .ons-tip .rk{border-left:3px solid var(--rc);padding-left:7px;margin:3px 0 5px;font-weight:600;} .ons-tip dl{margin:6px 0;} .ons-tip dl div{display:flex;justify-content:space-between;gap:14px;} .ons-tip dt{color:var(--text-dim);} .ons-tip dd{margin:0;} .ons-tip small{color:var(--text-dim);font-size:11.5px;}
+  .ons-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 34px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px;} .ons-facts h4{font-family:'Oswald',sans-serif;font-weight:500;font-size:16px;margin:0 0 8px;} .ons-facts dl{margin:0;}
+  .ons-facts dl div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;} .ons-facts dt{color:var(--text-dim);} .ons-facts dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;} .ons-facts dd small{display:block;font-weight:400;font-size:12px;color:var(--text-dim);}
+  .ons-facts .scroll{max-height:330px;overflow:auto;} .ons-facts table{font-size:13px;} .ons-facts thead th{background:var(--panel);font:500 12px 'Inter',sans-serif;letter-spacing:0;text-transform:none;padding:0 0 6px 10px;text-align:right;cursor:default;color:var(--text-dim);} .ons-facts tbody td{font:13px 'Inter',sans-serif;padding:6px 0 6px 10px;text-align:right;font-variant-numeric:tabular-nums;} .ons-facts tbody td:first-child{padding-left:0;text-align:left;white-space:normal;}
+  .ons-none{margin:0;padding:26px 24px;background:var(--panel);border:1px solid var(--line);border-bottom:none;color:var(--text-dim);font-size:14px;} .ons-chart .ons-none{border:none;padding:26px 0;}
+  td .ons-now{color:var(--text-faint);margin-left:9px;} td .win{color:var(--win);} td .loss{color:var(--loss);}
+  @media (max-width:1180px){ .ons-facts{grid-template-columns:repeat(2,minmax(0,1fr));} .ons-tiles{grid-template-columns:repeat(2,1fr);} .ons-podium{margin-top:0;} .ons-stage::before{bottom:45%;} }
+  @media (max-width:720px){ .ons-stage,.ons-prog{padding-left:14px;padding-right:14px;} .ons-stage h2{font-size:27px;} .ons-podium{grid-template-columns:1fr;gap:16px;margin-top:10px;} .ons-podium li,.ons-podium .p1,.ons-podium .p2,.ons-podium .p3{grid-column:1;grid-row:auto;} .ons-podium .pic,.ons-podium .p1 .pic{height:170px;} .plinth,.p1 .plinth{padding:34px 14px 16px;} .ons-facts{grid-template-columns:1fr;} .ons-tile{padding:12px;} .ons-tile .v{font-size:25px;} .ons-badge{width:36px;height:42px;} }
+  @media (max-width:430px){ .ons-tiles{grid-template-columns:1fr;} }
+
+
   /* ---- Table ---- */
   .table-wrap{
     background:var(--panel);border:1px solid var(--line);border-top:none;
@@ -664,7 +714,11 @@
         <input type="number" id="assumedWrInput" value="58.5" min="0" max="100" step="0.1" title="Your account win rate (0–100)">
         <span>%</span>
       </div>
-      <div class="grp">
+      <div class="grp ons-only">
+        <span class="ctl-label">Season</span>
+        <select id="seasonFilter" aria-label="Onslaught season"></select>
+      </div>
+      <div class="grp" id="modeGrp">
         <span class="ctl-label">Mode</span>
         <select id="modeFilter"><option value="ALL">All Modes</option></select>
       </div>
@@ -688,7 +742,9 @@
       <button class="tab" data-tab="vehicle" data-name="Tanks">Tanks</button>
       <button class="tab" data-tab="mode" data-name="Modes">Modes</button>
       <button class="tab" data-tab="all" data-name="All Replays">All Replays</button>
+      <button class="tab" data-tab="ons" data-name="Onslaught">Onslaught</button>
     </div>
+    <div class="ons-only" id="onsHome"></div>
     <div class="toolbar">
       <input class="search" id="searchBox" placeholder="Filter by map, tank, or file name…">
       <input class="search" id="medalSearchBox" placeholder="Filter by medal (e.g. Kolobanov, Ace Tanker)…" style="display:none;">
@@ -969,10 +1025,11 @@ function resolveMasteryMedal(masteryValue) {
 /* ============================= PARSING ============================= */
 
 // Bump this whenever parsing logic changes, so saved results get re-parsed.
-const PARSER_VERSION = 9;
+const PARSER_VERSION = 10;
 // Older saved results are still shown, and each replay is read again on the next folder scan.
 const isOnslaught = (r) => r.modeRaw === 'comp7' || /onslaught/i.test(r.fileName || '');
-const isOutdated = (r) => r.parserVersion !== PARSER_VERSION;
+// Version 10 only added Onslaught prestige, so other battles saved by version 9 are still good.
+const isOutdated = (r) => r.parserVersion !== PARSER_VERSION && !(r.parserVersion === 9 && !isOnslaught(r));
 // Replays are: magic(4) + blockCount(4) + [len(4) + JSON]... followed by
 // megabytes of compressed battle packets we don't need. So only the start of
 // the file is read - this is the big speed-up over reading whole files.
@@ -1330,7 +1387,7 @@ function fileCacheKey(f){ return (f.webkitRelativePath || f.relPath || f.name) +
 let allRecords = [];
 let savedEntries = new Map();   // cacheKey -> record or {skip:true}
 let currentTab = 'map';
-let sortState = { map: {key:'battles', dir:-1}, vehicle: {key:'battles', dir:-1}, mode: {key:'battles', dir:-1}, all: {key:'dateTime', dir:-1} };
+let sortState = { map: {key:'battles', dir:-1}, vehicle: {key:'battles', dir:-1}, mode: {key:'battles', dir:-1}, all: {key:'dateTime', dir:-1}, ons: {key:'dateTime', dir:-1} };
 let searchTerm = '';
 let medalSearchTerm = '';
 let modeFilterValue = 'ALL';
@@ -1367,7 +1424,7 @@ function savePrefs(){
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify({
       remember: rememberToggle.checked, assumedWr: assumedWrInput.value,
-      countIncompletes: countIncompletesToggle.checked, pageSize, minBattles, altModes, timePreset, customFrom, customTo, rating: ratingChoice || undefined,
+      countIncompletes: countIncompletesToggle.checked, pageSize, minBattles, altModes, timePreset, customFrom, customTo, rating: ratingChoice || undefined, onsSeason: onsPick || undefined,
     }));
   } catch (e) {}
 }
@@ -1452,7 +1509,7 @@ showTimePreset();
 $('altModes').addEventListener('change', () => { altModes = $('altModes').checked; savePrefs(); renderTable(); });
 function switchTab(tab){
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
-  currentTab = tab;
+  currentTab = tab; resultsEl.classList.toggle('ons-on', tab === 'ons');
   medalSearchBox.style.display = (tab === 'all') ? '' : 'none';
   $('altModesWrap').style.display = (tab === 'map') ? '' : 'none';
   $('minBattlesWrap').style.display = (tab === 'all') ? 'none' : '';
@@ -1851,7 +1908,7 @@ const restored = (async function restoreSaved(){
   const when = meta && meta.savedAt ? new Date(meta.savedAt).toLocaleString() : 'an earlier visit';
   cacheBanner.innerHTML = `<span>Showing <b>${records.length.toLocaleString()}</b> replays saved from your last scan (${escapeHtml(when)}). ` +
     `Only new files are read when you look for new battles.` +
-    (records.some(isOutdated) ? ' <b>This time all replays are read once more</b>, to add the battle stats.' : '') + '</span>';
+    (records.some(r => r.parserVersion < 9) ? ' <b>This time all replays are read once more</b>, to add the battle stats.' : records.some(isOutdated) ? ' <b>This time your Onslaught battles are read once more</b>, to add their prestige.' : '') + '</span>';
   cacheBanner.classList.add('show');
   fileStatus.textContent = 'Loaded from saved results';
 })();
@@ -1964,7 +2021,7 @@ function updateTabCounts(){
     map: new Set(recs.map(r => r.mapDisplay)).size,
     vehicle: new Set(recs.map(r => r.vehicleDisplay)).size,
     mode: new Set(recs.map(r => r.modeDisplay)).size,
-    all: recs.length,
+    all: recs.length, ons: onsSeasons().reduce((n, s) => n + s.list.length, 0),
   };
   document.querySelectorAll('.tab').forEach(t => {
     t.innerHTML = escapeHtml(t.dataset.name) + `<span class="cnt">${counts[t.dataset.tab].toLocaleString()}</span>`;
@@ -1972,6 +2029,7 @@ function updateTabCounts(){
 }
 
 function renderSummary(){
+  if (currentTab === 'ons') return renderOnslaught();
   const records = getFilteredRecords();
   const total = records.length;
   let wins = 0, losses = 0, draws = 0, incompletes = 0, n = 0, dmg = 0, xp = 0, kills = 0, assist = 0, surv = 0;
@@ -2049,9 +2107,24 @@ const COLUMN_SETS = {
     {key:'survived', label:'Survived', type:'survived'},
     {key:'medals', label:'Medals', type:'medals'},
     {key:'fileName', label:'File', type:'file'},
+  ],
+  ons: [
+    {key:'dateTime', label:'Date', type:'datestr'},
+    {key:'mapDisplay', label:'Map', type:'text'},
+    {key:'vehicleDisplay', label:'Tank', type:'text'},
+    {key:'outcome', label:'Result', type:'outcome'},
+    {key:'points', label:'Points', type:'onspoints', w:130},
+    {key:'prestige', label:'Prestige', type:'prestige', w:96},
+    {key:'damage', label:'Damage', type:'num'},
+    {key:'damageAssisted', label:'Assisted', type:'num'},
+    {key:'damageBlocked', label:'Blocked', type:'num'},
+    {key:'kills', label:'Kills', type:'num'},
+    {key:'xp', label:'Base XP', type:'num'},
+    {key:'survived', label:'Survived', type:'survived'},
+    {key:'fileName', label:'File', type:'file'},
   ]
 };
-const RIGHT_TYPES = new Set(['num','dec1','rating']);
+const RIGHT_TYPES = new Set(['num','dec1','rating','onspoints','prestige']);
 const colLabel = (c) => c.type === 'rating' ? ratingName() : c.label;
 
 function getFilteredData(){
@@ -2072,8 +2145,8 @@ function getFilteredData(){
   }
   if (currentTab === 'mode')    { let d = enough(aggregate(base, r => r.modeDisplay));    return searchTerm ? d.filter(match) : d; }
 
-  let data = base;
-  if (drill) data = data.filter(r => r[drill.field] === drill.value && (drill.team == null || (r.team === drill.team && (r.modeRaw || '') === drill.mode)));
+  let data = currentTab === 'ons' ? (onsSeason() || { list: [] }).list : base;
+  if (drill && currentTab === 'all') data = data.filter(r => r[drill.field] === drill.value && (drill.team == null || (r.team === drill.team && (r.modeRaw || '') === drill.mode)));
   if (searchTerm){
     data = data.filter(r =>
       (r.mapDisplay||'').toLowerCase().includes(searchTerm) ||
@@ -2084,7 +2157,7 @@ function getFilteredData(){
       (r.fileName||'').toLowerCase().includes(searchTerm)
     );
   }
-  if (medalSearchTerm) data = data.filter(r => (r.medals||[]).some(m => m.name.toLowerCase().includes(medalSearchTerm)));
+  if (medalSearchTerm && currentTab === 'all') data = data.filter(r => (r.medals||[]).some(m => m.name.toLowerCase().includes(medalSearchTerm)));
   return data;
 }
 
@@ -2094,6 +2167,7 @@ function sortData(data){
   const val = (r) => {
     let v = r[key];
     if (key === 'rating') { const x = ratingOf(r); return x ? x.v : null; }
+    if (key === 'points') return onsPoints(r); if (key === 'prestige') return onsPrestige(r);
     if (key === 'medals') v = (v||[]).length;
     else if (key === 'outcome') v = r.hasResult ? v : (r.modOutcome || 'zz');
     if (v === null || v === undefined) return null;
@@ -2111,14 +2185,14 @@ function sortData(data){
 function renderTable(keepScroll, keepPage){
   const cols = COLUMN_SETS[currentTab];
   const sort = sortState[currentTab];
-  const isAll = currentTab === 'all';
+  const isAll = currentTab === 'all' || currentTab === 'ons';
   const sized = !!colWidths[currentTab];
   const fill = sized ? '<td class="fill"></td>' : '';
   const span = cols.length + (sized ? 1 : 0);
   const data = sortData(getFilteredData());
 
   // Filter chip (from clicking a map/tank row)
-  $('drillChip').classList.toggle('show', !!(isAll && drill));
+  $('drillChip').classList.toggle('show', !!(currentTab === 'all' && drill));
   if (drill) $('drillChipText').textContent = (drill.field === 'mapDisplay' ? 'Map: ' : 'Tank: ') + drill.value + (drill.spawn ? ' · ' + drill.spawn : '');
 
   // Pagination (All Replays only - the other tabs are short)
@@ -2442,6 +2516,14 @@ function renderCell(row, col){
       return renderRating(row);
     case 'num':
       return `<td class="r">${v === null || v === undefined ? DASH : Math.round(v).toLocaleString()}</td>`;
+    case 'onspoints': {
+      const p = onsPoints(row); if (p == null) return `<td class="r">${DASH}</td>`;
+      const s = onsSeason(), f = s && onsFloorAt(s.scale.floors, onsAfter(row));
+      return `<td class="r"${f ? ` title="${rcN(onsAfter(row))} points after this battle, ${onsTitle(s.scale, f.r, f.d)}"` : ''}><span class="${onsTone(p)}">${onsSign(p)}</span><span class="ons-now">${rcN(onsAfter(row))}</span></td>`;
+    }
+    case 'prestige': {
+      const p = onsPrestige(row); return `<td class="r"${p != null && row.pp[1] ? ` title="${rcNth(row.pp[1])} in the team"` : ''}>${p == null ? DASH : rcN(p)}</td>`;
+    }
     case 'dec1':
       return `<td class="r">${v === null || v === undefined ? DASH : v.toFixed(1)}</td>`;
     case 'winrate':
@@ -5808,7 +5890,9 @@ function recapFields(start, result){
   for (const k in rx) if (rx[k] === undefined) delete rx[k];
   // Onslaught: rating before the battle, its change, rank (1 = Legend ... 6 = Iron), division (1 = A), qualifying
   const c7 = Array.isArray(av.comp7Rank) ? [n(av.comp7Rating) || 0, n(av.comp7RatingDelta) || 0, av.comp7Rank[0] || 0, av.comp7Rank[1] || 0, av.comp7QualActive ? 1 : 0] : null;
-  return { rx, c7 };
+  // Onslaught: prestige earned, and the place in the team it gave
+  const pp = n(p.comp7PrestigePoints) === undefined ? null : [p.comp7PrestigePoints, n(av.fareTeamPrestigePointsPosition) || 0];
+  return { rx, c7, pp };
 }
 function onslaughtSeason(start){
   const all = start.serverSettings && start.serverSettings.comp7_config && start.serverSettings.comp7_config.seasons; if (!all) return null;
@@ -5851,6 +5935,232 @@ function recapBattles(name, year){
   return [...seen.values()].sort((a, b) => a.dateTimeSort - b.dateTimeSort);
 }
 const isRandomBattle = (r) => RANDOM_BATTLE_MODES.includes(r.modeDisplay) && (r.bt == null || r.bt === 1);
+
+/* ============================= ONSLAUGHT ============================= */
+// Points per division from Iron to Gold, and where Champion begins. Who uses which:
+//   even50   the first season in 2022
+//   even80   Mir Tankov until January 2025
+//   even100  World of Tanks, and Mir Tankov's Storm Bear (March 2025)
+//   mt       Mir Tankov since June 2025 (update 1.37). Champion got divisions in September 2026
+// Legend has no fixed limit: it goes to the best few percent above Champion. 4,200 is a usual value in Mir Tankov.
+const ONS_STEPS = { even50: [50, 50, 50, 50], even80: [80, 80, 80, 80], even100: [100, 100, 100, 100], mt: [80, 100, 150, 200] };
+const ONS_LEGEND = 4200;
+const ONS_RANK_COL = ['', '#d8574f', '#a884dd', '#d9ad3c', '#a9b6c0', '#b5794b', '#7f868c'];
+// First and last day of every season so far. The games keep only a number for them in replays.
+const ONS_SEASONS = {
+  mir: [['2022-10-12', '2022-11-21', 'Griffin'], ['2023-05-04', '2023-06-06', 'Crimson Griffin'],
+    ['2023-09-06', '2023-10-17', 'Fire Wolf'], ['2023-12-06', '2024-01-23', 'Ice Wolf'], ['2024-03-06', '2024-04-30', 'Storm Wolf'], ['2024-06-12', '2024-07-24', 'Stone Wolf'],
+    ['2024-09-11', '2024-10-23', 'Fire Bear'], ['2024-12-11', '2025-01-22', 'Ice Bear'], ['2025-03-12', '2025-04-30', 'Storm Bear'], ['2025-06-11', '2025-07-23', 'Stone Bear'],
+    ['2025-09-03', '2025-10-15', 'Fire Tiger'], ['2025-12-03', '2026-01-28', 'Ice Tiger'], ['2026-03-11', '2026-04-29', 'Storm Tiger'], ['2026-06-10', '2026-07-22', 'Special Edition'],
+    ['2026-09-02', '2026-10-21', 'Fire Falcon'], ['2026-12-02', '2027-01-27', 'Ice Falcon']],
+};
+const ONS_WG_YEARS = { 2022: 'Griffin', 2023: 'Pegasus', 2024: 'Manticore', 2025: 'Dragon', 2026: 'Phoenix' };
+const ONS_DAY = 86400000;
+function onsSeasonOf(r){
+  const game = gameOf(r), se = r.se, from = se ? se[2] * 1000 : null, to = se ? se[3] * 1000 : null, t = r.dateTimeSort || 0;
+  for (const [a, b, name] of ONS_SEASONS[game] || []) {
+    const s = Date.parse(a), e = Date.parse(b) + ONS_DAY;
+    if (se ? Math.abs(s - from) < 20 * ONS_DAY : t >= s - ONS_DAY && t <= e + ONS_DAY) return { id: `${game}|${a}`, game, name, from: from || s + ONS_DAY / 2, to: to || e - ONS_DAY / 2 };
+  }
+  if (!se) return { id: `${game}|?`, game, name: 'Season not recorded', from: 0, to: 0 };
+  const d = new Date(from), m = d.getMonth(), year = m >= 7 ? d.getFullYear() : d.getFullYear() - 1, beast = game === 'wg' && ONS_WG_YEARS[year];
+  const colour = m >= 7 ? 'Azure' : m <= 1 ? 'Crimson' : year === 2022 ? 'Crimson' : 'Jade';
+  return { id: `${game}|${se[0]}`, game, name: beast ? (year === 2022 && m >= 7 ? beast : `${colour} ${beast}`) : `Season of ${d.toLocaleDateString('en', { month: 'long', year: 'numeric' })}`, from, to };
+}
+const onsSpan = (s) => { if (!s.from) return ''; const f = (t, y) => new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) }); return `${f(s.from, new Date(s.from).getFullYear() !== new Date(s.to).getFullYear())} to ${f(s.to, true)}`; };
+
+/* ---------- points and ranks ---------- */
+// A battle stores the points from before it, the change, and the rank from before it
+const onsRated = (r) => !!(r.hasResult && r.c7 && !r.c7[4] && (r.c7[2] || r.c7[0] || r.c7[1]));
+const onsBefore = (r) => r.c7[0], onsAfter = (r) => Math.max(0, r.c7[0] + r.c7[1]);
+const onsPoints = (r) => onsRated(r) ? r.c7[1] : null, onsPrestige = (r) => r.pp && typeof r.pp[0] === 'number' ? r.pp[0] : null;
+function onsFloors(steps, divided){
+  const out = []; let at = 0;
+  steps.forEach((step, i) => { for (let d = 5; d >= 1; d--) { out.push({ at, r: 6 - i, d }); at += step; } });
+  if (divided) out.push({ at, r: 2, d: 3 }, { at: at + 400, r: 2, d: 2 }, { at: at + 800, r: 2, d: 1 }); else out.push({ at, r: 2, d: 1 });
+  return out;
+}
+const onsFloorAt = (floors, v) => { let f = floors[0]; for (const x of floors) if (v >= x.at) f = x; return f; };
+// Which point system a season used. The ranks stored with the points decide; the date only settles a tie.
+function onsScale(list, from){
+  const rated = list.filter(r => onsRated(r) && r.c7[2]), wg = gameOf(list[0]) === 'wg', t = from || (list[0] && list[0].dateTimeSort) || 0;
+  const usual = t < Date.UTC(2023, 2, 1) ? 'even50' : wg ? 'even100' : t < Date.UTC(2025, 1, 20) ? 'even80' : t < Date.UTC(2025, 4, 20) ? 'even100' : 'mt';
+  const champs = rated.filter(r => r.c7[2] === 2 && r.c7[0] < 3450); let id = usual, most = -1;
+  for (const k of [usual, ...Object.keys(ONS_STEPS)]) {
+    if (wg && k === 'mt') continue;
+    const floors = onsFloors(ONS_STEPS[k]), hits = rated.reduce((n, r) => { const f = onsFloorAt(floors, r.c7[0]), rank = Math.max(2, r.c7[2]); return n + (f.r === rank && (rank === 2 || f.d === r.c7[3]) ? 1 : 0); }, 0);
+    if (hits > most) { most = hits; id = k; }
+  }
+  const divided = id === 'mt' && (rated.some(r => r.c7[2] === 2 && r.c7[3] > 1) || (!champs.length && t >= Date.UTC(2026, 7, 1)));
+  const first = rated.find(r => r.c7[2] === 1) || null;     // the first battle played as a Legend
+  return { id, divided, floors: onsFloors(ONS_STEPS[id], divided), champion: ONS_STEPS[id].reduce((a, s) => a + s * 5, 0), legend: id === 'mt' ? ONS_LEGEND : null, first };
+}
+const onsTitle = (scale, rank, div) => (RC_RANKS[rank] || 'Unranked') + ((rank > 2 || scale.divided) && RC_DIVS[div] ? ' ' + RC_DIVS[div] : '');
+const onsHigher = (a, b) => !b || a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+// Best rank of some battles as { rank, div, r }, counting the one their points reach at the end of a battle
+function onsBestRank(list, scale){
+  let best = null;
+  for (const r of list) { if (!onsRated(r)) continue; const f = onsFloorAt(scale.floors, onsAfter(r)); for (const c of [[r.c7[2], r.c7[3]], [f.r, f.d]]) if (c[0] && (!best || onsHigher(c, [best.rank, best.div]))) best = { rank: c[0], div: c[1], r }; }
+  return best;
+}
+// Lines to draw between two values: whole ranks first, then divisions where there is room
+function onsLines(scale, lo, hi, gap){
+  // A rank shows all of its divisions or none
+  const roomy = (f) => { const g = scale.floors.filter(x => x.r === f.r); return g.length > 1 && g[1].at - g[0].at >= gap; };
+  const all = scale.floors.filter(f => (f.r === 2 ? f.at === scale.champion : f.d === 5) || roomy(f)).map(f => ({ v: f.at, text: onsTitle(scale, f.r, f.d), r: f.r, strong: f.r === 2 ? f.at === scale.champion : f.d === 5 }));
+  if (scale.first) all.push({ v: onsBefore(scale.first), text: 'Legend', r: 1, strong: true }); else if (scale.legend) all.push({ v: scale.legend, text: 'Legend, about', r: 1, strong: true });
+  const out = []; for (const l of all.filter(l => l.v >= lo && l.v <= hi).sort((a, b) => b.strong - a.strong || a.r - b.r || b.v - a.v)) if (out.every(o => Math.abs(o.v - l.v) >= gap)) out.push(l);
+  return out.sort((a, b) => a.v - b.v);
+}
+
+/* ---------- seasons ---------- */
+let onsPick = loadPrefs().onsSeason || '', onsMetric = 'points', onsMemo = null;
+// Newest first: [{ id, game, name, from, to, who, list, scale }], each battle once
+function onsSeasons(){
+  const now = [allRecords, allRecords.length, includeTest, gameFilterValue]; if (onsMemo && onsMemo.now.every((v, i) => v === now[i])) return onsMemo.out;
+  const by = new Map();
+  for (const r of allRecords) {
+    if (!isOnslaught(r) || (r.test && !includeTest) || (gameFilterValue !== 'ALL' && gameOf(r) !== gameFilterValue)) continue;
+    const s = onsSeasonOf(r); if (!by.has(s.id)) by.set(s.id, { ...s, seen: new Map() });
+    const at = by.get(s.id), key = (r.arenaUniqueID || r.dateTime + '|' + r.vehicleRaw) + '|' + (r.playerName || ''), had = at.seen.get(key); if (!had || (!had.hasResult && r.hasResult)) at.seen.set(key, r);
+  }
+  const out = [];
+  for (const { seen, ...s } of by.values()) {
+    const people = rcGroup([...seen.values()], r => r.playerName || '');     // replays of two accounts are two seasons
+    for (const [who, list] of people) { list.sort((a, b) => (a.dateTimeSort || 0) - (b.dateTimeSort || 0)); out.push({ ...s, id: people.length > 1 ? s.id + '|' + who : s.id, who: people.length > 1 ? who : '', list, scale: onsScale(list, s.from) }); }
+  }
+  out.sort((a, b) => b.from - a.from || b.list.length - a.list.length); onsMemo = { now, out }; return out;
+}
+const onsSeason = () => { const all = onsSeasons(); return all.find(s => s.id === onsPick) || all[0] || null; };
+const onsTopTanks = (list, n) => rcGroup(list, r => r.vehicleDisplay).sort((a, b) => b[1].length - a[1].length).slice(0, n);
+const onsNamed = (l) => l.find(r => tankDisplayName(r.vehicleRaw, r.wg) === r.vehicleDisplay) || l[0];
+function fillSeasonSelect(){
+  const all = onsSeasons(), sel = $('seasonFilter'), now = onsSeason(), both = new Set(all.map(s => s.game)).size > 1;
+  const opt = (s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.who ? ' · ' + escapeHtml(s.who) : ''}${s.from ? `, ${onsSpan(s)}` : ''} (${s.list.length.toLocaleString()})</option>`;
+  sel.innerHTML = !all.length ? '<option value="">No Onslaught battles</option>' : both ? ['mir', 'wg'].map(g => `<optgroup label="${GAME_LABEL[g]}">${all.filter(s => s.game === g).map(opt).join('')}</optgroup>`).join('') : all.map(opt).join('');
+  sel.value = now ? now.id : ''; sel.disabled = all.length < 2;
+}
+$('seasonFilter').addEventListener('change', () => { onsPick = $('seasonFilter').value; savePrefs(); refresh(); });
+
+/* ---------- the page ---------- */
+const onsSign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + rcN(Math.abs(v)), onsTone = (v) => v > 0 ? 'win' : v < 0 ? 'loss' : '';
+// A shield in the colour of the rank, with its division
+const onsBadge = (rank, div) => `<svg class="ons-badge" viewBox="0 0 48 56" aria-hidden="true" style="--rc:${ONS_RANK_COL[rank] || 'var(--text-faint)'}"><path class="b" d="M24 2 45 10v20c0 11-8 19-21 24C11 49 3 41 3 30V10z"/><path class="i" d="M24 8.5 39.5 14v16c0 8-5.600 13.800-15.500 18C14.100 43.800 8.500 38 8.500 30V14z"/>${div ? `<text x="24" y="36" text-anchor="middle">${div}</text>` : '<path class="s" d="m24 17 3.700 7.600 8.300 1.200-6 5.900 1.400 8.300-7.400-3.900-7.400 3.900 1.400-8.300-6-5.900 8.300-1.200z"/>'}</svg>`;
+function onsStage(s){
+  const pct = (v) => v == null ? '–' : v.toFixed(1) + '%', figure = ([name, l], i) => {
+    const a = aggregate(l, () => '')[0], r = onsNamed(l), cd = r.rx && r.rx.cd, t = cd ? tankById(cd >> 4 & 15, cd >> 8) : null, p = rcSum(l, onsPrestige), pic = gamePics.get(`${gameOf(r)}|tank|${tankTag(r.vehicleRaw)}`) || tankIcon(r) || tankPictureName(r.vehicleRaw);
+    return `<li class="p${i + 1}"><div class="pic">${pic ? `<img src="${escapeHtml(pic)}" alt="" onerror="this.remove()">` : ''}</div>
+      <div class="plinth"><h3>${t ? `<span class="t" title="Tier ${ROMAN[t.tier] || t.tier} ${(RC_CLASS[t.cls] || '').toLowerCase()}">${classIcon(t.cls)}${ROMAN[t.tier] || t.tier}</span>` : ''}${escapeHtml(name)}</h3>
+      <p class="n"><b>${rcN(l.length)}</b> ${l.length === 1 ? 'battle' : 'battles'}</p>
+      <dl><div><dt>Win rate</dt><dd class="${a.winRate == null ? '' : a.winRate >= 50 ? 'win' : 'loss'}">${pct(a.winRate)}</dd></div><div><dt>Damage</dt><dd>${a.avgDamage == null ? '–' : rcN(a.avgDamage)}</dd></div><div><dt>Prestige</dt><dd>${p.n ? rcN(p.avg) : '–'}</dd></div></dl></div></li>`;
+  };
+  const all = aggregate(s.list, () => '')[0], rated = s.list.filter(onsRated), won = rcSum(rated, r => Math.max(0, r.c7[1])).t, lost = rcSum(rated, r => Math.max(0, -r.c7[1])).t, best = onsBestRank(rated, s.scale), last = rated[rated.length - 1], full = s.list.filter(r => r.hasResult).length;
+  const peak = rcMax(rated, r => Math.max(onsBefore(r), onsAfter(r))), tile = (icon, k, v, cls, sub) => `<div class="ons-tile">${icon}<div><span class="k">${k}</span><span class="v ${cls}">${v}</span><span class="s">${sub}</span></div></div>`;
+  return `<div class="ons-stage"><header><h2>${escapeHtml(s.name)}</h2><p>${[onsSpan(s), GAME_LABEL[s.game], s.who && escapeHtml(s.who)].filter(Boolean).join(', ')}</p></header>
+    <ol class="ons-podium">${onsTopTanks(s.list, 3).map(figure).join('')}</ol>
+    <div class="ons-tiles">
+      ${tile('', 'Battles', rcN(s.list.length), '', full < s.list.length ? `${rcN(s.list.length - full)} left early, without points` : 'all with results')}
+      ${tile('', 'Win rate', pct(all.winRate), all.winRate == null ? '' : all.winRate >= 50 ? 'win' : 'loss', `${rcN(all.wins)} won, ${rcN(all.losses)} lost${all.draws ? `, ${rcN(all.draws)} drawn` : ''}`)}
+      ${rated.length ? tile('', 'Points gained', '+' + rcN(won), 'brass', `${rcN(lost)} lost again, ${onsSign(won - lost)} overall`) : tile('', 'Points gained', '–', '', 'no points in these replays')}
+      ${best ? tile(onsBadge(best.rank, best.rank > 2 || s.scale.divided ? RC_DIVS[best.div] : ''), 'Highest rank', onsTitle(s.scale, best.rank, best.div), '', `${rcDay(best.r.dateTimeSort, true)}. Most points ${rcN(peak.v)}, last ${rcN(onsAfter(last))}`) : tile('', 'Highest rank', '–', '', 'not ranked yet')}
+    </div></div>`;
+}
+function onsFacts(s){
+  const rated = s.list.filter(onsRated), full = s.list.filter(r => r.hasResult), avg = (k, d = 0) => { const x = rcSum(full, r => r[k]); return x.n ? (d ? x.avg.toFixed(d) : rcN(x.avg)) : '–'; }, row = (k, v, sub = '', cls = '') => `<div><dt>${k}</dt><dd class="${cls}">${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
+  const days = rcGroup(rated, r => new Date(r.dateTimeSort).toDateString()).map(([, l]) => ({ l, v: rcSum(l, r => r.c7[1]).t, t: l[0].dateTimeSort })).sort((a, b) => b.v - a.v), top = days[0], low = days[days.length - 1];
+  const up = rcSum(rated.filter(r => rcOutcome(r) === 'win'), r => r.c7[1]), down = rcSum(rated.filter(r => rcOutcome(r) === 'loss'), r => r.c7[1]), ws = rcStreaks(s.list, 'win'), ls = rcStreaks(s.list, 'loss');
+  const pr = rcSum(full, onsPrestige), pm = rcMax(full, onsPrestige), lead = full.filter(r => r.pp && r.pp[1] === 1).length, placed = full.filter(r => r.pp && r.pp[1] > 0).length, alive = full.filter(r => r.survived === true).length;
+  // When each rank was first reached
+  const steps = []; for (const r of rated) for (const k of [r.c7[2], onsFloorAt(s.scale.floors, onsAfter(r)).r]) if (k && !steps.some(x => x.k <= k)) steps.push({ k, r });
+  const per = (title, groups) => `<section><h4>${title}</h4><div class="scroll"><table><thead><tr><th></th><th>Battles</th><th>Won</th><th title="Points won and lost together">Points</th></tr></thead><tbody>${groups.map(([name, l]) => { const a = aggregate(l, () => '')[0], p = rcSum(l, onsPoints); return `<tr><td>${escapeHtml(name)}</td><td>${rcN(l.length)}</td><td>${a.winRate == null ? '–' : a.winRate.toFixed(0) + '%'}</td><td class="${p.n ? onsTone(p.t) : ''}">${p.n ? onsSign(p.t) : '–'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+  return `<div class="ons-facts">
+    <section><h4>Points</h4><dl>${row('Best day', top && top.v > 0 ? onsSign(top.v) : '–', top && top.v > 0 ? `${rcDay(top.t, true)}, ${rcPlural(top.l.length, 'battle')}` : '', 'win')}${row('Worst day', low && low.v < 0 ? onsSign(low.v) : '–', low && low.v < 0 ? `${rcDay(low.t, true)}, ${rcPlural(low.l.length, 'battle')}` : '', 'loss')}${row('Per win', up.n ? onsSign(up.avg) : '–')}${row('Per loss', down.n ? onsSign(down.avg) : '–')}${row('Most wins in a row', rcN(ws.n), ws.n ? rcDay(rcSpan(ws.runs[0])[1], true) : '')}${row('Most losses in a row', rcN(ls.n), ls.n ? rcDay(rcSpan(ls.runs[0])[1], true) : '')}${steps.map(x => row(`${RC_RANKS[x.k]} from`, rcDay(x.r.dateTimeSort, true), x.k === 1 ? `at ${rcN(onsBefore(x.r))} points` : '')).join('')}</dl></section>
+    <section><h4>Per battle</h4><dl>${row('Prestige', pr.n ? rcN(pr.avg) : '–')}${row('Most prestige', pm ? rcN(pm.v) : '–', pm ? `${escapeHtml(pm.r.vehicleDisplay)}, ${rcDay(pm.r.dateTimeSort, true)}` : '')}${row('Top of the team by prestige', placed ? rcN(lead) : '–', placed ? `${(lead / placed * 100).toFixed(0)}% of battles` : '')}${row('Damage', avg('damage'))}${row('Assisted', avg('damageAssisted'))}${row('Blocked', avg('damageBlocked'))}${row('Kills', avg('kills', 2))}${row('Survived', full.length ? (alive / full.length * 100).toFixed(0) + '%' : '–')}</dl></section>
+    ${per('Maps', rcGroup(s.list, r => rcMapName(r.mapDisplay)).sort((a, b) => b[1].length - a[1].length))}${per('Tanks', onsTopTanks(s.list, 99))}</div>`;
+}
+const ONS_METRICS = { points: ['Points', 'Your points after every battle'], prestige: ['Prestige', 'Dots are battles, the line is the average of the last 20'], damage: ['Damage', 'Dots are battles, the line is the average of the last 20'], win: ['Win rate', 'Share of wins in the last 20 battles'] };
+function renderOnslaught(){
+  fillSeasonSelect(); const s = onsSeason(), box = $('onsHome');
+  if (!s) { box.innerHTML = '<p class="ons-none">There are no Onslaught battles in these replays. Once you load some, each season gets its own page here.</p>'; return; }
+  const old = s.list.filter(r => r.hasResult && !r.pp && isOutdated(r)).length;
+  box.innerHTML = onsStage(s) + `<section class="ons-prog"><header><h3>Season progress</h3><div class="ons-seg" role="group" aria-label="What the graph shows">${Object.entries(ONS_METRICS).map(([k, [n]]) => `<button data-m="${k}">${n}</button>`).join('')}</div><p id="onsHint"></p></header><div class="ons-chart" id="onsChart"></div>${onsFacts(s)}</section>` + (old ? `<p class="ons-none">${rcPlural(old, 'battle was', 'battles were')} saved by an older version of this page, without prestige. Select your game folder or check for new battles once to add it.</p>` : '');
+  drawOnsChart();
+}
+$('onsHome').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { onsMetric = b.dataset.m; drawOnsChart(); } });
+new ResizeObserver(() => { if (currentTab === 'ons' && onsDrawn && $('onsChart') && Math.abs($('onsChart').clientWidth - onsDrawn.W) > 1) drawOnsChart(); }).observe($('onsHome'));
+
+/* ---------- the graph ---------- */
+let onsDrawn = null;
+function drawOnsChart(){
+  const box = $('onsChart'), s = onsSeason(); if (!box || !s) return;
+  document.querySelectorAll('.ons-seg button').forEach(b => { b.classList.toggle('on', b.dataset.m === onsMetric); b.setAttribute('aria-pressed', b.dataset.m === onsMetric); });
+  const points = onsMetric === 'points', value = { points: (r) => onsRated(r) ? onsAfter(r) : null, prestige: (r) => r.hasResult ? onsPrestige(r) : null, damage: (r) => r.hasResult ? r.damage : null, win: (r) => { const o = rcOutcome(r); return o ? o === 'win' ? 100 : o === 'loss' ? 0 : null : null; } }[onsMetric];
+  const list = s.list.filter(r => value(r) != null), qual = s.list.filter(r => r.hasResult && r.c7 && r.c7[4]).length, out = s.list.filter(r => !r.hasResult).length;
+  const hint = [ONS_METRICS[onsMetric][1] + '.', points && qual ? `The first ${qual === 1 ? 'battle was' : rcN(qual) + ' battles were'} for qualification and gave no points.` : '', points && out ? `${rcPlural(out, 'battle')} you left early ${out === 1 ? 'is' : 'are'} missing: the replay has no points.` : '', list.length > 1 ? 'Click a battle to open it.' : ''];
+  $('onsHint').textContent = hint.filter(Boolean).join(' '); onsDrawn = { W: box.clientWidth, list: [], x: [] };
+  if (list.length < 2) { box.innerHTML = `<p class="ons-none">${list.length ? 'One battle is not enough for a graph yet.' : 'These replays hold no ' + ONS_METRICS[onsMetric][0].toLowerCase() + ' for this season.'}</p>`; return; }
+  const W = box.clientWidth, slim = W < 640, L = points ? (slim ? 74 : 104) : 52, R = points && !slim ? 54 : 12, T = 18, H = slim ? 250 : 360, SH = points ? 84 : 0, B = 26, base = T + H, vals = list.map(value);
+  let run = vals; if (!points) { let sum = 0; run = vals.map((v, i) => { sum += v; if (i >= 20) sum -= vals[i - 20]; return sum / Math.min(20, i + 1); }); }
+  const plain = points ? [...vals, onsBefore(list[0])] : onsMetric === 'win' ? [0, 100] : vals; let lo = Math.min(...plain), hi = Math.max(...plain);
+  // The Legend line is worth showing once Champion is reached
+  const goal = points ? (s.scale.first ? onsBefore(s.scale.first) : s.scale.legend && hi >= s.scale.champion ? s.scale.legend : 0) : 0; if (goal) hi = Math.max(hi, goal);
+  if (onsMetric !== 'win') { const pad = Math.max(20, (hi - lo) * .05); lo = points ? Math.max(0, lo - pad) : 0; hi += pad; }
+  const X = (i) => L + (W - L - R) * (i + .5) / list.length, Y = (v) => T + H - H * (v - lo) / (hi - lo || 1); let g = '';
+  if (points) {
+    // Ranks as bands
+    const ranks = s.scale.floors.filter(f => f.r === 2 ? f.at === s.scale.champion : f.d === 5), top = (i) => i + 1 < ranks.length ? ranks[i + 1].at : goal || Infinity;
+    ranks.forEach((f, i) => { const a = Math.max(lo, f.at), b = Math.min(hi, top(i)); if (b > a) g += `<rect x="${L}" width="${W - L - R}" y="${Y(b)}" height="${Y(a) - Y(b)}" fill="${ONS_RANK_COL[f.r]}" opacity=".09"/>`; });
+    if (goal && hi > goal) g += `<rect x="${L}" width="${W - L - R}" y="${Y(hi)}" height="${Y(goal) - Y(hi)}" fill="${ONS_RANK_COL[1]}" opacity=".12"/>`;
+    for (const l of onsLines(s.scale, lo, hi, (hi - lo) * (slim ? 20 : 17) / H)) { const y = Y(l.v), legend = l.r === 1; g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${l.strong ? ONS_RANK_COL[l.r] : 'var(--line)'}"${legend ? ' stroke-dasharray="6 5"' : ''} opacity="${l.strong ? .75 : 1}"/><text class="${l.strong ? 'strong' : ''}" x="${L - 9}" y="${y + 4}" text-anchor="end">${l.text}</text>${slim ? '' : `<text x="${W - R + 8}" y="${y + 4}">${rcN(l.v)}</text>`}`; }
+  } else {
+    const step = onsMetric === 'win' ? 25 : [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000].find(x => (hi - lo) / x <= 6) || 10000;
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${onsMetric === 'win' && v === 50 ? '--text-faint' : '--line'})"/><text x="${L - 9}" y="${Y(v) + 4}" text-anchor="end">${rcN(v)}${onsMetric === 'win' ? '%' : ''}</text>`;
+  }
+  // Dates under the graph, each at the first battle of its day
+  const firsts = list.map((r, i) => i).filter(i => !i || new Date(list[i].dateTimeSort).toDateString() !== new Date(list[i - 1].dateTimeSort).toDateString()); let used = -99;
+  for (const i of firsts) { const x = X(i); if (x < used + 64 || x > W - R - 20) continue; used = x; g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${base + SH}" stroke="var(--line)" opacity=".6"/><text x="${x + 4}" y="${base + SH + 18}">${rcDay(list[i].dateTimeSort, true)}</text>`; }
+  if (!points && onsMetric !== 'win') g += list.map((r, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="${list.length > 300 ? 1.800 : 2.600}" fill="var(--text-faint)" opacity=".75"/>`).join('');
+  // Where points changed between two battles (missing replays, days off), the line steps to the new value
+  const slot = (W - L - R) / list.length, pts = run.map((v, i) => [X(i), Y(v)]), line = (points ? pts.flatMap((p, i) => !i || Math.abs(onsBefore(list[i]) - onsAfter(list[i - 1])) > 1 ? [[p[0] - slot / 2, Y(onsBefore(list[i]))], p] : [p]) : pts.slice(Math.min(9, Math.floor(pts.length / 4)))).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  g += `<path d="${line}" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/>`;
+  if (points) {
+    // Points of each battle: up for won, down for lost
+    const mid = base + 14 + (SH - 14) / 2, big = Math.max(1, ...list.map(r => Math.abs(r.c7[1]))), w = Math.max(1, Math.min(14, (W - L - R) / list.length - ((W - L - R) / list.length > 4 ? 2 : .3)));
+    g += `<text x="${L - 9}" y="${mid + 4}" text-anchor="end">Per battle</text><line x1="${L}" x2="${W - R}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>` + list.map((r, i) => { const d = r.c7[1], h = Math.abs(d) / big * (SH - 18) / 2; return d ? `<rect x="${(X(i) - w / 2).toFixed(1)}" width="${w.toFixed(1)}" y="${(d > 0 ? mid - h : mid).toFixed(1)}" height="${h.toFixed(1)}" fill="var(--${d > 0 ? 'win' : 'loss'})"/>` : ''; }).join('');
+    const at = s.scale.first ? list.indexOf(s.scale.first) : -1;
+    if (at >= 0) { const before = onsBefore(s.scale.first), step = !at || Math.abs(before - onsAfter(list[at - 1])) > 1, x = step ? X(at) - slot / 2 : X(at - 1), y = Y(before), text = `Legend on ${rcDay(s.scale.first.dateTimeSort, true)} at ${rcN(before)}`, wide = text.length * 7 + 16;
+      // The label goes to the nearest spot beside its stem that the line doesn't cross
+      let spot = null; for (let d = 40; !spot && y + d + 30 < base; d += 14) for (const x0 of [x, x - wide]) if (!spot && x0 > L && x0 + wide < W - R && !pts.some((p, i) => p[0] > x0 - 12 - slot && p[0] < x0 + wide + 12 + slot && p[1] > y + d - 8 && p[1] < y + d + 32)) spot = [x0, y + d];
+      spot = spot || [x > W / 2 ? x - wide : x, y + 42];
+      g += `<g class="flag" style="--rc:${ONS_RANK_COL[1]}"><line x1="${x}" x2="${x}" y1="${y}" y2="${spot[1] + 24}"/><circle cx="${x}" cy="${y}" r="5"/><rect x="${spot[0]}" y="${spot[1]}" width="${wide}" height="24" rx="2"/><text x="${spot[0] + wide / 2}" y="${spot[1] + 16}" text-anchor="middle">${text}</text></g>`; }
+  }
+  const HH = base + SH + B; onsDrawn = { W, list, run, x: pts.map(p => p[0]), y: pts.map(p => p[1]), s, at: -1 };
+  box.innerHTML = `<svg width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" role="img" tabindex="0" aria-label="${ONS_METRICS[onsMetric][0]} in ${rcN(list.length)} battles of ${escapeHtml(s.name)}. Arrow keys move along the battles, Enter opens one.">${g}<g class="cross" style="display:none"><line y1="${T}" y2="${base + SH}"/><circle r="5"/></g></svg><div class="ons-tip" id="onsTip" style="display:none"></div>`;
+  const svg = box.firstElementChild;
+  svg.addEventListener('pointermove', (e) => { const x = e.clientX - svg.getBoundingClientRect().left; onsPoint(Math.max(0, Math.min(list.length - 1, Math.round((x - L) / (W - L - R) * list.length - .5)))); });
+  svg.addEventListener('pointerleave', () => onsPoint(-1)); svg.addEventListener('blur', () => onsPoint(-1));
+  svg.addEventListener('click', () => { if (onsDrawn.at >= 0) openOnsBattle(onsDrawn.list[onsDrawn.at]); });
+  svg.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); onsPoint(Math.max(0, Math.min(list.length - 1, (onsDrawn.at < 0 ? (d > 0 ? -1 : list.length) : onsDrawn.at) + d))); } else if (e.key === 'Enter' && onsDrawn.at >= 0) openOnsBattle(onsDrawn.list[onsDrawn.at]); });
+}
+function onsPoint(i){
+  const d = onsDrawn, box = $('onsChart'), cross = box && box.querySelector('.cross'), tip = $('onsTip'); if (!cross || !tip) return; d.at = i;
+  cross.style.display = tip.style.display = i < 0 ? 'none' : ''; if (i < 0) return;
+  const r = d.list[i], x = d.x[i], y = d.y[i], o = rcOutcome(r), f = onsRated(r) && onsFloorAt(d.s.scale.floors, onsAfter(r)), p = onsPrestige(r), legend = f && f.r === 2 && r.c7[2] === 1;
+  const line = cross.firstElementChild, dot = cross.lastElementChild; line.setAttribute('x1', x); line.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+  const head = { points: '', prestige: p == null ? '' : `${rcN(p)} <small>prestige</small>`, damage: `${rcN(r.damage || 0)} <small>damage</small>`, win: `${d.run[i].toFixed(0)}% <small>of the last ${Math.min(20, i + 1)}</small>` }[onsMetric], pts = f ? `${rcN(onsAfter(r))} <span class="${onsTone(r.c7[1])}">${onsSign(r.c7[1])}</span>` : '';
+  const rows = [['Points', head ? pts : ''], ['Prestige', p == null ? '' : rcN(p) + (r.pp[1] ? `, ${rcNth(r.pp[1])} in the team` : '')], ['Damage', r.damage == null ? '' : rcN(r.damage)], ['Kills', r.kills == null ? '' : r.kills]].filter(q => q[1] !== '');
+  tip.innerHTML = `<b class="h">${head || pts || (o ? { win: 'Won', loss: 'Lost', draw: 'Draw' }[o] : 'Result not known')}</b>${f ? `<span class="rk" style="--rc:${ONS_RANK_COL[legend ? 1 : f.r]}">${legend ? 'Legend' : onsTitle(d.s.scale, f.r, f.d)}</span>` : ''}<span>${escapeHtml(r.vehicleDisplay)}, ${escapeHtml(rcMapName(r.mapDisplay))}</span><dl>${rows.map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')}</dl><small>${o ? { win: 'Won', loss: 'Lost', draw: 'Draw' }[o] + ', ' : ''}${new Date(r.dateTimeSort).toLocaleString('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}, battle ${rcN(d.s.list.indexOf(r) + 1)}</small>`;
+  const w = tip.offsetWidth; tip.style.left = (x + 16 + w > d.W ? Math.max(0, x - 16 - w) : x + 16) + 'px'; tip.style.top = Math.max(0, Math.min(y - 30, box.clientHeight - tip.offsetHeight - 30)) + 'px';
+}
+const rcNth = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+// Show a battle of the graph in the list below
+function openOnsBattle(r){
+  searchBox.value = ''; searchTerm = ''; const key = r.cacheKey || (r.fileName + '|' + r.dateTimeSort), at = sortData(getFilteredData()).indexOf(r); if (at < 0) return;
+  page = pageSize > 0 ? Math.floor(at / pageSize) : 0; expandedRows.set(key, 'team'); renderTable();
+  const row = tableBody.querySelector(`tr[data-key="${CSS.escape(key)}"]`), wrap = $('tableWrap'); if (!row) return;
+  document.querySelector('.toolbar').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); wrap.scrollTop = row.offsetTop - tableHead.offsetHeight - 8;
+}
+
 
 function updateRecapControls(){
   const names = new Map();
@@ -6112,20 +6422,27 @@ function buildRecap(all, name, year, tests){
   const of = ons.filter(r => r.hasResult);
   if (ons.length) {
     const tot = (l) => { const f = l.filter(r => r.hasResult), g = (k) => rcSum(f, r => r[k]); return { n: l.length, wr: rcWinRate(l).wr, d: g('damage'), a: g('damageAssisted'), b: g('damageBlocked') }; }, T = tot(ons);
-    const seasons = rcGroup(ons, r => r.se ? r.se[0] : '').sort((a, b) => a[0] < b[0] ? -1 : 1), label = ([id, l]) => { const s = l[0].se; if (!s) return 'Season not recorded'; const a = new Date(s[2] * 1000), b = new Date(s[3] * 1000), ya = a.getFullYear(), yb = b.getFullYear(); return `${RC_MONTHS[a.getMonth()]}${ya === yb ? '' : ' ' + ya} to ${RC_MONTHS[b.getMonth()]} ${yb}`; };
-    const cell = (x) => x.n ? `<td><span style="color:var(--text)">${rcN(x.t)}</span><small>${rcN(x.avg)} per battle</small></td>` : '<td>–</td>', row = (n, x) => `<tr><td>${n}</td><td>${rcN(x.n)}</td><td>${rcPct(x.wr)}</td>${cell(x.d)}${cell(x.a)}${cell(x.b)}</tr>`, known = seasons.filter(s => s[0]).length;
+    const seasons = rcGroup(ons, r => onsSeasonOf(r).id).map(([, l]) => ({ ...onsSeasonOf(l[0]), l, scale: onsScale(l, onsSeasonOf(l[0]).from) })).sort((a, b) => a.from - b.from), label = (x) => x.name;
+    const cell = (x) => x.n ? `<td><span style="color:var(--text)">${rcN(x.t)}</span><small>${rcN(x.avg)} per battle</small></td>` : '<td>–</td>', row = (n, x) => `<tr><td>${n}</td><td>${rcN(x.n)}</td><td>${rcPct(x.wr)}</td>${cell(x.d)}${cell(x.a)}${cell(x.b)}</tr>`, known = seasons.filter(s => s.from).length;
     C.push({ nav: 'Onslaught', tape: 'ons', title: `You played ${rcPlural(ons.length, 'Onslaught battle')}${known > 1 ? ` over ${known} seasons` : ''}${T.wr == null ? '' : ` and won ${rcPct(T.wr)}`}.`,
-      html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Won</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.map(s => row(label(s), tot(s[1]))).join('')}</tbody>${seasons.length > 1 ? `<tfoot>${row('Whole year', T)}</tfoot>` : ''}</table></div>${of.length < ons.length ? `<p class="rc-note">Damage, assistance and blocked cover the ${rcN(of.length)} battles with results in the replay.</p>` : ''}` });
+      html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Won</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.map(s => row(`${label(s)}${s.from ? `<small>${onsSpan(s)}</small>` : ''}`, tot(s.l))).join('')}</tbody>${seasons.length > 1 ? `<tfoot>${row('Whole year', T)}</tfoot>` : ''}</table></div>${of.length < ons.length ? `<p class="rc-note">Damage, assistance and blocked cover the ${rcN(of.length)} battles with results in the replay.</p>` : ''}` });
     /* 15. best rank */
-    const rk = of.filter(r => r.c7 && r.c7[2] && !r.c7[4]);
+    const ranked = seasons.map(x => ({ ...x, l: x.l.filter(onsRated) })).filter(x => x.l.length), rk = ranked.flatMap(x => x.l);
     if (rk.length) {
-      const title = (r) => (RC_RANKS[r.c7[2]] || '?') + (r.c7[2] > 1 && RC_DIVS[r.c7[3]] ? ' ' + RC_DIVS[r.c7[3]] : ''), best = rk.reduce((a, r) => !a || r.c7[2] < a.c7[2] || (r.c7[2] === a.c7[2] && r.c7[3] < a.c7[3]) ? r : a, null), peak = rcMax(rk, r => Math.max(r.c7[0], r.c7[0] + r.c7[1]));
-      const vals = rk.map(r => r.c7[0]), lo = Math.min(...vals), hi = Math.max(...vals), floor = new Map(); for (const r of rk) { const k = title(r); floor.set(k, Math.min(floor.get(k) ?? Infinity, r.c7[0])); }
-      const lines = []; for (const [k, v] of [...floor].sort((a, b) => b[1] - a[1])) if (!lines.length || lines[lines.length - 1][0] - v > (hi - lo) * .065) lines.push([v, k]);
-      C.push({ nav: 'Onslaught rank', tape: 'ons', mark: [[peak.r.dateTimeSort, peak.r.dateTimeSort]], title: `Your highest Onslaught rank was ${title(best)}.`,
-        html: `<p>You first played a battle at this rank on ${rcDay(best.dateTimeSort)}. Your highest rating was <b>${rcN(peak.v)}</b>, on ${rcDay(peak.r.dateTimeSort)}.</p>
-          ${rk.length > 1 ? `<div class="rc-draw">${rcLine(rcGroup(rk, r => r.se ? r.se[0] : '').map(s => ({ name: label(s), pts: s[1].map(r => ({ v: r.c7[0], tip: `${rcDay(r.dateTimeSort)}\n${title(r)}, rating ${rcN(r.c7[0])}` })) })), { min: lo - (hi - lo) * .04, max: hi + (hi - lo) * .04, lines, left: 96, label: 'Onslaught rating, battle by battle' })}</div>` : ''}
-          <p class="rc-note">The line is your rating, battle by battle. Rank names stand at the lowest rating you held that rank with. Replays store the rank from before the battle, so one reached in the last battle of a season only shows in the rating.</p>` });
+      let best = null; for (const x of ranked) { const b = onsBestRank(x.l, x.scale); if (b && onsHigher([b.rank, b.div], best && [best.rank, best.div])) best = { ...b, x }; }
+      const peak = rcMax(rk, r => Math.max(onsBefore(r), onsAfter(r))), vals = (l) => l.flatMap(r => [onsBefore(r), onsAfter(r)]), legends = ranked.filter(x => x.scale.first);
+      // Seasons that share a point system share a graph
+      const graph = ([, xs]) => {
+        const v = vals(xs.flatMap(x => x.l)), first = xs.find(x => x.scale.first), scale = { ...xs.reduce((a, x) => x.scale.divided && !a.divided ? x.scale : a, xs[0].scale), first: first ? first.scale.first : null }, goal = first ? onsBefore(first.scale.first) : scale.legend && Math.max(...v) >= scale.champion ? scale.legend : 0;
+        const lo = Math.min(...v), hi = Math.max(...v, goal), pad = Math.max(20, (hi - lo) * .04), count = xs.reduce((n, x) => n + x.l.length, 0), gap = xs.length > 1 ? Math.max(1, Math.round(count * .02)) : 0;
+        const flags = (X, Y) => { let i = 0, o = ''; for (const x of xs) { const f = x.scale.first; if (f) { const px = X(i + x.l.indexOf(f)), py = Y(onsBefore(f)), one = legends.length === 1; o += `${one ? `<line x1="${px}" x2="${px}" y1="${py}" y2="${py + 46}" stroke="${ONS_RANK_COL[1]}"/>` : ''}<circle cx="${px}" cy="${py}" r="4.5" fill="${ONS_RANK_COL[1]}"/><text x="${one ? px + (px > 500 ? -7 : 7) : px > 160 ? px - 7 : Math.max(px, 126)}" y="${one ? py + 46 : py - 9}" text-anchor="${one ? px > 500 ? 'end' : 'start' : px > 160 ? 'end' : 'middle'}" style="fill:var(--text)">${one ? 'Legend on ' : ''}${rcDay(f.dateTimeSort, true)}${one ? ` at ${rcN(onsBefore(f))}` : ''}</text>`; } i += x.l.length + gap; } return o; };
+        return `<div class="rc-draw">${rcLine(xs.map(x => ({ name: label(x), pts: x.l.map(r => { const f = onsFloorAt(x.scale.floors, onsBefore(r)); return { v: onsBefore(r), tip: `${rcDay(r.dateTimeSort)}\n${r.c7[2] === 1 ? 'Legend' : onsTitle(x.scale, f.r, f.d)}, ${rcN(onsBefore(r))} points` }; }) })), { min: Math.max(0, lo - pad), max: hi + pad, lines: onsLines(scale, lo - pad, hi + pad, (hi - lo) * .065).map(l => [l.v, l.r === 1 && !scale.first ? 'Legend ~' + rcN(l.v) : l.text, l.strong]), left: 104, label: 'Onslaught points, battle by battle', extra: flags })}</div>`;
+      };
+      C.push({ nav: 'Onslaught rank', tape: 'ons', mark: [[peak.r.dateTimeSort, peak.r.dateTimeSort]], title: `Your highest Onslaught rank was ${onsTitle(best.x.scale, best.rank, best.div)}.`,
+        html: `<p>You first reached it on ${rcDay(best.r.dateTimeSort)}, in ${escapeHtml(best.x.name)}. Your most points were <b>${rcN(peak.v)}</b>, on ${rcDay(peak.r.dateTimeSort)}.</p>
+          ${rk.length > 1 ? rcGroup(ranked, x => x.scale.id).map(graph).join('') : ''}
+          ${legends.length > 1 ? `<p>Legend: ${legends.map(x => `${rcDay(x.scale.first.dateTimeSort)} at <b>${rcN(onsBefore(x.scale.first))}</b> points in ${escapeHtml(x.name)}`).join('; ')}.</p>` : ''}
+          <p class="rc-note">The line is your points, battle by battle. Ranks stand at the points they start from.${legends.length ? ' Legend has no fixed limit, so it is marked where your replays first show you with it.' : ranked.some(x => x.scale.legend) ? ` Legend goes to the top players above Champion, usually from about ${rcN(ONS_LEGEND)} points.` : ''}</p>` });
     }
   }
   if (card) C.push(card);
@@ -6160,7 +6477,7 @@ function showChapter(i){
   st.innerHTML = `<div class="rc-page">${c.title ? `<h2>${c.title}</h2>` : ''}${c.html}</div>`; st.scrollTop = 0;
   document.querySelectorAll('#rcNav button').forEach((b, k) => { b.classList.toggle('on', k === rcAt); if (k === rcAt) { b.setAttribute('aria-current', 'step'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else b.removeAttribute('aria-current'); });
   $('rcBack').disabled = rcAt === 0; $('rcNext').disabled = rcAt === rcChapters.length - 1;
-  drawChapter(); const svg = st.querySelector('.rc-line'); if (svg) wireRecapLine(svg);
+  drawChapter(); st.querySelectorAll('.rc-line').forEach(wireRecapLine);
   if (rcTimer) rcPlay();
 }
 function drawChapter(){
@@ -6561,6 +6878,7 @@ async function loadGamePictures(game){
   for (const m of maps.keys()) want.set(`${game}|map|${m}`, null);
   for (const t of tanks.keys()) want.set(`${game}|icon|${tankTag(t)}`, [`gui/maps/shop/vehicles/180x135/${tankTag(t)}.png`, `gui/maps/shop/vehicles/360x270/${tankTag(t)}.png`, `gui/maps/icons/vehicle/${t}.png`]);
   for (const [t] of [...tanks].sort((a, b) => b[1] - a[1]).slice(0, 60)) want.set(`${game}|tank|${tankTag(t)}`, [`gui/maps/shop/vehicles/600x450/${tankTag(t)}.png`, `gui/maps/icons/vehicle/420x307/${tankTag(t)}.png`]);
+  for (const s of onsSeasons()) if (s.game === game) for (const [, l] of onsTopTanks(s.list, 3)) { const t = tankTag(onsNamed(l).vehicleRaw); if (t) want.set(`${game}|tank|${t}`, [`gui/maps/shop/vehicles/600x450/${t}.png`, `gui/maps/icons/vehicle/420x307/${t}.png`]); }
   for (const k of [...want.keys()]) if (gamePics.has(k) || none.has(k)) want.delete(k);
   if (!want.size) return;
   const idx = new Map(); for (const f of packs) { try { for (const [k, e] of await zipIndex(f)) if (k.startsWith('gui/maps/') && !idx.has(k)) idx.set(k, e); } catch (e) {} await new Promise(r => setTimeout(r, 0)); }
@@ -6582,6 +6900,7 @@ async function loadGamePictures(game){
   const few = await copy([...want.keys()].filter(k => !big(k)));
   if (few && !busy && (currentTab === 'map' || currentTab === 'vehicle') && !document.body.classList.contains('col-dragging')) renderTable(true, true);
   await copy([...want.keys()].filter(big));
+  if (currentTab === 'ons') renderSummary();
 }
 const tankIcon = (r) => gamePics.get(`${gameOf(r)}|icon|${tankTag(r.vehicleRaw)}`) || '';
 
@@ -6608,6 +6927,7 @@ function exportCSV(){
   const rows = data.map(row => cols.map(c => {
     let v = row[c.key];
     if (c.type === 'rating') { const x = ratingOf(row); v = x ? x.v : ''; }
+    if (c.type === 'onspoints') v = onsPoints(row); else if (c.type === 'prestige') v = onsPrestige(row);
     if (c.type === 'medals') v = (v || []).map(m => m.name + (m.count > 1 ? ' x' + m.count : '')).join('; ');
     else if (c.type === 'date') v = v ? new Date(v).toISOString().slice(0, 10) : '';
     else if (c.type === 'outcome' && !row.hasResult) v = row.modOutcome || 'incomplete';
