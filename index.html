@@ -267,6 +267,7 @@
   .rc-battle .more{grid-column:1/-1;}
   @media (min-width:1400px){ .rc-battle.rc-side{grid-template-columns:auto minmax(0,1fr) 250px;gap:20px 40px;} .rc-battle .more{grid-column:auto;} .rc-battle .more h3:first-child{margin-top:0;} .rc-battle .more section + section{margin-top:22px;} .rc-battle .rc-score{gap:12px 20px;} }
   @media (max-width:860px){ .rc-dist{grid-template:"m" auto "b" auto "t" auto / minmax(0,1fr);} .rc-page .rc-gain{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));} }
+  .rc-keyline i.end{box-sizing:border-box;border:3px solid #fff;background:#000;} .rc-keyline em{font:600 13px/1 'Inter',sans-serif;color:#fff;}
   .rc-keyline i.way{width:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff,var(--brass));}
 
   /* ---- Onslaught tab ---- */
@@ -639,6 +640,7 @@ background:var(--panel);}
 
   /* ---- Yearly recap: a replay of the year ---- */
   #recap{position:fixed;inset:0;z-index:45;display:none;grid-template:"top top" auto "nav stage" minmax(0,1fr) "tape tape" auto / 196px minmax(0,1fr);background:var(--bg);color:var(--text);outline:none;}
+  #recap{--win:var(--brass);--loss:var(--text-dim);}
   #recap.show{display:grid;}
   body.recap-open{overflow:hidden;}
   .rc-top{grid-area:top;display:flex;align-items:baseline;gap:14px;padding:14px 26px 10px;border-bottom:1px solid var(--line);}
@@ -6707,7 +6709,7 @@ const rcBig = (v) => { const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixe
 const rcPct = (v) => v == null ? '–' : v.toFixed(1) + '%';
 const rcKeyOf = (r) => r.cacheKey || (r.fileName + '|' + r.dateTimeSort);
 const rcTipOf = (r) => { const o = rcOutcome(r); return `${rcDay(r.dateTimeSort)}, ${o ? { win: 'won', loss: 'lost', draw: 'draw' }[o] : 'result not known'}\n${r.vehicleDisplay} on ${rcMapName(r.mapDisplay)}${r.damage != null ? `\n${rcN(r.damage)} damage` : ''}`; };
-const rcCss = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const rcCss = (name) => getComputedStyle($('recap')).getPropertyValue(name).trim();
 // A canvas sized for the screen it is on; returns [context, width, height]
 // The recap is laid out for a window of about 1530 x 820 and enlarged as a whole on anything bigger, so it looks the same on every monitor
 let rcZ = 1;
@@ -6804,8 +6806,8 @@ async function rcDrawMap(c, r, note, drive){      // drive: only the way, which 
     if (!drive) for (const h of route.hits) { g.beginPath(); g.arc(X(h.p[0]), Y(h.p[1]), 3 + Math.sqrt(h.amt) / 5.5, 0, 7); g.fillStyle = `rgba(${accent.join()},.6)`; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
     const a = route.path[0], z = route.path[route.path.length - 1], dot = (p, s) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5.5, 0, 7); g.fillStyle = s; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); };
     dot(a, '#fff');
-    if (route.died) { const x = X(z[0]), y = Y(z[1]); for (const [w, s] of [[7, '#000'], [3.5, rcCss('--loss')]]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } } else dot(z, rcCss('--win'));
-    note.innerHTML = `<span><i style="background:#fff"></i>start</span>${drive ? '<span><i class="way"></i>your way, from start to finish</span>' : '<span><i style="background:var(--brass)"></i>where you dealt damage from</span>'}<span>${route.died ? '<i style="background:var(--loss)"></i>destroyed' : '<i style="background:var(--win)"></i>end of the battle'}</span>`;
+    if (route.died) { const x = X(z[0]), y = Y(z[1]); for (const [w, s] of [[7, '#000'], [3.5, '#fff']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } } else { dot(z, '#fff'); g.beginPath(); g.arc(X(z[0]), Y(z[1]), 2.6, 0, 7); g.fillStyle = '#000'; g.fill(); }
+    note.innerHTML = `<span><i style="background:#fff"></i>start</span>${drive ? '<span><i class="way"></i>your way, from start to finish</span>' : '<span><i style="background:var(--brass)"></i>where you dealt damage from</span>'}<span>${route.died ? '<em>✕</em>destroyed' : '<i class="end"></i>end of the battle'}</span>`;
   };
   paint(null); const route = await rcRoute(r); if (!c.isConnected) return;
   if (route) paint(route); else note.textContent = 'Select your game folder in this visit to see the route you drove.';
