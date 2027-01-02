@@ -246,6 +246,13 @@
   .med-main{border-right:1px solid var(--line);} .med-side{padding:24px 22px;position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;font-size:13px;line-height:1.5;color:var(--text-dim);} .med-side .med-big{display:block;width:120px;height:120px;object-fit:contain;margin:0 auto 14px;} .med-side span.med-big{font-size:60px;text-align:center;line-height:120px;color:var(--text-faint);} .med-side h3{text-align:center;color:var(--text);} .med-side .sec{text-align:center;margin:2px 0 12px;} .med-side p{margin:0 0 12px;} .med-side dl{margin:0 0 8px;} .med-side dl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);} .med-side dd{margin:0;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;} .med-side h4{margin:16px 0 6px;font:600 13px 'Inter',sans-serif;color:var(--text);} .med-side ul{list-style:none;margin:0 0 14px;padding:0;} .med-side .tk li{display:grid;grid-template-columns:minmax(0,1fr) 70px 30px;align-items:center;gap:8px;padding:3px 0;} .med-side .tk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .med-side .tk i{display:block;height:5px;background:var(--brass);opacity:.8;} .med-side .tk b{text-align:right;color:var(--text);font-weight:600;} .med-side .bt button{width:100%;text-align:left;padding:5px 0;border:none;background:none;color:var(--text);font:500 12.5px/1.4 'Inter',sans-serif;cursor:pointer;} .med-side .bt button:hover{color:var(--brass);} .med-side .bt span{display:inline-block;width:88px;color:var(--text-dim);}
   @media (max-width:900px){.med-on #medHome:has(.med-main){grid-template-columns:minmax(0,1fr);} .med-side{position:static;max-height:none;border-bottom:1px solid var(--line);order:-1;} .med-main{border-right:none !important;} .med-main{padding:4px 14px 18px;} .med-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));}}
 
+  /* ---- Tables that always fill their box exactly ---- */
+  table.fit{table-layout:fixed;} table.fit > thead > tr > th,table.fit > tbody > tr > td{overflow:hidden;text-overflow:ellipsis;} table.fit > tbody > tr:is(.battle-row,.spawn-row,.ses-row) > td{overflow:visible;} table.fit.measuring > tbody > tr:is(.battle-row,.spawn-row,.ses-row){display:none;} table.fit:not(.measuring) .map-card{min-width:0;} table.fit > thead > tr > th:last-child .col-resize{display:none;}
+  table.fit td.spawncmp-cell{min-width:0;} table.fit .ses-new{min-width:0;} table.fit .ses-new b{overflow:hidden;text-overflow:ellipsis;} table.fit .ses-new img,table.fit .ses-new small{flex:none;} table.fit .tank-cell{min-width:0;} table.fit .winrate-cell{overflow:hidden;}
+  table.tight > thead > tr > th{padding:10px 8px;letter-spacing:.04em;} table.tight > tbody > tr:not(.battle-row,.spawn-row,.ses-row) > td{padding-left:8px;padding-right:8px;} table.tight .wr-bar{width:38px;} table.tight .winrate-cell{gap:6px;} table.tight .ses-new img{width:44px;}
+  table.tighter > thead > tr > th{padding:10px 6px;letter-spacing:0;} table.tighter > tbody > tr:not(.battle-row,.spawn-row,.ses-row) > td{padding-left:6px;padding-right:6px;} table.tighter .wr-bar,table.tighter .ses-new img{display:none;} table.tighter .tank-cell img{width:62px;height:36px;}
+  table.small > thead > tr > th{padding:9px 4px;font-size:9.5px;} table.small > tbody > tr:not(.battle-row,.spawn-row,.ses-row) > td{padding-left:4px;padding-right:4px;font-size:11.5px;} table.small .sc-line{grid-template-columns:56px 1fr 46px 26px;gap:5px;} table.small .tank-cell{gap:7px;}
+
   /* ---- Onslaught tab ---- */
   .ons-only{display:none !important;} .ons-on .ons-only{display:block !important;} .ons-on .grp.ons-only{display:flex !important;}
   .ons-on :is(#modeGrp,#ratingWrap,#minBattlesWrap,#altModesWrap,#timeSeg,#timeCustom,#summaryCards){display:none !important;}
@@ -1081,7 +1088,7 @@ function medalImg(m, cls, title){
 }
 
 // Won, lost or drawn: from the results, the mod, or worked out from the Onslaught points around a battle left early
-const onsResult = new WeakMap(), onsMix = new WeakMap();     // battle -> 'win' / 'loss'; battle -> { w, l, n, list } when only the numbers are known
+let onsResult = new WeakMap(), onsMix = new WeakMap();     // battle -> 'win' / 'loss'; battle -> { w, l, n, list } when only the numbers are known
 const resultOf = (r) => r.hasResult ? r.outcome : r.modOutcome || onsResult.get(r) || null;
 function countResults(list){
   let wins = 0, losses = 0, draws = 0, open = 0; const mix = new Map();
@@ -1594,30 +1601,57 @@ function switchTab(tab){
 }
 
 // ---- Column widths (drag a header divider; double-click it to fit) ----
-// Widths are kept per tab as { columnKey: px }. A tab with none uses automatic widths.
+// Every table fills its box exactly: dragging a divider moves room from one neighbour to the other.
+// Only All Replays, with its long file names, may be wider than the screen.
+// Widths are kept per tab as { columnKey: px } and scaled to the room there is.
 const COL_WIDTHS_KEY = 'replayLedgerColWidths';
 const MIN_COL_WIDTH = 40;
 const dataTable = $('dataTable'), tableCols = $('tableCols');
-let colWidths = {};
-try { colWidths = JSON.parse(localStorage.getItem(COL_WIDTHS_KEY)) || {}; } catch (e) {}
-function saveColWidths(){ try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(colWidths)); } catch (e) {} }
+let colWidths = {}, colNow = null;       // colNow: { tab, W, px } as shown
+try { const saved = JSON.parse(localStorage.getItem(COL_WIDTHS_KEY)) || {}; colWidths = saved.fit ? saved : { ...(saved.all ? { all: saved.all } : {}) }; } catch (e) {}
+function saveColWidths(){ try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify({ ...colWidths, fit: 1 })); } catch (e) {} }
+const fitsScreen = (tab) => tab !== 'all';
+// How narrow a column may get before its text is cut; anything else keeps the width of its content
+const COL_LEAST = { text: 92, tankcard: 150, mapcard: 150, spawncmp: 232, sesnew: 118, file: 70 };
 
 function applyColWidths(){
   const w = colWidths[currentTab];
-  dataTable.classList.toggle('sized', !!w);
   $('resetColsBtn').style.display = w ? '' : 'none';
+  if (fitsScreen(currentTab)) return;      // see fitColumns
+  dataTable.classList.remove('fit', 'tight', 'tighter', 'small');
+  dataTable.classList.toggle('sized', !!w);
   if (!w) { tableCols.innerHTML = ''; dataTable.style.width = ''; return; }
   const px = COLUMN_SETS[currentTab].map(c => w[c.key] || c.w || 120);
   // The last, width-less column soaks up spare room so the others stay exactly as set.
   tableCols.innerHTML = px.map(p => `<col style="width:${p}px">`).join('') + '<col>';
   dataTable.style.width = `max(100%, ${px.reduce((a, b) => a + b, 0)}px)`;
 }
+function setCols(px, W){ const least = colNow && colNow.tab === currentTab ? colNow.least : null; tableCols.innerHTML = px.map(p => `<col style="width:${p.toFixed(1)}px">`).join(''); dataTable.style.width = px.reduce((a, b) => a + b, 0).toFixed(1) + 'px'; colNow = { tab: currentTab, W, px, least }; }
+function naturalCols(){ tableCols.innerHTML = ''; dataTable.style.width = ''; dataTable.classList.add('measuring'); const w = [...tableHead.querySelectorAll('th[data-key]')].map(th => Math.ceil(th.getBoundingClientRect().width)); dataTable.classList.remove('measuring'); return w; }
+function fitColumns(){
+  if (!fitsScreen(currentTab) || ['adv', 'med'].includes(currentTab)) return; const W = $('tableWrap').clientWidth, cols = COLUMN_SETS[currentTab], own = colWidths[currentTab], sum = (a) => a.reduce((x, y) => x + y, 0); if (!W) return;
+  dataTable.classList.remove('sized', 'tight', 'tighter', 'small'); dataTable.classList.add('fit');
+  let px = null, least = null;
+  // Full spacing first; when that is too wide, closer together, and then without the little bars
+  for (const c of ['', 'tight', 'tighter', 'small']) { if (c) { if (c !== 'small') dataTable.classList.remove('tight'); dataTable.classList.add(c); } px = naturalCols(); if (cols.some(x => x.type === 'file')) px = px.map((p, i) => cols[i].type === 'file' ? Math.min(p, 230) : p); least = px.map((p, i) => Math.min(p, COL_LEAST[cols[i].type] || p)); if (sum(c === 'tighter' || c === 'small' ? least : px) <= W) break; }
+  if (own) { const set = cols.map((c, i) => own[c.key] || px[i]), k = W / sum(set); px = evenOut(set.map(p => p * k), least.map((l, i) => set[i] < l - 1 ? Math.min(l, set[i] * Math.min(1, k)) : l), W); }
+  else if (sum(px) <= W) { const k = W / sum(px); px = px.map(p => p * k); }
+  else { const slack = sum(px) - sum(least), k = slack ? Math.min(1, (sum(px) - W) / slack) : 0; px = px.map((p, i) => p - (p - least[i]) * k); }
+  setCols(px, W); colNow.least = least;
+}
+// No column below what it needs, as long as others have room to give
+function evenOut(px, least, W){
+  px = px.map((p, i) => Math.max(p, least[i], MIN_COL_WIDTH)); const over = px.reduce((a, b) => a + b, 0) - W, slack = px.reduce((a, p, i) => a + Math.max(0, p - least[i]), 0); if (over <= 0) return px; const k = slack ? Math.min(1, over / slack) : 0; return px.map((p, i) => p - Math.max(0, p - least[i]) * k);
+}
+function keepCols(px){ const w = {}; COLUMN_SETS[currentTab].forEach((c, i) => { w[c.key] = Math.round(px[i] * 10) / 10; }); colWidths[currentTab] = w; $('resetColsBtn').style.display = ''; }
+new ResizeObserver(() => { if (colNow && colNow.tab === currentTab && fitsScreen(currentTab) && Math.abs($('tableWrap').clientWidth - colNow.W) > 1 && !document.body.classList.contains('col-dragging')) fitColumns(); }).observe($('tableWrap'));
+
 function measureCols(){
   const out = {};
   tableHead.querySelectorAll('th[data-key]').forEach(th => { out[th.dataset.key] = th.getBoundingClientRect().width; });
   return out;
 }
-// First resize on a tab: lock every column at its current width, then change only one.
+// First resize on All Replays: lock every column at its current width, then change only one.
 function lockColWidths(){
   if (colWidths[currentTab]) return;
   colWidths[currentTab] = measureCols();
@@ -1627,12 +1661,20 @@ function lockColWidths(){
 tableHead.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !e.target.closest('.col-resize')) return;
   e.preventDefault();
-  const key = e.target.closest('th').dataset.key;
+  const key = e.target.closest('th').dataset.key, tab = currentTab, fit = fitsScreen(tab), at = COLUMN_SETS[tab].findIndex(c => c.key === key);
   const startX = e.clientX;
-  let startW = 0, moved = false, frame = 0, x = startX;
-  const tab = currentTab;
+  let startW = 0, base = null, moved = false, frame = 0, x = startX;
   const update = () => {
     frame = 0;
+    if (fit) {
+      const px = base.slice(), least = colNow.least; let move = Math.max(MIN_COL_WIDTH - px[at], x - startX), got = 0;
+      if (move <= 0) { px[at] += move; px[at + 1] -= move; }
+      else {     // room comes from the columns to the right, nearest first, without cutting their numbers; pulling on squeezes the neighbour
+        for (let i = at + 1; i < px.length && got < move; i++) { const d = Math.min(move - got, Math.max(0, px[i] - least[i])); px[i] -= d; got += d; }
+        if (got < move) { const d = Math.min(move - got, Math.max(0, px[at + 1] - MIN_COL_WIDTH)); px[at + 1] -= d; got += d; } px[at] += got;
+      }
+      setCols(px, colNow.W); keepCols(px); return;
+    }
     colWidths[tab][key] = Math.max(MIN_COL_WIDTH, startW + x - startX);
     applyColWidths();
   };
@@ -1641,8 +1683,7 @@ tableHead.addEventListener('pointerdown', (e) => {
     if (!moved) {
       if (Math.abs(x - startX) < 3) return;
       moved = true;
-      lockColWidths();
-      startW = colWidths[tab][key] || 120;
+      if (fit) base = colNow.px.slice(); else { lockColWidths(); startW = colWidths[tab][key] || 120; }
       document.body.classList.add('col-dragging');
       const h = tableHead.querySelector(`th[data-key="${key}"] .col-resize`);
       if (h) h.classList.add('dragging');
@@ -1671,6 +1712,9 @@ let suppressSort = false;
 tableHead.addEventListener('dblclick', (e) => {
   if (!e.target.closest('.col-resize')) return;
   const key = e.target.closest('th').dataset.key;
+  if (fitsScreen(currentTab)) {     // as wide as its content needs; the others share the rest
+    const at = COLUMN_SETS[currentTab].findIndex(c => c.key === key), px = colNow.px.slice(), W = colNow.W, want = Math.min(naturalCols()[at], W * .5), k = (W - want) / (W - px[at]), out = evenOut(px.map((p, i) => i === at ? want : p * k), colNow.least.map((l, i) => i === at ? want : Math.min(l, px[i])), W); setCols(out, W); keepCols(out); saveColWidths(); return;
+  }
   lockColWidths();
   tableCols.innerHTML = '';
   dataTable.classList.add('measuring');
@@ -1817,6 +1861,7 @@ function applyModResults(records, { battles, onslaughtRanks }){
   let full = 0, outcomeOnly = 0;
   for (const r of records) {
     const e = r.arenaUniqueID && battles[r.arenaUniqueID];
+    if (e && e.arenaCreateTime && e.duration) r.at = [e.arenaCreateTime, e.duration];     // when it was played and how long it went on without you
     if (!e || !OUTCOMES.has(e.outcome)) continue;
     if (r.hasResult && !r.modResult) continue;            // the replay has its own full result
     r.modResult = e.source || 'mod';
@@ -1919,7 +1964,7 @@ async function loadReplays(items, modFile, game, ready){
   savedEntries = new Map([...kept, ...mine]);
   const all = [...savedEntries.values()].filter(e => !e.skip), records = [...mine.values()].filter(e => !e.skip), skipped = mine.size - records.length;
   // Battles the results mod has filled in are saved again only when that changed something
-  const mark = (r) => [r.modResult, r.modOutcome, r.hasResult, r.damage, r.xp, r.c7, r.cd, r.pp, r.lg].join(), marks = new Map(records.map(r => [r, mark(r)]));
+  const mark = (r) => [r.modResult, r.modOutcome, r.hasResult, r.damage, r.xp, r.c7, r.cd, r.pp, r.lg, r.at].join(), marks = new Map(records.map(r => [r, mark(r)]));
   const fromMod = modBattles ? applyModResults(records, modBattles) : null;
   const changed = new Set(fresh); for (const [r, m] of marks) if (mark(r) !== m) changed.add(r);
 
@@ -2149,17 +2194,17 @@ const AGG_COLS = (first) => [
   {key:'label', label:first, type:'text'},
   {key:'battles', label:'Battles', type:'num'},
   {key:'winRate', label:'Win Rate', type:'winrate'},
-  {key:'wins', label:'W', type:'num'},
-  {key:'losses', label:'L', type:'num'},
-  {key:'draws', label:'D', type:'num'},
+  {key:'wins', label:'W', tip:'Battles won', type:'num'},
+  {key:'losses', label:'L', tip:'Battles lost', type:'num'},
+  {key:'draws', label:'D', tip:'Draws', type:'num'},
   {key:'rating', label:'WN8', type:'rating', w:78},
-  {key:'avgDamage', label:'Avg Dmg', type:'num'},
-  {key:'avgAssisted', label:'Avg Assist', type:'num'},
-  {key:'avgKills', label:'Avg Kills', type:'dec1'},
-  {key:'avgSpotted', label:'Avg Spotted', type:'dec1'},
-  {key:'avgXp', label:'Avg XP', type:'num'},
-  {key:'survivalRate', label:'Survival', type:'winrate'},
-  {key:'lastPlayed', label:'Last Played', type:'date'},
+  {key:'avgDamage', label:'Damage', tip:'Average damage per battle', type:'num'},
+  {key:'avgAssisted', label:'Assist', tip:'Average assisted damage per battle: spotting, tracking and stun', type:'num'},
+  {key:'avgKills', label:'Kills', tip:'Average kills per battle', type:'dec2'},
+  {key:'avgSpotted', label:'Spotted', tip:'Average tanks spotted per battle', type:'dec2'},
+  {key:'avgXp', label:'XP', tip:'Average base experience per battle', type:'num'},
+  {key:'survivalRate', label:'Survival', tip:'Battles survived', type:'winrate'},
+  {key:'lastPlayed', label:'Last', tip:'Last played', type:'date'},
 ];
 const MAP_COLS = [
   {key:'label', label:'Map', type:'mapcard', w:240},
@@ -2208,17 +2253,17 @@ COLUMN_SETS.ses = [
   {key:'label', label:'Session', type:'sesname'},
   ...AGG_COLS('Session').slice(1, 5),
   {key:'rating', label:'WN8', type:'rating', w:78},
-  {key:'avgDamage', label:'Avg Dmg', type:'num'},
-  {key:'avgAssisted', label:'Avg Assist', type:'num'},
-  {key:'avgBlocked', label:'Avg Blocked', type:'num'},
-  {key:'avgKills', label:'Kills', type:'dec2'},
-  {key:'ratio', label:'Dmg Ratio', type:'dec2'},
-  {key:'kd', label:'K/D', type:'dec2'},
-  {key:'avgSpotted', label:'Spotted', type:'dec2'},
-  {key:'survivalRate', label:'Survival', type:'winrate'},
-  {key:'avgTier', label:'Avg Tier', type:'dec2'},
-  {key:'tanks', label:'Tanks', type:'num'},
-  {key:'fresh', label:'New tanks', type:'sesnew'},
+  {key:'avgDamage', label:'Damage', tip:'Average damage per battle', type:'num'},
+  {key:'avgAssisted', label:'Assist', tip:'Average assisted damage per battle: spotting, tracking and stun', type:'num'},
+  {key:'avgBlocked', label:'Blocked', tip:'Average damage blocked by armour per battle', type:'num'},
+  {key:'avgKills', label:'Kills', tip:'Average kills per battle', type:'dec2'},
+  {key:'ratio', label:'Ratio', tip:'Damage ratio: damage done for each point of damage received', type:'dec2'},
+  {key:'kd', label:'K/D', tip:'Kills for each time you were destroyed', type:'dec2'},
+  {key:'avgSpotted', label:'Spotted', tip:'Average tanks spotted per battle', type:'dec2'},
+  {key:'survivalRate', label:'Survival', tip:'Battles survived', type:'winrate'},
+  {key:'avgTier', label:'Tier', tip:'Average tier of the tanks played', type:'dec2'},
+  {key:'tanks', label:'Tanks', tip:'Different tanks played', type:'num'},
+  {key:'fresh', label:'New tanks', tip:'Tanks these replays show you playing for the first time', type:'sesnew'},
 ];
 const RIGHT_TYPES = new Set(['num','dec1','dec2','rating','onspoints','prestige']);
 const colLabel = (c) => c.type === 'rating' ? ratingName() : c.label;
@@ -2285,7 +2330,7 @@ function renderTable(keepScroll, keepPage){
   const cols = COLUMN_SETS[currentTab];
   const sort = sortState[currentTab];
   const isAll = currentTab === 'all' || currentTab === 'ons', isSes = currentTab === 'ses';
-  const sized = !!colWidths[currentTab];
+  const sized = currentTab === 'all' && !!colWidths[currentTab];
   const fill = sized ? '<td class="fill"></td>' : '';
   const span = cols.length + (sized ? 1 : 0);
   const data = sortData(getFilteredData());
@@ -2316,7 +2361,7 @@ function renderTable(keepScroll, keepPage){
     const sorted = c.key === sort.key;
     const arrow = sorted ? (sort.dir === 1 ? '▲' : '▼') : '';
     const cls = [sorted ? 'sorted' : '', RIGHT_TYPES.has(c.type) ? 'r' : ''].join(' ').trim();
-    return `<th data-key="${c.key}" data-type="${c.type}" class="${cls}"${c.type === 'rating' ? ` title="${ratingName()} of your random battles"` : ''}>${colLabel(c)}<span class="arrow">${arrow}</span><span class="col-resize" title="Drag to resize · double-click to fit"></span></th>`;
+    return `<th data-key="${c.key}" data-type="${c.type}" class="${cls}"${c.type === 'rating' ? ` title="${ratingName()} of your random battles"` : c.tip ? ` title="${escapeHtml(c.tip)}"` : ''}>${colLabel(c)}<span class="arrow">${arrow}</span><span class="col-resize" title="Drag to resize · double-click to fit"></span></th>`;
   }).join('') + (sized ? '<th class="fill"></th>' : '');
   applyColWidths();
 
@@ -2337,6 +2382,7 @@ function renderTable(keepScroll, keepPage){
     }
   }
   tableBody.innerHTML = html.join('') || `<tr><td colspan="${span}" class="muted" style="padding:24px 14px;">No rows match.</td></tr>`;
+  fitColumns();
   if (currentTab === 'map') fillSpawnMaps();
   if (keepScroll) $('tableWrap').scrollTop = 0;
 }
@@ -2600,7 +2646,7 @@ function renderCell(row, col){
   const v = row[col.key];
   switch(col.type){
     case 'text':
-      return `<td class="name-cell">${escapeHtml(v ?? '—')}</td>`;
+      return `<td class="name-cell" title="${escapeHtml(v ?? '')}">${escapeHtml(v ?? '—')}</td>`;
     case 'tankcard':
       return `<td class="name-cell"><div class="tank-cell">${row.icon ? `<img src="${escapeHtml(row.icon)}" alt="" loading="lazy">` : ''}${escapeHtml(v ?? '—')}</div></td>`;
     case 'mapcard':
@@ -2610,7 +2656,7 @@ function renderCell(row, col){
     case 'datestr':
       return `<td>${escapeHtml(v ?? '—')}</td>`;
     case 'file':
-      return `<td class="file-cell">${escapeHtml(v ?? '—')}</td>`;
+      return `<td class="file-cell" title="${escapeHtml(v ?? '')}">${escapeHtml(v ?? '—')}</td>`;
     case 'date':
       return `<td>${v ? new Date(v).toLocaleDateString() : DASH}</td>`;
     case 'rating':
@@ -2619,9 +2665,10 @@ function renderCell(row, col){
       return `<td class="r">${v === null || v === undefined ? DASH : Math.round(v).toLocaleString()}</td>`;
     case 'onspoints': {
       const p = onsPoints(row); if (p == null) return `<td class="r">${DASH}</td>`;
-      const s = onsSeason(), f = s && onsFloorAt(s.scale.floors, onsAfter(row));
-      const own = onsRated(row), about = !own && onsFilled.get(row).about;
-      return `<td class="r"${f ? ` title="${own ? '' : `Not in the replay. ${about ? 'An even share of what the battles left early one after another cost together. ' : 'Worked out from your points before the next battle. '}`}${rcN(onsAfter(row))} points after this battle, ${onsTitle(s.scale, f.r, f.d)}"` : ''}>${about ? '<span class="muted">~</span>' : ''}<span class="${onsTone(p)}">${onsSign(p)}</span><span class="ons-now">${rcN(onsAfter(row))}</span></td>`;
+      const s = onsSeason(), f = s && onsFloorAt(s.scale.floors, onsSeen(row).a);
+      const own = onsRated(row), x = onsFilled.get(row), about = !own && x.about, now = onsSeen(row), moved = own && now.a !== onsAfter(row);
+      const tip = [own ? '' : about ? `Not in the replay. Its points arrived together with those of other battles you left early, so they are only known to be between ${onsSign(x.lo)} and ${onsSign(x.hi)}.` : 'Not in the replay. Worked out from the points the next battles began with.', now.open ? 'The battle before was still running when this one began. Its points are not known, so no total is shown.' : `${now.about ? 'About ' : ''}${rcN(now.a)} points after this battle, ${onsTitle(s.scale, f.r, f.d)}.`, moved && !now.open ? 'The battle before was still running when this one began. Its points are included here; the replay itself does not have them yet.' : ''].filter(Boolean).join(' ');
+      return `<td class="r" title="${tip}">${about ? '<span class="muted">~</span>' : ''}<span class="${onsTone(p)}">${onsSign(p)}</span><span class="ons-now">${now.open ? '' : (now.about ? '~' : '') + rcN(now.a)}</span></td>`;
     }
     case 'prestige': {
       const p = onsPrestige(row); return `<td class="r"${p != null && row.pp[1] ? ` title="${rcNth(row.pp[1])} in the team"` : ''}>${p == null ? DASH : rcN(p)}</td>`;
@@ -2642,7 +2689,7 @@ function renderCell(row, col){
     case 'outcome':
       if (!row.hasResult && row.modOutcome) return `<td><span class="pill ${row.modOutcome} mod" title="Result saved by the Replay Ledger mod (this replay has no stats of its own)">${row.modOutcome}</span></td>`;
       if (onsResult.has(row)) return `<td><span class="pill ${onsResult.get(row)} mod" title="You left this battle early. The result was worked out from your points before the next battle">${onsResult.get(row)}</span></td>`;
-      if (onsMix.has(row)) { const m = onsMix.get(row); return `<td><span class="pill incomplete" title="You left ${m.n} battles in a row early. Your points afterwards fit ${m.w} won and ${m.l} lost, but not which was which">${m.w} of ${m.n} won</span></td>`; }
+      if (onsMix.has(row)) { const m = onsMix.get(row); return `<td><span class="pill incomplete" title="One of ${m.n} battles you left early close together. Your points afterwards fit ${m.w} won and ${m.l} lost, but not which was which">${m.w} of ${m.n} won</span></td>`; }
       if (!row.hasResult) return `<td><span class="pill incomplete">incomplete</span></td>`;
       if (v === 'n/a') return `<td><span class="pill draw">n/a</span></td>`;
       if (row.modResult) return `<td><span class="pill ${v} mod" title="Result saved by the Replay Ledger mod">${v}</span></td>`;
@@ -6259,7 +6306,8 @@ const onsSpan = (s) => { if (!s.from) return ''; const f = (t, y) => new Date(t)
 // A battle stores the points from before it, the change, and the rank from before it
 const onsRated = (r) => !!(r.hasResult && r.c7 && !r.c7[4] && (r.c7[2] || r.c7[0] || r.c7[1]));
 // A battle left early has no points in its replay. They show in the points before the next battle, see onsFill
-let onsFilled = new WeakMap();   // battle -> { b: before, d: change, about: shared evenly with its neighbours, plot }
+let onsFilled = new WeakMap(), onsShown = new WeakMap();   // battle left early -> { b: before, d: change, about: worked out to within lo .. hi, plot }; every battle -> its points with what was still on its way
+const onsSeen = (r) => onsShown.get(r) || { b: onsBefore(r), a: onsAfter(r) };
 const onsBefore = (r) => onsRated(r) ? r.c7[0] : onsFilled.get(r).b, onsAfter = (r) => Math.max(0, onsBefore(r) + onsPoints(r));
 const onsPoints = (r) => onsRated(r) ? r.c7[1] : onsFilled.has(r) ? onsFilled.get(r).d : null, onsPrestige = (r) => r.pp && typeof r.pp[0] === 'number' ? r.pp[0] : null;
 function onsFloors(steps, divided){
@@ -6316,56 +6364,84 @@ function onsLines(scale, lo, hi, gap){
   return out.sort((a, b) => a.v - b.v);
 }
 
-// Finished battles hand their points on exactly, so a jump before one comes from the battles left early just before it.
-// The result can also land one battle late, when the old battle was still running as the next one began.
+// Points of battles left early aren't in their replays, but they show in the points of the battles around them.
+// A replay notes the points its battle began with. So a battle left early counts from the first battle that
+// started after it had ended: usually the next one, but one later when the next began while it was still running.
+const ONS_LONGEST = 11 * 60000;
 function onsFill(list){
-  const groups = [], HALF = 30 * 60000; let prev = null, wait = [], late = false, idle = 0;
-  for (const r of list) {
-    if (!onsRated(r)) {
-      if (prev == null || (r.c7 && r.c7[4])) continue;
-      if (typeof r.cd === 'number' && !wait.length) { onsFilled.set(r, { b: prev, d: r.cd, plot: true }); prev += r.cd; } else wait.push(r);     // the mod saw the points of this one
-      continue;
-    }
-    const gap = prev == null ? 0 : onsBefore(r) - prev, last = groups[groups.length - 1], t = r.dateTimeSort;
-    if (gap && wait.length) { groups.push({ l: wait, g: gap, b: prev, t, late, rank: r.c7[2], steps: [{ g: gap, b: prev }] }); wait = []; late = false; }
-    else if (gap && last && t - last.t < HALF) { last.g += gap; last.late = true; last.steps.push({ g: gap, b: prev }); }
-    else if (gap) idle += gap;
-    else { wait = wait.filter(x => t - x.dateTimeSort < HALF); late = wait.length > 0; }
-    prev = onsAfter(r);
+  const mt = gameOf(list[0]) !== 'wg', none = { groups: [], idle: 0, won: 0, open: 0, n: 0, sum: 0 }, K = [], left = []; let on = false;
+  list.forEach((r, i) => { if (onsRated(r)) { on = true; K.push({ r, i, t: r.dateTimeSort }); } else if (on && !(r.c7 && r.c7[4])) left.push({ r, i, t: r.dateTimeSort, next: K.length }); }); if (K.length < 2 && !left.length) return none;
+  // Which battle's starting points can be the first to include it: from .. to
+  for (const x of left) {
+    const long = x.r.at && x.r.at[1] ? x.r.at[1] * 1000 : 0; x.from = x.to = x.next;
+    if (long) { while (x.from < K.length && K[x.from].t < x.t + long - 15000) x.from++; x.to = x.from; while (x.to < K.length && K[x.to].t < x.t + long + 15000) x.to++; }
+    else while (x.to < K.length && K[x.to].t < x.t + ONS_LONGEST) x.to++;
   }
   // What a win and a loss can be worth. Mir Tankov: 37 to 43 for a win in every rank, 24 to 46 lost depending on the rank.
   // World of Tanks is not that even (a good player can lose next to nothing), so there the finished battles tell.
-  const mt = gameOf(list[0]) !== 'wg', worth = (side, usual) => { const v = list.filter(r => onsRated(r) && rcOutcome(r) === side).map(onsPoints); return mt ? [Math.min(usual[0], ...v), Math.max(usual[1], ...v)] : v.length > 4 ? [Math.min(...v) - 2, Math.max(...v) + 2] : null; };
-  const win = worth('win', [36, 44]), loss = worth('loss', [-47, -23]);
-  // More than these battles can have brought or cost: there are replays missing in between
-  const real = groups.filter(x => { const n = x.l.length, ok = !win || !loss ? Math.abs(x.g) <= n * 100 : x.g <= n * win[1] && x.g >= n * loss[0] - 55; if (!ok) idle += x.g; return ok; });
-  // What was lost depends on the rank the battles were played in
-  const LOST = { 1: [-48, -39], 2: [-44, -27] }, lossIn = (rank) => { if (!mt) return loss; const v = list.filter(r => onsRated(r) && r.c7[2] === rank && rcOutcome(r) === 'loss').map(onsPoints), u = LOST[rank] || [-40, -24]; return [Math.min(u[0], ...v), Math.max(u[1], ...v)]; };
-  for (const { l, g, b, late, rank, steps } of real) {
-    const n = l.length, low = lossIn(rank), had = (o) => l.filter(r => resultOf(r) === o).length, fits = (extra) => { const f = []; if (win && low) for (let w = had('win'); w <= n - had('loss'); w++) if (g >= w * win[0] + (n - w) * low[0] - extra && g <= w * win[1] + (n - w) * low[1]) f.push(w); return f; };
-    if (n === 1) {
-      // One battle: the jump is its points, unless it is too big for one (leaving while still alive costs extra)
-      const r = l[0]; if (g > 0 ? g <= (win ? win[1] : 80) && g >= (win ? win[0] - 4 : 1) : (!mt || g <= -18) && g >= (loss ? loss[0] - 55 : -100)) { onsFilled.set(r, { b, d: g, plot: !late }); if (!resultOf(r)) onsResult.set(r, g > 0 ? 'win' : 'loss'); }
-      continue;
-    }
-    // Their points came one by one, with finished battles in between: first battle, first step
-    if (steps.length === n && mt && l.every((r, i) => { const x = steps[i].g, o = resultOf(r); return x > 0 ? x <= win[1] && x >= win[0] - 4 && o !== 'loss' : x <= low[1] + 4 && x >= low[0] - 55 && o !== 'win'; })) { l.forEach((r, i) => { onsFilled.set(r, { b: steps[i].b, d: steps[i].g, plot: false }); if (!resultOf(r)) onsResult.set(r, steps[i].g > 0 ? 'win' : 'loss'); }); continue; }
-    // Several in a row: their points can't be told apart, but often only one number of wins fits the sum
-    let f = fits(0); if (!f.length) f = fits(55); if (f.length !== 1) continue; const w = f[0];
-    if (w === 0 || w === n) { for (const r of l) if (!resultOf(r)) onsResult.set(r, w ? 'win' : 'loss'); } else if (l.every(r => !resultOf(r))) { const m = { w, l: n - w, n, list: l }; for (const r of l) onsMix.set(r, m); }
+  const seen = (side, rank) => list.filter(r => onsRated(r) && (!rank || r.c7[2] === rank) && rcOutcome(r) === side).map(onsPoints), span = (usual, v) => mt ? [Math.min(usual[0], ...v), Math.max(usual[1], ...v)] : v.length > 4 ? [Math.min(...v) - 2, Math.max(...v) + 2] : null;
+  const LOST = { 1: [-48, -39], 2: [-44, -27] }, memo = {}, win = span([36, 44], seen('win')), lossIn = (rank) => memo[rank] || (memo[rank] = { v: mt ? span(LOST[rank] || [-40, -24], seen('loss', rank)) : span(null, seen('loss')) }), known = (x) => typeof x.r.cd === 'number';
+  // How many of these battles can have been won if they brought g points together. loose: with the extra cost of leaving while still alive
+  const fits = (set, g, rank, loose) => {
+    for (const x of set) if (known(x)) g -= x.r.cd; const l = set.filter(x => !known(x)), n = l.length, had = (o) => l.filter(x => resultOf(x.r) === o).length, low = lossIn(rank).v, out = []; if (!n) return g ? [] : [0];
+    for (let w = had('win'); w <= n - had('loss'); w++) { const c = n - w; if (win && low ? g >= w * (win[0] - (loose ? 4 : 0)) + c * (low[0] - (loose ? 55 : 0)) && g <= w * win[1] + c * (low[1] + (loose ? 6 : 0)) : g && Math.abs(g) <= n * 100 && (n > 1 || (g > 0) === (w > 0))) out.push(w); } return out;
+  };
+  // Every way to hand the steps between finished battles to the battles left early, keeping the ones that explain the most
+  const steps = K.map((k, j) => j ? k.r.c7[0] - K[j - 1].r.c7[0] - K[j - 1].r.c7[1] : 0), parts = []; let j = 1;
+  while (j < K.length) {
+    let best = Infinity, ways = [], end = j, tries = 0; while (end + 1 < K.length && left.some(x => x.next <= end && x.to > end)) end++;     // as far as anything can still be on its way
+    const walk = (j, wait, cost, way) => {
+      if (cost > best || tries++ > 4000) return; if (j > end) { if (cost < best) { best = cost; ways = []; } ways.push(way); return; }
+      const all = [...wait, ...left.filter(x => x.next === j)], must = all.filter(x => x.to <= j), may = all.filter(x => x.to > j && x.from <= j), g = steps[j], rank = K[j].r.c7[2];
+      // Any of them may have ended already: a later battle can be over before an earlier one
+      for (let n = (1 << Math.min(6, may.length)) - 1; n >= 0; n--) { const inn = (x) => { const q = may.indexOf(x); return q >= 0 && (q > 5 || (n >> q & 1) === 1); }, set = all.filter(x => must.includes(x) || inn(x)), keep = all.filter(x => !set.includes(x)); let w = set.length ? fits(set, g, rank) : g ? [] : [0], c = 0; if (!w.length && set.length) { w = fits(set, g, rank, true); c = 1; } if (!w.length) c = 3; walk(j + 1, keep, cost + c, [...way, { j, set, w, g, c, rank }]); }
+    };
+    walk(j, [], 0, []); parts.push(ways); j = end + 1;
   }
-  // How many of them were won, judged by what a win and a loss are worth on average
-  const mean = (side) => { const v = rcSum(list.filter(r => onsRated(r) && rcOutcome(r) === side), onsPoints); return v.n > 4 ? v.avg : mt ? (side === 'win' ? 41 : -33) : null; }, up = mean('win'), down = mean('loss');
-  const open = (x) => x.l.filter(r => !rcOutcome(r) && !onsMix.has(r)).length, sure = (x) => x.l.filter(r => rcOutcome(r) === 'win').length;
-  const won = up == null || down == null ? null : real.reduce((a, x) => a + Math.max(0, Math.min(open(x), Math.round((x.g - x.l.length * down) / (up - down)) - sure(x))), 0);
-  return { groups: real, idle, won, open: real.reduce((a, x) => a + open(x), 0), n: real.reduce((a, x) => a + x.l.length, 0), sum: real.reduce((a, x) => a + x.g, 0) };
+  const groups = [], points = new Map(); let idle = 0;     // battle -> { d, about, lo, hi, show, at: the finished battle that first includes it }
+  for (const ways of parts) for (const q of ways[0]) {
+    // Only what holds in every way that explains the points equally well
+    const k = ways[0].indexOf(q), same = ways.every(w => w[k].set.length === q.set.length && w[k].set.every((x, i) => x === q.set[i]));
+    if (q.c === 3) { idle += q.g; continue; } if (!q.set.length) continue; groups.push({ l: q.set.map(x => x.r), g: q.g });
+    for (const x of q.set) {
+      const told = new Set(); for (const w of ways) { const at = w.find(y => y.set.includes(x)); if (!at || at.c === 3 || resultOf(x.r)) { told.add(0); continue; } const open = at.set.filter(y => !known(y) && !resultOf(y.r)).length, won = at.set.filter(y => !known(y) && resultOf(y.r) === 'win').length; for (const v of at.w) told.add(v - won === 0 ? 'loss' : v - won === open ? 'win' : 0); }
+      if (told.size === 1 && !told.has(0)) x.says = [...told][0];
+    }
+    if (!same) continue; const open = q.set.filter(x => !known(x) && !resultOf(x.r)), won = q.set.filter(x => !known(x) && resultOf(x.r) === 'win').length, ws = new Set(ways.flatMap(w => w[k].w)); q.sure = true;
+    if (open.length > 1 && ws.size === 1 && !open.some(x => x.says)) { const w = [...ws][0] - won, m = { w, l: open.length - w, n: open.length, list: open.map(x => x.r) }; for (const x of open) onsMix.set(x.r, m); }
+  }
+  for (const x of left) if (x.says) onsResult.set(x.r, x.says);
+  for (const ways of parts) for (const q of ways[0]) {
+    for (const x of q.set) if (known(x)) points.set(x, { d: x.r.cd, at: q.j, show: true });
+    if (!q.sure || !q.set.length) continue; const set = q.set.filter(x => !known(x)), g = q.g - q.set.filter(known).reduce((a, x) => a + x.r.cd, 0), low = lossIn(q.rank).v; if (!set.length) continue;
+    if (set.length === 1) { points.set(set[0], { d: g, at: q.j, show: true }); continue; }
+    // Together with others: when all results are known, each one's points can still be told to within a few
+    if (!mt || q.c || set.some(x => !resultOf(x.r))) continue; const avg = (v, usual) => v.length > 2 ? v.reduce((a, b) => a + b, 0) / v.length : usual, side = (x) => resultOf(x.r) === 'win', lim = set.map(x => side(x) ? win : low), est = set.map(x => side(x) ? avg(seen('win'), 41) : avg(seen('loss', q.rank), (low[0] + low[1]) / 2));
+    for (let t = 0; t < 6; t++) { const off = g - est.reduce((a, b) => a + b, 0), share = set.map((x, i) => off > 0 ? (est[i] < lim[i][1] ? (side(x) ? 1 : 4) : 0) : est[i] > lim[i][0] ? (side(x) ? 1 : 4) : 0), all = share.reduce((a, b) => a + b, 0); if (Math.abs(off) < .01 || !all) break; est.forEach((v, i) => { est[i] = Math.max(lim[i][0], Math.min(lim[i][1], v + off * share[i] / all)); }); }
+    let sum = 0, done = 0; est.forEach((v, i) => { sum += v; const d = Math.round(sum) - done; done += d; const o = (e) => lim.reduce((a, l, q) => q === i ? a : a + l[e], 0), near = [set[i].i - 1, set[i].i + 1].some(q => list[q] && !onsRated(list[q])); points.set(set[i], { d, about: true, lo: Math.max(lim[i][0], g - o(1)), hi: Math.min(lim[i][1], g - o(0)), at: q.j, show: !near }); });
+  }
+  for (const x of left) if (known(x) && !points.has(x)) points.set(x, { d: x.r.cd, at: Infinity, show: true });
+  // Running totals in the order the battles were played: what was still on its way is added where it belongs
+  let now = null, sure = true, about = false, k = 0; const byRow = new Map(left.map(x => [x.i, x]));
+  list.forEach((r, i) => {
+    if (onsRated(r)) {
+      let add = 0; sure = true; about = false; for (const x of left) { if (x.i > i || x.next > k) continue; const p = points.get(x); if (p) { if (p.at > k) { add += p.d; about = about || !!p.about; } } else if (x.to > k && parts.some(ways => ways.some(w => w.some(q => q.j > k && q.set.includes(x))))) sure = false; }
+      onsShown.set(r, { b: onsBefore(r) + (sure ? add : 0), a: onsAfter(r) + (sure ? add : 0), about: sure && about, open: !sure }); now = onsAfter(r) + add; k++; return;
+    }
+    const x = byRow.get(i); if (!x) return; const p = points.get(x); if (!p) { sure = false; return; }
+    // Right before a finished battle that includes everything, the total is exact again
+    const full = onsRated(list[i + 1] || {}) && sure && now + p.d === onsBefore(list[i + 1]) && !left.some(y => y.i <= i && points.has(y) && points.get(y).at > k);
+    if (p.show) { onsFilled.set(r, { b: now, d: p.d, about: p.about, lo: p.lo, hi: p.hi, plot: sure }); onsShown.set(r, { b: now, a: now + p.d, about: !full && (about || !!p.about), open: !sure }); } now += p.d; about = about || !!p.about;
+  });
+  const open = groups.reduce((a, x) => a + x.l.filter(r => !rcOutcome(r) && !onsMix.has(r)).length, 0);
+  return { groups, idle, won: null, open, n: groups.reduce((a, x) => a + x.l.length, 0), sum: groups.reduce((a, x) => a + x.g, 0) };
 }
 
 /* ---------- seasons ---------- */
 let onsPick = loadPrefs().onsSeason || '', onsMetric = 'points', onsMemo = null;
 // Newest first: [{ id, game, name, from, to, who, list, scale }], each battle once
 // Results of battles left early have to be known on every tab, whatever the filters say
-function onsResults(){ onsMemo = null; onsSeasons(true); }
+function onsResults(){ onsMemo = null; onsResult = new WeakMap(); onsMix = new WeakMap(); onsSeasons(true); }
 function onsSeasons(all){
   const src = all ? allRecords : accountRecords(), now = [src, src.length, includeTest, gameFilterValue]; if (!all && onsMemo && onsMemo.now.every((v, i) => v === now[i])) return onsMemo.out;
   const by = new Map();
@@ -6374,7 +6450,7 @@ function onsSeasons(all){
     const s = onsSeasonOf(r); if (!by.has(s.id)) by.set(s.id, { ...s, seen: new Map() });
     const at = by.get(s.id), key = (r.arenaUniqueID || r.dateTime + '|' + r.vehicleRaw) + '|' + (r.playerName || ''), had = at.seen.get(key); if (!had || (!had.hasResult && r.hasResult)) at.seen.set(key, r);
   }
-  const out = []; onsFilled = new WeakMap();
+  const out = []; onsFilled = new WeakMap(); onsShown = new WeakMap();
   for (const { seen, ...s } of by.values()) {
     const people = rcGroup([...seen.values()], r => r.playerName || '');     // replays of two accounts are two seasons
     for (const [who, list] of people) { list.sort((a, b) => (a.dateTimeSort || 0) - (b.dateTimeSort || 0)); out.push({ ...s, id: people.length > 1 ? s.id + '|' + who : s.id, who: people.length > 1 ? who : '', list, scale: onsScale(list, s.from, s.end), left: onsFill(list) }); }
@@ -6447,14 +6523,14 @@ let onsDrawn = null;
 function drawOnsChart(){
   const box = $('onsChart'), s = onsSeason(); if (!box || !s) return;
   document.querySelectorAll('.ons-seg button').forEach(b => { b.classList.toggle('on', b.dataset.m === onsMetric); b.setAttribute('aria-pressed', b.dataset.m === onsMetric); });
-  const points = onsMetric === 'points', value = { points: (r) => onsRated(r) || (onsFilled.has(r) && onsFilled.get(r).plot) ? onsAfter(r) : null, prestige: (r) => r.hasResult ? onsPrestige(r) : null, damage: (r) => r.hasResult ? r.damage : null, win: (r) => { const o = rcOutcome(r); return o ? o === 'win' ? 100 : o === 'loss' ? 0 : null : null; } }[onsMetric];
+  const points = onsMetric === 'points', value = { points: (r) => onsRated(r) || (onsFilled.has(r) && onsFilled.get(r).plot) ? onsSeen(r).a : null, prestige: (r) => r.hasResult ? onsPrestige(r) : null, damage: (r) => r.hasResult ? r.damage : null, win: (r) => { const o = rcOutcome(r); return o ? o === 'win' ? 100 : o === 'loss' ? 0 : null : null; } }[onsMetric];
   const list = s.list.filter(r => value(r) != null), qual = s.list.filter(r => r.hasResult && r.c7 && r.c7[4]).length, out = s.list.filter(r => !r.c7 && value(r) == null).length;
   const hint = [ONS_METRICS[onsMetric][1] + '.', points && qual ? `The first ${qual === 1 ? 'battle was' : rcN(qual) + ' battles were'} for qualification and gave no points.` : '', points && out ? `The line steps over ${rcPlural(out, 'battle')} you left early, whose own points aren't known.` : '', list.length > 1 ? 'Click a battle to open it.' : ''];
   $('onsHint').textContent = hint.filter(Boolean).join(' '); onsDrawn = { W: box.clientWidth, list: [], x: [] }; if (onsDrawn.W < 200) { box.innerHTML = ''; return; }     // not on screen now
   if (list.length < 2) { box.innerHTML = `<p class="ons-none">${list.length ? 'One battle is not enough for a graph yet.' : 'These replays hold no ' + ONS_METRICS[onsMetric][0].toLowerCase() + ' for this season.'}</p>`; return; }
   const W = box.clientWidth, slim = W < 640, L = points ? (slim ? 74 : 122) : 52, R = points && !slim ? 54 : 12, T = 18, H = slim ? 250 : 360, SH = points ? 84 : 0, B = 26, base = T + H, vals = list.map(value);
   let run = vals; if (!points) { let sum = 0; run = vals.map((v, i) => { sum += v; if (i >= 20) sum -= vals[i - 20]; return sum / Math.min(20, i + 1); }); }
-  const plain = points ? [...vals, onsBefore(list[0])] : onsMetric === 'win' ? [0, 100] : vals; let lo = Math.min(...plain), hi = Math.max(...plain);
+  const plain = points ? [...vals, onsSeen(list[0]).b] : onsMetric === 'win' ? [0, 100] : vals; let lo = Math.min(...plain), hi = Math.max(...plain);
   // The Legend line is worth showing once Champion is reached
   const goal = points ? (s.scale.first ? s.scale.first.v : s.scale.legend && hi >= s.scale.champion ? s.scale.legend : 0) : 0; if (goal) hi = Math.max(hi, goal, s.scale.end || 0);
   if (onsMetric !== 'win') { const pad = Math.max(20, (hi - lo) * .05); lo = points ? Math.max(0, lo - pad) : 0; hi += pad; }
@@ -6474,7 +6550,7 @@ function drawOnsChart(){
   for (const i of firsts) { const x = X(i); if (x < used + 64 || x > W - R - 20) continue; used = x; g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${base + SH}" stroke="var(--line)" opacity=".6"/><text x="${x + 4}" y="${base + SH + 18}">${rcDay(list[i].dateTimeSort, true)}</text>`; }
   if (!points && onsMetric !== 'win') g += list.map((r, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(vals[i]).toFixed(1)}" r="${list.length > 300 ? 1.800 : 2.600}" fill="var(--text-faint)" opacity=".75"/>`).join('');
   // Where points changed between two battles (missing replays, days off), the line steps to the new value
-  const slot = (W - L - R) / list.length, pts = run.map((v, i) => [X(i), Y(v)]), line = (points ? pts.flatMap((p, i) => !i || Math.abs(onsBefore(list[i]) - onsAfter(list[i - 1])) > 1 ? [[p[0] - slot / 2, Y(onsBefore(list[i]))], p] : [p]) : pts.slice(Math.min(9, Math.floor(pts.length / 4)))).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  const slot = (W - L - R) / list.length, pts = run.map((v, i) => [X(i), Y(v)]), line = (points ? pts.flatMap((p, i) => !i || Math.abs(onsSeen(list[i]).b - onsSeen(list[i - 1]).a) > 1 ? [[p[0] - slot / 2, Y(onsSeen(list[i]).b)], p] : [p]) : pts.slice(Math.min(9, Math.floor(pts.length / 4)))).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
   g += `<path d="${line}" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/>`;
   if (points) {
     // Points of each battle: up for won, down for lost
@@ -6498,9 +6574,9 @@ function drawOnsChart(){
 function onsPoint(i){
   const d = onsDrawn, box = $('onsChart'), cross = box && box.querySelector('.cross'), tip = $('onsTip'); if (!cross || !tip) return; d.at = i;
   cross.style.display = tip.style.display = i < 0 ? 'none' : ''; if (i < 0) return;
-  const r = d.list[i], x = d.x[i], y = d.y[i], o = rcOutcome(r), f = onsPoints(r) != null && onsFloorAt(d.s.scale.floors, onsAfter(r)), p = onsPrestige(r), legend = f && f.r === 2 && onsRated(r) && r.c7[2] === 1;
+  const r = d.list[i], x = d.x[i], y = d.y[i], o = rcOutcome(r), f = onsPoints(r) != null && onsFloorAt(d.s.scale.floors, onsSeen(r).a), p = onsPrestige(r), legend = f && f.r === 2 && onsRated(r) && r.c7[2] === 1;
   const line = cross.firstElementChild, dot = cross.lastElementChild; line.setAttribute('x1', x); line.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
-  const head = { points: '', prestige: p == null ? '' : `${rcN(p)} <small>prestige</small>`, damage: `${rcN(r.damage || 0)} <small>damage</small>`, win: `${d.run[i].toFixed(0)}% <small>of the last ${Math.min(20, i + 1)}</small>` }[onsMetric], pts = f ? `${rcN(onsAfter(r))} <span class="${onsTone(onsPoints(r))}">${onsSign(onsPoints(r))}</span>` : '';
+  const head = { points: '', prestige: p == null ? '' : `${rcN(p)} <small>prestige</small>`, damage: `${rcN(r.damage || 0)} <small>damage</small>`, win: `${d.run[i].toFixed(0)}% <small>of the last ${Math.min(20, i + 1)}</small>` }[onsMetric], pts = f ? `${onsSeen(r).about ? '~' : ''}${rcN(onsSeen(r).a)} <span class="${onsTone(onsPoints(r))}">${onsSign(onsPoints(r))}</span>` : '';
   const rows = [['Points', head ? pts : ''], ['Prestige', p == null ? '' : rcN(p) + (r.pp[1] ? `, ${rcNth(r.pp[1])} in the team` : '')], ['Damage', r.damage == null ? '' : rcN(r.damage)], ['Kills', r.kills == null ? '' : r.kills]].filter(q => q[1] !== '');
   tip.innerHTML = `<b class="h">${head || pts || (o ? { win: 'Won', loss: 'Lost', draw: 'Draw' }[o] : 'Result not known')}</b>${f ? `<span class="rk" style="--rc:${ONS_RANK_COL[legend ? 1 : f.r]}">${legend ? 'Legend' : onsTitle(d.s.scale, f.r, f.d)}</span>` : ''}<span>${escapeHtml(r.vehicleDisplay)}, ${escapeHtml(rcMapName(r.mapDisplay))}</span><dl>${rows.map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')}</dl><small>${!r.hasResult ? 'Left early, ' : ''}${o ? { win: 'Won', loss: 'Lost', draw: 'Draw' }[o] + ', ' : ''}${new Date(r.dateTimeSort).toLocaleString('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}, battle ${rcN(d.s.list.indexOf(r) + 1)}</small>`;
   const w = tip.offsetWidth; tip.style.left = (x + 16 + w > d.W ? Math.max(0, x - 16 - w) : x + 16) + 'px'; tip.style.top = Math.max(0, Math.min(y - 30, box.clientHeight - tip.offsetHeight - 30)) + 'px';
@@ -7543,7 +7619,7 @@ function exportCSV(){
   }
   const cols = COLUMN_SETS[currentTab];
   const data = sortData(getFilteredData());
-  const header = cols.map(colLabel).join(',');
+  const header = cols.map(c => c.type !== 'rating' && c.tip ? '"' + c.tip + '"' : colLabel(c)).join(',');
   const rows = data.map(row => cols.map(c => {
     let v = row[c.key];
     if (c.type === 'rating') { const x = ratingOf(row); v = x ? x.v : ''; }
