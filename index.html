@@ -256,6 +256,19 @@
   .ons-facts thead th button{all:unset;cursor:pointer;color:inherit;font:inherit;white-space:nowrap;} .ons-facts thead th:first-child{text-align:left;padding-left:0;} .ons-facts thead th button:hover,.ons-facts thead th button.on{color:var(--brass);} .ons-facts thead th button:focus-visible{outline:2px solid var(--brass);outline-offset:2px;} .ons-facts thead th button i{font-style:normal;display:inline-block;width:11px;text-align:left;font-size:10px;} .ons-facts thead th:hover{color:var(--text-dim);}
   span.pill.likely{background:transparent;border:1px dashed currentColor;}
 
+  .rc-page p.rc-avgkm{margin-top:14px;}
+  .rc-dist{display:grid;grid-template:"m b" auto "m t" 1fr / auto minmax(0,1fr);gap:24px 46px;align-items:start;} .rc-dist .b{grid-area:b;} .rc-dist .m{grid-area:m;} .rc-dist .t{grid-area:t;}
+  .rc-dist h3{font:500 20px/1.3 'Oswald',sans-serif;margin:0 0 6px;letter-spacing:0;text-transform:none;} .rc-page .rc-dist .far{margin:0;} .rc-dist .far b{font:500 34px/1.1 'Oswald',sans-serif;display:block;color:var(--text);} .rc-dist .far span{display:block;margin-top:4px;} .rc-page .rc-dist .btn{margin-top:12px;}
+  .rc-drove{list-style:none;margin:0;padding:0;} .rc-drove li{position:relative;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:8px 0 10px;font-size:15px;line-height:1.35;border-bottom:1px solid var(--line);} .rc-drove small{display:block;color:var(--text-dim);font-size:13px;} .rc-drove b{font-weight:500;text-align:right;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums;} .rc-drove i{position:absolute;left:0;bottom:-1px;height:2px;background:var(--brass);}
+  .rc-page .rc-h{font:500 20px/1.3 'Oswald',sans-serif;margin:24px 0 10px;letter-spacing:0;text-transform:none;color:var(--text);}
+  .rc-gain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 22px;} .rc-gain li{display:flex;flex-direction:column;border-top:3px solid var(--line);padding-top:8px;min-width:0;} .rc-gain li:first-child{border-top-color:var(--brass);} .rc-gain .pic{height:84px;display:flex;align-items:center;} .rc-gain .pic img{height:84px;max-width:100%;object-fit:contain;} .rc-gain b{font-weight:600;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .rc-gain strong{font:500 28px/1.25 'Oswald',sans-serif;font-variant-numeric:tabular-nums;} .rc-gain strong.win{color:var(--win);} .rc-gain strong.loss{color:var(--loss);}
+  .rc-gain dl{margin:4px 0 0;} .rc-gain dl div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:13.5px;} .rc-gain dt{color:var(--text-dim);} .rc-gain dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;}
+  .rc-stage .rc-page.tall{padding-top:24px;padding-bottom:10px;}
+  .rc-battle .more{grid-column:1/-1;}
+  @media (min-width:1400px){ .rc-battle.rc-side{grid-template-columns:auto minmax(0,1fr) 250px;gap:20px 40px;} .rc-battle .more{grid-column:auto;} .rc-battle .more h3:first-child{margin-top:0;} .rc-battle .more section + section{margin-top:22px;} .rc-battle .rc-score{gap:12px 20px;} }
+  @media (max-width:860px){ .rc-dist{grid-template:"m" auto "b" auto "t" auto / minmax(0,1fr);} .rc-page .rc-gain{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));} }
+  .rc-keyline i.way{width:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff,#ff9100);}
+
   /* ---- Onslaught tab ---- */
   .ons-only{display:none !important;} .ons-on .ons-only{display:block !important;} .ons-on .grp.ons-only{display:flex !important;}
   .ons-on :is(#modeGrp,#ratingWrap,#minBattlesWrap,#altModesWrap,#timeSeg,#timeCustom,#summaryCards){display:none !important;}
@@ -630,12 +643,12 @@ background:var(--panel);}
   body.recap-open{overflow:hidden;}
   .rc-top{grid-area:top;display:flex;align-items:baseline;gap:14px;padding:14px 26px 10px;border-bottom:1px solid var(--line);}
   .rc-top b{font-family:'Oswald',sans-serif;font-weight:500;font-size:20px;} .rc-top .btn{margin-left:auto;align-self:center;}
-  .rc-nav{grid-area:nav;overflow:auto;padding:22px 0 22px 26px;display:flex;flex-direction:column;border-right:1px solid var(--line);}
+  .rc-nav{grid-area:nav;overflow:hidden auto;padding:22px 0 22px 26px;display:flex;flex-direction:column;border-right:1px solid var(--line);}
   .rc-nav button{position:relative;background:none;border:none;color:var(--text-dim);font:400 14px/1.3 'Inter',sans-serif;text-align:left;padding:6px 14px 6px 0;cursor:pointer;border-right:3px solid transparent;margin-right:-1px;}
   .rc-nav button:hover{color:var(--text);} .rc-nav button.on{color:var(--text);font-weight:600;border-right-color:var(--brass);}
   .rc-stage{grid-area:stage;overflow:auto;position:relative;}
-  .rc-page{max-width:1180px;padding:30px 44px 34px;position:relative;}
-  .rc-page h2{font-family:'Oswald',sans-serif;font-weight:500;font-size:clamp(25px,2.75vw,40px);line-height:1.22;letter-spacing:0;text-transform:none;margin:0;max-width:25em;color:var(--text);text-wrap:balance;}
+  .rc-page{max-width:2000px;padding:30px 44px 34px;position:relative;}
+  .rc-page h2{font-family:'Oswald',sans-serif;font-weight:500;font-size:clamp(25px,calc(2.75*var(--rvw)),40px);line-height:1.22;letter-spacing:0;text-transform:none;margin:0;max-width:25em;color:var(--text);text-wrap:balance;}
   .rc-page p{font-size:16px;line-height:1.55;color:var(--text-dim);margin:12px 0 0;max-width:80ch;text-wrap:pretty;} .rc-page p b{color:var(--text);font-weight:600;}
   .rc-page p.rc-note{font-size:13px;margin-top:16px;}
   .rc-draw{margin-top:26px;position:relative;}
@@ -652,7 +665,7 @@ background:var(--panel);}
   .rc-tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:6px 9px;font-size:12.5px;line-height:1.45;white-space:pre-line;max-width:300px;display:none;z-index:47;color:var(--text);}
   @media (prefers-reduced-motion:no-preference){ .rc-head{transition:left .6s cubic-bezier(.3,.7,.2,1),opacity .3s;} }
 
-  .rc-field{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:38px minmax(0,1fr) 118px;gap:0 14px;height:clamp(300px,47vh,520px);}
+  .rc-field{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:38px minmax(0,1fr) 118px;gap:0 14px;height:clamp(300px,calc(47*var(--rvh)),520px);}
   .rc-field ol{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(12,1fr);font-size:13px;color:var(--text-dim);font-variant-numeric:tabular-nums;} .rc-field li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);} .rc-field li b{color:var(--text);font-weight:500;}
   .rc-field canvas{width:100%;height:100%;min-height:0;min-width:0;cursor:pointer;}
   .rc-keyline{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:13px;color:var(--text-dim);} .rc-keyline span{display:inline-flex;align-items:center;gap:7px;} .rc-keyline i{width:10px;height:10px;border-radius:50%;flex:none;} .rc-keyline i.sq{border-radius:1px;}
@@ -673,7 +686,7 @@ background:var(--panel);}
   .rc-tank{position:absolute;right:44px;top:12px;width:212px;height:158px;object-fit:contain;} .rc-page:has(> .rc-tank) > h2,.rc-page:has(> .rc-tank) > p{max-width:min(25em,calc(100% - 236px));} .rc-page:has(> .rc-tank) > p{max-width:min(80ch,calc(100% - 236px));}
 
   .rc-side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 46px;align-items:start;}
-  .rc-map{position:relative;width:min(48vh,430px,40vw);aspect-ratio:1;margin:18px 0 0 20px;} .rc-map canvas{width:100%;height:100%;background:var(--panel);}
+  .rc-map{position:relative;width:min(calc(48*var(--rvh)),430px,calc(40*var(--rvw)));aspect-ratio:1;margin:18px 0 0 20px;} .rc-map canvas{width:100%;height:100%;background:var(--panel);}
   .rc-map .col,.rc-map .row{position:absolute;display:grid;font-size:11.5px;color:var(--text-dim);line-height:1;place-items:center;} .rc-map .col{left:0;right:0;top:-17px;grid-template-columns:repeat(10,1fr);} .rc-map .row{top:0;bottom:0;left:-18px;grid-template-rows:repeat(10,1fr);}
   .rc-waffle{position:absolute;inset:0;display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);gap:2px;} .rc-waffle i{display:block;}
   .rc-sq{display:inline-block;width:11px;height:11px;margin-right:9px;vertical-align:-1px;}
@@ -681,8 +694,8 @@ background:var(--panel);}
 
   .rc-when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;} .rc-when b{font:500 15px/1 'Oswald',sans-serif;letter-spacing:.02em;padding:6px 11px 7px;border-radius:2px;color:var(--on-accent);background:var(--draw);} .rc-when b.win{background:var(--win);} .rc-when b.loss{background:var(--loss);} .rc-when span{color:var(--text-dim);} .rc-page .rc-when .btn{margin:0;}
   .rc-battle h3{font:500 16px/1.2 'Oswald',sans-serif;letter-spacing:0;text-transform:none;margin:22px 0 9px;color:var(--text);}
-  .rc-page:has(.rc-battle){max-width:1340px;} .rc-page:has(.rc-battle)>.rc-tank{right:60px;} .rc-battle.more{margin-top:8px;}
-  .rc-score{display:grid;grid-template-columns:auto repeat(4,minmax(74px,1fr));gap:12px 26px;margin:0;} .rc-score div{min-width:0;} .rc-score dt{font-size:13px;color:var(--text-dim);} .rc-score dd{margin:1px 0 0;font:500 25px/1.15 'Oswald',sans-serif;font-variant-numeric:tabular-nums;} .rc-score .main{min-width:max-content;grid-row:1/3;padding-right:22px;border-right:1px solid var(--line);} .rc-score .main dt{font-size:15px;} .rc-score .main dd{font-size:clamp(44px,5.2vw,68px);line-height:1.05;color:var(--brass);}
+  .rc-page:has(.rc-battle)>.rc-tank{right:60px;} .rc-battle.more{margin-top:8px;}
+  .rc-score{display:grid;grid-template-columns:auto repeat(4,minmax(74px,1fr));gap:12px 26px;margin:0;} .rc-score div{min-width:0;} .rc-score dt{font-size:13px;color:var(--text-dim);} .rc-score dd{margin:1px 0 0;font:500 25px/1.15 'Oswald',sans-serif;font-variant-numeric:tabular-nums;} .rc-score .main{min-width:max-content;grid-row:1/3;padding-right:22px;border-right:1px solid var(--line);} .rc-score .main dt{font-size:15px;} .rc-score .main dd{font-size:clamp(44px,calc(5.2*var(--rvw)),68px);line-height:1.05;color:var(--brass);}
   @media (max-width:1380px){ .rc-score{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));} .rc-score .main{grid-row:auto;grid-column:1/-1;border-right:none;} }
   .rc-bar{display:flex;gap:2px;height:16px;} .rc-bar i{min-width:3px;} .rc-parts{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:5px 22px;font-size:13.5px;color:var(--text-dim);} .rc-parts li{display:flex;align-items:center;gap:7px;} .rc-parts i{width:10px;height:10px;flex:none;} .rc-parts b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;} .rc-parts small{font-size:12.5px;}
   .rc-grow{position:relative;} .rc-grow svg{height:92px !important;border-bottom:1px solid var(--text-faint);} .rc-grow .a{fill:color-mix(in srgb,var(--brass) 20%,transparent);} .rc-grow .l{fill:none;stroke:var(--brass);stroke-width:2;vector-effect:non-scaling-stroke;} .rc-grow div{position:relative;height:20px;font-size:12px;color:var(--text-dim);} .rc-grow span{position:absolute;top:4px;} .rc-battle .rc-note{margin-top:6px;}
@@ -690,11 +703,7 @@ background:var(--panel);}
   .rc-shots{position:relative;height:7px;margin:0 0 6px;} .rc-shots i{position:absolute;left:0;top:0;bottom:0;background:var(--line);} .rc-shots i:nth-child(2){background:color-mix(in srgb,var(--brass) 45%,var(--line));} .rc-shots i:nth-child(3){background:var(--brass);}
   .rc-medals{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;} .rc-medal{width:52px;height:52px;object-fit:contain;}
 
-  .rc-odo{display:inline-flex;gap:3px;padding:9px;background:#0b0c0d;border-radius:5px;margin-top:26px;align-items:center;}
-  .rc-odo span{position:relative;width:clamp(36px,5vw,58px);height:clamp(58px,8vw,92px);overflow:hidden;background:#24272a;color:#f3f2ec;font:500 clamp(34px,5vw,58px)/1 'Oswald',sans-serif;display:grid;place-items:center;font-variant-numeric:tabular-nums;}
-  .rc-odo span::before,.rc-odo span::after{position:absolute;left:0;right:0;text-align:center;opacity:.4;} .rc-odo span::before{content:attr(data-a);bottom:74%;} .rc-odo span::after{content:attr(data-b);top:74%;}
-  .rc-odo em{font:400 20px 'Inter',sans-serif;color:#f3f2ec;padding:0 8px 0 6px;}
-  .rc-facts{margin-top:26px;max-width:760px;border-top:1px solid var(--line);} .rc-facts div{display:flex;justify-content:space-between;gap:24px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;} .rc-facts span{color:var(--text-dim);} .rc-facts b{font-weight:500;text-align:right;}
+  .rc-facts{margin-top:26px;border-top:1px solid var(--line);} .rc-facts div{display:flex;justify-content:space-between;gap:24px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;} .rc-facts span{color:var(--text-dim);} .rc-facts b{font-weight:500;text-align:right;}
 
   .rc-axis{position:relative;border-bottom:1px solid var(--text-faint);} .rc-axis .pin{position:absolute;overflow:hidden;background:var(--panel-2);font-size:9px;line-height:1.1;color:var(--text-dim);overflow-wrap:anywhere;} .rc-axis .pin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;} .rc-axis .pin.hi{outline:3px solid var(--win);z-index:2;} .rc-axis .pin.lo{outline:3px solid var(--loss);z-index:2;}
   .rc-axis .avg{position:absolute;top:0;bottom:0;border-left:1px dashed var(--text-dim);} .rc-axis .avg span{position:absolute;top:0;left:7px;white-space:nowrap;font-size:13px;color:var(--text-dim);}
@@ -710,13 +719,13 @@ background:var(--panel);}
   .rc-gun{position:relative;background:linear-gradient(90deg,transparent calc(65% - 1px),var(--line) 0 65%,transparent 0 calc(85% - 1px),var(--line) 0 85%,transparent 0 calc(95% - 1px),var(--line) 0 95%,transparent 0);} .rc-gun .tube{position:relative;height:11px;background:var(--text-dim);} .rc-gun .tube::after{content:'';position:absolute;right:-2px;top:-3px;width:13px;height:17px;background:var(--text-dim);} .rc-gun .tube i{position:absolute;top:0;bottom:0;width:4px;background:var(--bg);} .rc-gun .was{position:absolute;top:6px;bottom:6px;width:0;border-left:2px solid var(--brass);}
   .rc-guns .num{font-variant-numeric:tabular-nums;} .rc-guns small{display:block;font-size:12px;line-height:1.2;color:var(--text-dim);} .rc-guns svg{height:30px;}
 
-  .rc-card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border:1px solid var(--line);background:var(--panel);margin-top:4px;max-width:1040px;}
-  .rc-card .l{padding:26px 28px 20px;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:330px;} .rc-card .l > span{font-size:14.5px;color:var(--text-dim);} .rc-card .l h2{font-size:clamp(26px,3.1vw,42px);margin:3px 0 4px;} .rc-card .l img{width:100%;max-height:240px;object-fit:contain;margin:auto 0 0;}
+  .rc-card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border:1px solid var(--line);background:var(--panel);margin-top:4px;}
+  .rc-card .l{padding:26px 28px 20px;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:330px;} .rc-card .l > span{font-size:14.5px;color:var(--text-dim);} .rc-card .l h2{font-size:clamp(26px,calc(3.1*var(--rvw)),42px);margin:3px 0 4px;} .rc-card .l img{width:100%;max-height:240px;object-fit:contain;margin:auto 0 0;}
   .rc-card .r{padding:16px 28px;} .rc-card .f{grid-column:1/-1;border-top:1px solid var(--line);padding:12px 28px 14px;} .rc-card .f canvas{width:100%;height:58px;} .rc-card .f span{font-size:13px;color:var(--text-dim);}
   @media (max-height:760px){ .rc-page{padding-top:20px;} .rc-draw{margin-top:16px;} .rc-strip{height:84px;} }
   @media (max-width:860px){
     #recap{grid-template:"top" auto "nav" auto "stage" minmax(0,1fr) "tape" auto / minmax(0,1fr);}
-    .rc-top{padding:10px 16px;} .rc-nav{flex-direction:row;padding:0 16px;border-right:none;border-bottom:1px solid var(--line);gap:16px;} .rc-nav button{padding:9px 0;white-space:nowrap;border-right:none;border-bottom:3px solid transparent;margin:0 0 -1px;} .rc-nav button.on{border-bottom-color:var(--brass);}
+    .rc-top{padding:10px 16px;} .rc-nav{flex-direction:row;overflow:auto hidden;padding:0 16px;border-right:none;border-bottom:1px solid var(--line);gap:16px;} .rc-nav button{padding:9px 0;white-space:nowrap;border-right:none;border-bottom:3px solid transparent;margin:0 0 -1px;} .rc-nav button.on{border-bottom-color:var(--brass);}
     .rc-page{padding:20px 16px 26px;} .rc-tape{grid-template-columns:minmax(0,1fr);padding:8px 16px;} .rc-keys{justify-content:center;} .rc-strip{height:78px;}
     .rc-side,.rc-ends,.rc-runs,.rc-card{grid-template-columns:minmax(0,1fr);} .rc-map{width:min(100% - 20px,360px);} .rc-tank{display:none;} .rc-page:has(> .rc-tank) > h2,.rc-page:has(> .rc-tank) > p{max-width:none;}
     .rc-field{grid-template-columns:30px minmax(0,1fr) 92px;gap:0 8px;} .rc-lanes{grid-template-columns:96px repeat(12,minmax(0,1fr)) 36px 52px;gap:0 1px;font-size:12px;} .rc-lanes .nm img{display:none;} .rc-lanes .hd{font-size:0;} .rc-guns{grid-template-columns:92px minmax(0,1fr) 84px;gap:0 10px;font-size:12.5px;} .rc-guns .sp{display:none;} .rc-guns .hd em:nth-child(2){transform:translateX(-85%);} .rc-guns .hd em:nth-child(3){transform:translateX(-5%);} .rc-runs ol{columns:1;} .rc-card .l{border-right:none;min-height:0;}
@@ -6699,7 +6708,17 @@ const rcKeyOf = (r) => r.cacheKey || (r.fileName + '|' + r.dateTimeSort);
 const rcTipOf = (r) => { const o = rcOutcome(r); return `${rcDay(r.dateTimeSort)}, ${o ? { win: 'won', loss: 'lost', draw: 'draw' }[o] : 'result not known'}\n${r.vehicleDisplay} on ${rcMapName(r.mapDisplay)}${r.damage != null ? `\n${rcN(r.damage)} damage` : ''}`; };
 const rcCss = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // A canvas sized for the screen it is on; returns [context, width, height]
-function rcCanvas(c){ const b = c.getBoundingClientRect(), k = Math.min(3, window.devicePixelRatio || 1); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.scale(k, k); return [g, b.width, b.height]; }
+// The recap is laid out for a window of about 1530 x 820 and enlarged as a whole on anything bigger, so it looks the same on every monitor
+let rcZ = 1;
+function rcPageFit(c){
+  const page = $('rcStage').querySelector('.rc-page'); if (!page) return; const k = c.tall && innerWidth >= 1400 ? Math.max(.82, Math.min(1, $('rcStage').clientHeight / c.tall)) : 1;
+  page.style.zoom = k; page.classList.toggle('tall', k < 1); page.style.setProperty('--rvw', innerWidth / rcZ / k / 100 + 'px'); page.style.setProperty('--rvh', innerHeight / rcZ / k / 100 + 'px');
+}
+function rcFit(){
+  rcZ = innerWidth <= 860 ? 1 : Math.max(1, Math.min(4, innerWidth / 1530, innerHeight / 820)); const st = $('recap').style;
+  st.zoom = rcZ; st.setProperty('--rvw', innerWidth / rcZ / 100 + 'px'); st.setProperty('--rvh', innerHeight / rcZ / 100 + 'px');
+}
+function rcCanvas(c){ const b = c.getBoundingClientRect(), z = (c.offsetWidth && b.width / c.offsetWidth) || rcZ, k = Math.min(4, (window.devicePixelRatio || 1) * z), W = b.width / z, H = b.height / z; c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d'); g.scale(k, k); return [g, W, H]; }
 const RC_COLS = '1234567890', RC_ROWS = 'ABCDEFGHJK';
 const rcGrid = (inner) => `<div class="rc-map"><div class="col">${[...RC_COLS].map(x => `<span>${x}</span>`).join('')}</div><div class="row">${[...RC_ROWS].map(x => `<span>${x}</span>`).join('')}</div>${inner}</div>`;
 
@@ -6749,7 +6768,7 @@ function rcDotField(c, months){
     g.beginPath(); g.arc(x, y, o ? r : r * .55, 0, 7);
     if (o === 'loss') { g.lineWidth = Math.max(1, p * .2); g.strokeStyle = colours[1]; g.beginPath(); g.arc(x, y, r - g.lineWidth / 2, 0, 7); g.stroke(); } else { g.fillStyle = o === 'win' ? colours[0] : colours[2]; g.fill(); }
   }));
-  const at = (e) => { const b = c.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, d = Math.max(64, p * p); for (const h of hits) { const q = (h[0] - x) ** 2 + (h[1] - y) ** 2; if (q < d) { d = q; best = h[2]; } } return best; };
+  const at = (e) => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / rcZ, y = (e.clientY - b.top) / rcZ; let best = null, d = Math.max(64, p * p); for (const h of hits) { const q = (h[0] - x) ** 2 + (h[1] - y) ** 2; if (q < d) { d = q; best = h[2]; } } return best; };
   c.onpointermove = (e) => { const r = at(e); rcTip(r && rcTipOf(r) + '\nClick to watch in 3D', e); }; c.onpointerleave = () => rcTip(); c.onclick = (e) => { const r = at(e); if (r) { rcTip(); rcPause(); $('recap').focus(); openEmulator(rcKeyOf(r)); } };
 }
 
@@ -6769,7 +6788,7 @@ async function rcRoute(r){
   } catch (e) {}
   rcRoutes.set(key, out); return out;
 }
-async function rcDrawMap(c, r, note){
+async function rcDrawMap(c, r, note, drive){      // drive: only the way, which turns from white to orange as the battle goes on
   const b = { map: r.mapRaw, wg: r.wg, gameplay: r.modeRaw }, info = mapInfo(b), gp = info && info.g && info.g[r.modeRaw]; let box = (gp && gp.b) || (info && info.b);
   const pic = await mapPictureFor(b, box || [-500, -500, 500, 500], gp).catch(() => ({})); if (!c.isConnected) return;
   const paint = (route) => {
@@ -6778,12 +6797,13 @@ async function rcDrawMap(c, r, note){
     g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; for (let i = 1; i < 10; i++) { g.beginPath(); g.moveTo(W * i / 10, 0); g.lineTo(W * i / 10, H); g.moveTo(0, H * i / 10); g.lineTo(W, H * i / 10); g.stroke(); }
     if (!route || route.path.length < 2) return;
     const line = (w, s) => { g.lineWidth = w; g.strokeStyle = s; g.lineJoin = g.lineCap = 'round'; g.beginPath(); route.path.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); };
-    line(6, 'rgba(0,0,0,.6)'); line(2.5, '#fff');
-    for (const h of route.hits) { g.beginPath(); g.arc(X(h.p[0]), Y(h.p[1]), 3 + Math.sqrt(h.amt) / 5.5, 0, 7); g.fillStyle = 'rgba(255,176,32,.5)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
+    line(6, 'rgba(0,0,0,.6)');
+    if (drive) { const P = route.path, t0 = P[0][2], t1 = P[P.length - 1][2] - t0 || 1; g.lineWidth = 2.5; for (let i = 1; i < P.length; i++) { const k = (P[i][2] - t0) / t1; g.strokeStyle = `rgb(255,${Math.round(255 - 110 * k)},${Math.round(255 - 255 * k)})`; g.beginPath(); g.moveTo(X(P[i - 1][0]), Y(P[i - 1][1])); g.lineTo(X(P[i][0]), Y(P[i][1])); g.stroke(); } } else line(2.5, '#fff');
+    if (!drive) for (const h of route.hits) { g.beginPath(); g.arc(X(h.p[0]), Y(h.p[1]), 3 + Math.sqrt(h.amt) / 5.5, 0, 7); g.fillStyle = 'rgba(255,176,32,.5)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
     const a = route.path[0], z = route.path[route.path.length - 1], dot = (p, s) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5.5, 0, 7); g.fillStyle = s; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); };
     dot(a, '#fff');
     if (route.died) { const x = X(z[0]), y = Y(z[1]); for (const [w, s] of [[7, '#000'], [3.5, '#ff5340']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } } else dot(z, '#7fd88a');
-    note.innerHTML = `<span><i style="background:#fff"></i>start</span><span><i style="background:#ffb020"></i>where you dealt damage from</span><span>${route.died ? '<i style="background:#ff5340"></i>destroyed' : '<i style="background:#7fd88a"></i>end of the battle'}</span>`;
+    note.innerHTML = `<span><i style="background:#fff"></i>start</span>${drive ? '<span><i class="way"></i>your way, from start to finish</span>' : '<span><i style="background:#ffb020"></i>where you dealt damage from</span>'}<span>${route.died ? '<i style="background:#ff5340"></i>destroyed' : '<i style="background:#7fd88a"></i>end of the battle'}</span>`;
   };
   paint(null); const route = await rcRoute(r); if (!c.isConnected) return;
   if (route) paint(route); else note.textContent = 'Select your game folder in this visit to see the route you drove.';
@@ -6798,7 +6818,7 @@ function rcRecord(nav, best, sentence, key, extra){
       <div class="rc-draw rc-side rc-battle"><div>${rcGrid('<canvas class="mm"></canvas>')}<div class="rc-keyline mmk" style="margin-left:20px;max-width:430px"></div></div>
       <div><dl class="rc-score">${score.map(q => `<div class="${q[0] === key ? 'main' : ''}"><dt>${q[1]}</dt><dd>${rcN(q[2])}</dd></div>`).join('')}</dl>
         <div class="made"></div>
-        ${medals.length ? `<div class="rc-medals">${medals.map(m => medalImg(m, 'rc-medal', m.name + (m.count > 1 ? ' ×' + m.count : ''))).join('')}</div>` : ''}${extra ? `<p class="rc-note">${extra}</p>` : ''}</div></div><div class="rc-battle more"></div>`,
+        ${medals.length ? `<div class="rc-medals">${medals.map(m => medalImg(m, 'rc-medal', m.name + (m.count > 1 ? ' ×' + m.count : ''))).join('')}</div>` : ''}${extra ? `<p class="rc-note">${extra}</p>` : ''}</div><div class="more"></div></div>`, tall: 772,
     draw: (el) => { rcDrawMap(el.querySelector('.mm'), r, el.querySelector('.mmk')); rcBattleMore(el, r, key); } };
 }
 // What the key number was made of, how it grew, the shooting, and where it put you among the others
@@ -6827,13 +6847,13 @@ function rcGrow(ev, end, name){
 }
 
 // Every map at its place on a scale, so the best and the worst are seen against all the others
-function rcMapScale(maps, val, avg, fmt, step){
+function rcMapScale(maps, val, avg, fmt, step, tip = (m) => `${fmt(val(m))} in ${rcPlural(m.cnt, 'battle')}`){
   const v = maps.map(val), lo = Math.floor((Math.min(...v) - step * .15) / step) * step, hi = Math.ceil((Math.max(...v) + step * .15) / step) * step, ticks = []; for (let x = lo; x <= hi + 1e-9; x += step) ticks.push(x);
   const X = (x) => (x - lo) / (hi - lo);
-  return { html: `<div class="rc-draw"><div class="rc-axis" data-n="${maps.length}"><div class="avg" style="left:${(X(avg) * 100).toFixed(2)}%"><span>Your average, ${fmt(avg)}</span></div>${maps.map((m, i) => `<div class="pin${i === 0 ? ' hi' : i === maps.length - 1 ? ' lo' : ''}" data-x="${X(val(m)).toFixed(4)}" data-tip="${escapeHtml(`${rcMapName(m.m)}\n${fmt(val(m))} in ${rcPlural(m.cnt, 'battle')}`)}">${escapeHtml(rcMapName(m.m))}${rcMapPic(m.r, '')}</div>`).join('')}</div><div class="rc-ticks">${ticks.map(t => `<span style="left:${(X(t) * 100).toFixed(2)}%">${fmt(t, true)}</span>`).join('')}</div></div>`,
+  return { html: `<div class="rc-draw"><div class="rc-axis" data-n="${maps.length}"><div class="avg" style="left:${(X(avg) * 100).toFixed(2)}%"><span>Your average, ${fmt(avg)}</span></div>${maps.map((m, i) => `<div class="pin${i === 0 ? ' hi' : i === maps.length - 1 ? ' lo' : ''}" data-x="${X(val(m)).toFixed(4)}" data-tip="${escapeHtml(`${rcMapName(m.m)}\n${tip(m)}`)}">${escapeHtml(rcMapName(m.m))}${rcMapPic(m.r, '')}</div>`).join('')}</div><div class="rc-ticks">${ticks.map(t => `<span style="left:${(X(t) * 100).toFixed(2)}%">${fmt(t, true)}</span>`).join('')}</div></div>`,
     draw: (el) => {
       // Pictures shrink until the tallest pile fits
-      const ax = el.querySelector('.rc-axis'), W = ax.clientWidth, G = 3, room = Math.max(150, innerHeight * .4), pins = [...ax.querySelectorAll('.pin')]; let put, top, S = W < 600 ? 36 : 56;
+      const ax = el.querySelector('.rc-axis'), W = ax.clientWidth, G = 3, room = Math.max(150, innerHeight / rcZ * .4), pins = [...ax.querySelectorAll('.pin')]; let put, top, S = W < 600 ? 36 : 56;
       for (;; S -= 2) {
         put = []; top = 0; for (const q of pins.map(p => ({ p, x: Math.max(0, Math.min(W - S, p.dataset.x * W - S / 2)) })).sort((a, b) => a.x - b.x)) { q.y = 0; while (put.some(o => Math.abs(o.x - q.x) < S + G && Math.abs(o.y - q.y) < S + G)) q.y += S + G; put.push(q); top = Math.max(top, q.y); }
         if (top + S <= room || S <= 24) break;
@@ -6872,7 +6892,7 @@ function buildRecap(all, name, year, tests){
       const dmg = rcSum(full, r => r.damage), ast = rcSum(full, r => r.damageAssisted), blk = rcSum(full, r => r.damageBlocked), rad = rcSum(full, r => r.rx && r.rx.ra).t, trk = rcSum(full, r => r.rx && r.rx.tr).t, oth = Math.max(0, ast.t - rad - trk), n = full.length;
       const parts = [['Damage you dealt', dmg.t, RC_COL.dmg], ['Assistance by spotting', rad, RC_COL.spot], ['Assistance by tracking', trk, RC_COL.track], ...(oth ? [['Other assistance', oth, RC_COL.other, 'stuns, or not split by the replay']] : []), ['Blocked by your armour', blk.t, RC_COL.block]], sum = parts.reduce((a, p) => a + p[1], 0) || 1;
       const cells = parts.map(p => { const x = p[1] / sum * 100; return { n: Math.floor(x), f: x % 1, p }; }); let left = 100 - cells.reduce((a, c) => a + c.n, 0); for (const c of [...cells].sort((a, b) => b.f - a.f)) if (left-- > 0) c.n++;
-      C.push({ nav: 'Damage', title: `You dealt ${rcBig(dmg.t)} damage and made another ${rcBig(ast.t)} possible for your team.`,
+      C.push({ nav: 'Damage', tall: 690, title: `You dealt ${rcBig(dmg.t)} damage and made another ${rcBig(ast.t)} possible for your team.`,
         html: `<div class="rc-draw rc-side"><div>${rcGrid(`<div class="rc-waffle">${cells.map(c => `<i style="background:${c.p[2]}"></i>`.repeat(c.n)).join('')}</div>`)}<p class="rc-note" style="margin-left:20px;max-width:38ch">Each square is 1% of everything you dealt, assisted with and blocked.</p></div>
           <div><table class="rc-table"><thead><tr><th></th><th>In the year</th><th>Per battle</th></tr></thead><tbody>${parts.map(p => `<tr><td><i class="rc-sq" style="background:${p[2]}"></i>${p[0]}${p[3] ? `<small>${p[3]}</small>` : ''}</td><td class="main">${rcN(p[1])}</td><td>${rcN(p[1] / n)}</td></tr>`).join('')}<tr><td>Tanks destroyed</td><td class="main">${rcN(rcSum(full, r => r.kills).t)}</td><td>${rcSum(full, r => r.kills).avg.toFixed(2)}</td></tr><tr><td>Battles</td><td class="main">${rcN(rnd.length)}</td><td></td></tr></tbody></table>${cover(n, 'Totals cover')}</div></div>` });
       /* 4-7. record battles */
@@ -6886,10 +6906,13 @@ function buildRecap(all, name, year, tests){
     /* 8. distance */
     const way = rcSum(full, r => r.rx && r.rx.m), km = way.t / 1000;
     if (km >= 1) {
-      const far = rcMax(full, r => r.rx && r.rx.m), byTank = tanks.map(([n, l]) => [n, rcSum(l, r => r.rx && r.rx.m).t / 1000]).sort((a, b) => b[1] - a[1])[0], digits = String(Math.round(km)).padStart(5, '0');
-      C.push({ nav: 'Distance', mark: [[far.r.dateTimeSort, far.r.dateTimeSort]], title: `You drove ${rcN(km)} kilometres.`,
-        html: `<div class="rc-odo" role="img" aria-label="${rcN(km)} kilometres">${[...digits].map((d, i) => `<span data-a="${(Number(d) + 9) % 10}" data-b="${(Number(d) + 1) % 10}">${d}</span>`).join('')}<em>km</em></div>
-          <div class="rc-facts"><div><span>In an average battle</span><b>${(km / way.n).toFixed(1)} km</b></div><div><span>Longest drive in one battle</span><b>${(far.v / 1000).toFixed(1)} km, ${escapeHtml(far.r.vehicleDisplay)} on ${escapeHtml(rcMapName(far.r.mapDisplay))}, ${rcDay(far.r.dateTimeSort)}</b></div><div><span>The tank that drove the most</span><b>${escapeHtml(byTank[0])}, ${rcN(byTank[1])} km</b></div><div><span>Crossings of a map 1 km wide</span><b>${rcN(km)}</b></div></div>${cover(way.n, 'Distance covers')}` });
+      const far = rcMax(full, r => r.rx && r.rx.m), byTank = tanks.map(([n, l]) => { const d = rcSum(l, r => r.rx && r.rx.m); return [n, d.t / 1000, d.n]; }).filter(t => t[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      C.push({ nav: 'Distance', tall: 690, mark: [[far.r.dateTimeSort, far.r.dateTimeSort]], title: `You drove ${rcN(km)} kilometres.`,
+        html: `<p class="rc-avgkm">That's <b>${(km / way.n).toFixed(1)} km</b> in an average battle.</p>
+          <div class="rc-draw rc-dist"><div class="m">${rcGrid('<canvas class="mm"></canvas>')}<div class="rc-keyline mmk" style="margin-left:20px;max-width:430px"></div></div>
+          <div class="b"><h3>Longest drive in one battle</h3><p class="far"><b>${(far.v / 1000).toFixed(1)} km</b><span>${escapeHtml(far.r.vehicleDisplay)} on ${escapeHtml(rcMapName(far.r.mapDisplay))}, ${rcDay(far.r.dateTimeSort)}</span></p><button class="btn small" data-watch="${escapeHtml(rcKeyOf(far.r))}">Watch in 3D</button></div>
+          <div class="t"><h3>${byTank.length > 1 ? 'Tanks that drove the most' : 'The tank that drove the most'}</h3><ol class="rc-drove">${byTank.map(t => `<li><span>${escapeHtml(t[0])}<small>${rcPlural(t[2], 'battle')}</small></span><b>${t[1] < 10 ? t[1].toFixed(1) : rcN(t[1])} km</b><i style="width:${(t[1] / byTank[0][1] * 100).toFixed(1)}%"></i></li>`).join('')}</ol></div></div>${cover(way.n, 'Distance covers')}`,
+        draw: (el) => rcDrawMap(el.querySelector('.mm'), far.r, el.querySelector('.mmk'), true) });
     }
     /* 9-10. maps */
     const need = rnd.length >= 2000 ? 30 : rnd.length >= 500 ? 15 : rnd.length >= 100 ? 5 : 2;
@@ -6899,7 +6922,7 @@ function buildRecap(all, name, year, tests){
     const ends = (lo, hi) => `<div class="rc-ends"><div class="lo">${lo}</div><div class="hi">${hi}</div></div>`;
     if (byWr.length > 1) { const a = byWr[0], z = byWr[byWr.length - 1], s = rcMapScale(byWr, x => x.wr, wr.wr, (v, t) => t ? v + '%' : rcPct(v), byWr[0].wr - z.wr > 60 ? 20 : 5), e = (x) => `<b>${nm(x)}</b><span>${rcPct(x.wr)}: won ${rcN(x.w)} of ${rcPlural(x.d, 'battle')}</span>`;
       C.push({ nav: 'Maps by wins', title: `You won the most on ${nm(a)} and the least on ${nm(z)}.`, html: s.html + ends(e(z), e(a)) + only, draw: s.draw }); }
-    if (byDo.length > 1) { const a = byDo[0], z = byDo[byDo.length - 1], rng = a.dmg + a.ast - z.dmg - z.ast, all5 = rcSum(full, r => r.damage + r.damageAssisted).avg, s = rcMapScale(byDo, x => x.dmg + x.ast, all5, (v) => rcN(v), rng > 4000 ? 1000 : rng > 1500 ? 500 : 250), e = (x) => `<b>${nm(x)}</b><span>${rcN(x.dmg + x.ast)} per battle: ${rcN(x.dmg)} damage and ${rcN(x.ast)} assistance, over ${rcPlural(x.f, 'battle')}</span>`;
+    if (byDo.length > 1) { const a = byDo[0], z = byDo[byDo.length - 1], rng = a.dmg + a.ast - z.dmg - z.ast, all5 = rcSum(full, r => r.damage + r.damageAssisted).avg, s = rcMapScale(byDo, x => x.dmg + x.ast, all5, (v) => rcN(v), rng > 4000 ? 1000 : rng > 1500 ? 500 : 250, (x) => `${rcN(x.dmg)} damage\n${rcN(x.ast)} assistance\n${rcPlural(x.f, 'battle')}`), e = (x) => `<b>${nm(x)}</b><span>${rcN(x.dmg + x.ast)} per battle: ${rcN(x.dmg)} damage and ${rcN(x.ast)} assistance, over ${rcPlural(x.f, 'battle')}</span>`;
       C.push({ nav: 'Maps by damage', title: `You played your best on ${nm(a)} and struggled on ${nm(z)}.`, html: `<p>Measured by damage and assistance together, without blocked damage.</p>` + s.html + ends(e(z), e(a)) + only, draw: s.draw }); }
     /* 11. streaks */
     const sw = rcStreaks(rnd, 'win'), sl = rcStreaks(rnd, 'loss');
@@ -6908,7 +6931,7 @@ function buildRecap(all, name, year, tests){
       const span = Math.max(1, hi - lo), step = [1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000, 2000].find(s => span / s <= 5) || 5000, lines = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) lines.push([v, (v > 0 ? '+' : '') + rcN(v || 0), v === 0]);
       const seg = (s, col) => (X, Y) => s.runs.slice(0, 12).map(x => { const a = idx.get(x.list[0]), z = a + x.list.length - 1, y0 = Y(a ? bal[a - 1].v : 0), y1 = Y(bal[z].v), xa = X(Math.max(0, a - 1)), xz = X(z); return `<path d="M${xa} ${y0}L${xz} ${y1}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="${(xa + xz) / 2}" cy="${(y0 + y1) / 2}" r="11" fill="none" stroke="${col}" stroke-width="2"/>`; }).join('');
       const run = (s, word, col) => { const last = s.runs[s.runs.length - 1].list; return `<div><h3 style="border-color:${col}">${s.n === 1 ? `1 ${word}` : `${s.n} ${word === 'win' ? 'wins' : 'losses'} in a row`}</h3><p>${rcRunDates(s)}</p><ol>${last.slice(0, 16).map(r => `<li><b>${escapeHtml(r.vehicleDisplay)}</b>${escapeHtml(rcMapName(r.mapDisplay))}</li>`).join('')}</ol>${last.length > 16 ? `<p class="rc-note">And ${last.length - 16} more.</p>` : ''}</div>`; };
-      C.push({ nav: 'Streaks', mark: [...sw.runs, ...sl.runs].slice(0, 12).map(rcSpan), title: sw.n && sl.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row. Your worst was ${rcPlural(sl.n, 'loss', 'losses')}.` : sw.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row.` : `Your longest run was ${rcPlural(sl.n, 'loss', 'losses')}.`,
+      C.push({ nav: 'Streaks', tall: 720, mark: [...sw.runs, ...sl.runs].slice(0, 12).map(rcSpan), title: sw.n && sl.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row. Your worst was ${rcPlural(sl.n, 'loss', 'losses')}.` : sw.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row.` : `Your longest run was ${rcPlural(sl.n, 'loss', 'losses')}.`,
         html: `<p>The line goes up with every win and down with every loss. You ended the year at <b>${sumUp > 0 ? '+' : ''}${rcN(sumUp)}</b>.</p><div class="rc-draw">${rcLine([{ pts: bal }], { min: lo, max: hi, lines, height: 230, label: 'Wins minus losses, battle by battle', extra: (X, Y) => (sl.n ? seg(sl, 'var(--loss)')(X, Y) : '') + (sw.n ? seg(sw, 'var(--win)')(X, Y) : '') })}</div>
           <div class="rc-runs">${sw.n ? run(sw, 'win', 'var(--win)') : ''}${sl.n ? run(sl, 'loss', 'var(--loss)') : ''}</div>${missing ? '<p class="rc-note">A battle with no known result ends a streak, because it could have gone either way.</p>' : ''}` });
     }
@@ -6947,6 +6970,9 @@ function buildRecap(all, name, year, tests){
     const cell = (x) => x.n ? `<td><span style="color:var(--text)">${rcN(x.t)}</span><small>${rcN(x.avg)} per battle</small></td>` : '<td>–</td>', row = (n, x) => `<tr><td>${n}</td><td>${rcN(x.n)}</td><td>${rcPct(x.wr)}</td>${cell(x.d)}${cell(x.a)}${cell(x.b)}</tr>`, known = seasons.filter(s => s.from).length;
     C.push({ nav: 'Onslaught', tape: 'ons', title: `You played ${rcPlural(ons.length, 'Onslaught battle')}${known > 1 ? ` over ${known} seasons` : ''}${T.wr == null ? '' : ` and won ${rcPct(T.wr)}`}.`,
       html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Won</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.map(s => row(`${label(s)}${s.from ? `<small>${onsSpan(s)}</small>` : ''}`, tot(s.l))).join('')}</tbody>${seasons.length > 1 ? `<tfoot>${row('Whole year', T)}</tfoot>` : ''}</table></div>${of.length < ons.length ? `<p class="rc-note">Damage, assistance and blocked cover the ${rcN(of.length)} battles with results in the replay.</p>` : ''}` });
+    /* tanks by points gained */
+    const byPts = rcGroup(ons, r => r.vehicleDisplay).map(([n, l]) => { const p = rcSum(l, onsPoints), t = tot(l); return { n, l, p, t, pr: rcSum(l, onsPrestige) }; }).filter(x => x.p.n).sort((a, b) => b.p.t - a.p.t || b.l.length - a.l.length).slice(0, 5);
+    if (byPts.length) { const c = C[C.length - 1]; c.tall = 330 + seasons.length * 48 + 250; c.html += `<h3 class="rc-h">Your top tanks by points gained</h3><ol class="rc-gain">${byPts.map((x, i) => { const f = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`, one = onsNamed(x.l); return `<li><div class="pic">${rcPic(rcTank(one).pic, '')}</div><b>${escapeHtml(x.n)}</b><strong class="${onsTone(x.p.t)}">${onsSign(x.p.t)}</strong><dl>${f('Battles', rcN(x.l.length))}${f('Won', x.t.wr == null ? '–' : rcPct(x.t.wr))}${f('Damage', x.t.d.n ? rcN(x.t.d.avg) : '–')}${f('Prestige', x.pr.n ? rcN(x.pr.avg) : '–')}</dl></li>`; }).join('')}</ol><p class="rc-note">Damage and prestige are averages per battle.</p>`; }
     /* 15. best rank */
     const ranked = seasons.map(x => ({ ...x, l: x.l.filter(onsRated) })).filter(x => x.l.length), rk = ranked.flatMap(x => x.l);
     if (rk.length) {
@@ -6985,12 +7011,12 @@ function rcDrawDays(c, days, marks, labels = true){
 /* ---------- showing it ---------- */
 const RC_ICONS = { play: '<svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>', pause: '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>' };
 let rcChapters = [], rcAt = 0, rcBackTo = null, rcTimer = 0, rcTapes = {};
-function rcTip(text, e){ const t = $('rcTip'); if (!text) { t.style.display = 'none'; return; } t.textContent = text; t.style.display = 'block'; t.style.left = Math.min(innerWidth - t.offsetWidth - 8, Math.max(8, e.clientX - t.offsetWidth / 2)) + 'px'; t.style.top = Math.max(8, e.clientY - t.offsetHeight - 14) + 'px'; }
+function rcTip(text, e){ const t = $('rcTip'); if (!text) { t.style.display = 'none'; return; } t.textContent = text; t.style.display = 'block'; t.style.left = Math.min(innerWidth / rcZ - t.offsetWidth - 8, Math.max(8, e.clientX / rcZ - t.offsetWidth / 2)) + 'px'; t.style.top = Math.max(8, e.clientY / rcZ - t.offsetHeight - 14) + 'px'; }
 function openRecap(chapters, name, year, all){
   rcChapters = chapters; rcBackTo = document.activeElement; $('rcWho').textContent = `${name}, ${year}`;
   rcTapes = { rnd: rcDays(all.filter(isRandomBattle), year), ons: rcDays(all.filter(isOnslaught), year) };
   $('rcNav').innerHTML = chapters.map((c, i) => `<button data-i="${i}">${c.nav}</button>`).join('');
-  $('recap').classList.add('show'); document.body.classList.add('recap-open'); rcPause(); showChapter(0); $('recap').focus();
+  rcFit(); $('recap').classList.add('show'); document.body.classList.add('recap-open'); rcPause(); showChapter(0); $('recap').focus();
 }
 function closeRecap(){ rcPause(); rcTip(); $('recap').classList.remove('show'); document.body.classList.remove('recap-open'); $('rcStage').innerHTML = ''; if (rcBackTo) rcBackTo.focus(); }
 function showChapter(i){
@@ -7002,7 +7028,7 @@ function showChapter(i){
   if (rcTimer) rcPlay();
 }
 function drawChapter(){
-  const c = rcChapters[rcAt]; if (!c) return; if (c.draw) c.draw($('rcStage'));
+  const c = rcChapters[rcAt]; if (!c) return; rcPageFit(c); if (c.draw) c.draw($('rcStage'));
   const days = rcTapes[c.tape || 'rnd'], h = $('rcHead'), m = c.mark && c.mark[c.mark.length - 1]; rcDrawDays($('rcTape'), days, c.mark);
   // The playhead stands at the moment the chapter is about
   h.classList.toggle('on', !!m);
@@ -7027,7 +7053,7 @@ $('rcStage').addEventListener('pointermove', (e) => { if (e.target.closest('canv
 $('rcStage').addEventListener('pointerleave', () => rcTip());
 $('rcStrip').addEventListener('pointermove', (e) => { const b = $('rcTape').getBoundingClientRect(), days = rcTapes[rcChapters[rcAt].tape || 'rnd'], i = Math.max(0, Math.min(days.length - 1, Math.floor((e.clientX - b.left) / b.width * days.length))), d = days[i], n = d.w + d.l + d.u; rcTip(`${rcDay(new Date(days.year, 0, 1 + i))}\n${n ? `${rcPlural(n, 'battle')}: ${d.w} won, ${d.l} lost${d.u ? `, ${d.u} not known` : ''}${d.f ? `\n${rcN(d.dmg / d.f)} damage per battle` : ''}` : 'No battles'}`, e); });
 $('rcStrip').addEventListener('pointerleave', () => rcTip());
-window.addEventListener('resize', debounce(() => { if ($('recap').classList.contains('show')) drawChapter(); }, 150));
+window.addEventListener('resize', debounce(() => { if ($('recap').classList.contains('show')) { rcFit(); drawChapter(); } }, 150));
 document.addEventListener('keydown', (e) => {
   if (!$('recap').classList.contains('show') || rp.open || emu.open) return;      // a battle opened from here has its own keys
   const onButton = e.target.closest && e.target.closest('#recap button');
@@ -7399,7 +7425,7 @@ async function loadGamePictures(game){
   for (const m of maps.keys()) want.set(`${game}|map|${m}`, null);
   for (const t of tanks.keys()) want.set(`${game}|icon|${tankTag(t)}`, [`gui/maps/shop/vehicles/180x135/${tankTag(t)}.png`, `gui/maps/shop/vehicles/360x270/${tankTag(t)}.png`, `gui/maps/icons/vehicle/${t}.png`]);
   for (const [t] of [...tanks].sort((a, b) => b[1] - a[1]).slice(0, 60)) want.set(`${game}|tank|${tankTag(t)}`, [`gui/maps/shop/vehicles/600x450/${tankTag(t)}.png`, `gui/maps/icons/vehicle/420x307/${tankTag(t)}.png`]);
-  for (const s of onsSeasons()) if (s.game === game) for (const [, l] of onsTopTanks(s.list, 3)) { const t = tankTag(onsNamed(l).vehicleRaw); if (t) want.set(`${game}|tank|${t}`, [`gui/maps/shop/vehicles/600x450/${t}.png`, `gui/maps/icons/vehicle/420x307/${t}.png`]); }
+  for (const s of onsSeasons()) if (s.game === game) for (const [, l] of onsTopTanks(s.list, 8)) { const t = tankTag(onsNamed(l).vehicleRaw); if (t) want.set(`${game}|tank|${t}`, [`gui/maps/shop/vehicles/600x450/${t}.png`, `gui/maps/icons/vehicle/420x307/${t}.png`]); }
   for (const [key, m] of medalTable(game)) for (const f of m.tiers ? Array.from({ length: m.tiers }, (_, i) => key + (i + 1)) : [key]) want.set(`${game}|medal|${f.toLowerCase()}`, ['', 'big/', '48x48/'].map(d => `gui/maps/icons/achievement/${d}${f.toLowerCase()}.png`));
   for (let t = 1; t < 5; t++) want.set(`${game}|medal|markofmastery${t}`, ['', 'big/', '48x48/'].map(d => `gui/maps/icons/achievement/${d}markofmastery${t}.png`));
   for (const k of [...want.keys()]) if (gamePics.has(k) || none.has(k)) want.delete(k);
