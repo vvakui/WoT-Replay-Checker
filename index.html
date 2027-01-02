@@ -267,7 +267,7 @@
   .rc-battle .more{grid-column:1/-1;}
   @media (min-width:1400px){ .rc-battle.rc-side{grid-template-columns:auto minmax(0,1fr) 250px;gap:20px 40px;} .rc-battle .more{grid-column:auto;} .rc-battle .more h3:first-child{margin-top:0;} .rc-battle .more section + section{margin-top:22px;} .rc-battle .rc-score{gap:12px 20px;} }
   @media (max-width:860px){ .rc-dist{grid-template:"m" auto "b" auto "t" auto / minmax(0,1fr);} .rc-page .rc-gain{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));} }
-  .rc-keyline i.way{width:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff,#ff9100);}
+  .rc-keyline i.way{width:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff,var(--brass));}
 
   /* ---- Onslaught tab ---- */
   .ons-only{display:none !important;} .ons-on .ons-only{display:block !important;} .ons-on .grp.ons-only{display:flex !important;}
@@ -6259,7 +6259,8 @@ const RC_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'
 const RC_RANKS = ['', 'Legend', 'Champion', 'Gold', 'Silver', 'Bronze', 'Iron'], RC_DIVS = ['', 'A', 'B', 'C', 'D', 'E'];
 const RC_CLASS = { L: 'Light tank', M: 'Medium tank', H: 'Heavy tank', T: 'Tank destroyer', S: 'Artillery' };
 const RC_NATION = { ussr: 'USSR', germany: 'Germany', usa: 'USA', china: 'China', france: 'France', uk: 'UK', japan: 'Japan', czech: 'Czechoslovakia', sweden: 'Sweden', poland: 'Poland', italy: 'Italy', intunion: 'International' };
-const RC_COL = { dmg: '#3f86d9', spot: '#d07a22', track: '#2c9c80', block: '#a765c4', other: '#7d8790' };
+const RC_THEME = ['var(--brass)', 'color-mix(in oklab,var(--brass) 45%,var(--text))', 'var(--brass-dim)', 'var(--olive)', 'var(--text-faint)'];
+const RC_COL = { dmg: RC_THEME[0], spot: RC_THEME[1], track: RC_THEME[2], other: RC_THEME[3], block: RC_THEME[4] };
 const rcN = (v) => Math.round(v).toLocaleString('en');
 const rcDay = (t, short) => new Date(t).toLocaleDateString('en', { month: short ? 'short' : 'long', day: 'numeric' });
 const rcPlural = (n, one, many) => `${rcN(n)} ${n === 1 ? one : many || one + 's'}`;
@@ -6750,12 +6751,12 @@ function rcLine(groups, { lines, min, max, label, height = 300, left = 46, extra
   for (const [v, text, strong] of lines) out += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${strong ? '--text-faint' : '--line'})"/><text x="${L - 9}" y="${Y(v) + 4}" text-anchor="end">${text}</text>`;
   for (const g of groups) {
     const row = g.pts.map(p => { const q = { x: X(i++), y: Y(p.v), tip: p.tip }; pts.push(q); return q; }), a = row[0], z = row[row.length - 1]; i += gap;
-    out += `<path d="${row.map((q, k) => (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join('')}" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${row.length === 1 ? `<circle cx="${a.x}" cy="${a.y}" r="3.5" fill="var(--brass)"/>` : ''}`;
+    out += `<path d="${row.map((q, k) => (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join('')}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${row.length === 1 ? `<circle cx="${a.x}" cy="${a.y}" r="3.5" fill="#fff"/>` : ''}`;
     // Season names go under their stretch; one that would run into the name before it is left to the tooltip
     const half = (g.name || '').length * 3.4, mid = Math.max(half, Math.min(W - half, (a.x + z.x) / 2));
     if (g.name && mid - half > lastLabel + 10) { out += `<text x="${mid}" y="${H - 4}" text-anchor="middle">${escapeHtml(g.name)}</text>`; lastLabel = mid + half; }
   }
-  return `<svg class="rc-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}" data-pts="${escapeHtml(JSON.stringify(pts.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.tip])))}">${out}${extra ? extra(X, Y) : ''}<circle class="dot" r="4.5" fill="var(--text)" style="display:none"/></svg>`;
+  return `<svg class="rc-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(label)}" data-pts="${escapeHtml(JSON.stringify(pts.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.tip])))}">${out}${extra ? extra(X, Y) : ''}<circle class="dot" r="5" fill="var(--brass)" stroke="var(--bg)" stroke-width="1.5" style="display:none"/></svg>`;
 }
 
 // One dot per battle, a row per month
@@ -6788,7 +6789,8 @@ async function rcRoute(r){
   } catch (e) {}
   rcRoutes.set(key, out); return out;
 }
-async function rcDrawMap(c, r, note, drive){      // drive: only the way, which turns from white to orange as the battle goes on
+const rcHex = (v) => { const h = rcCss(v).trim().replace('#', ''), f = h.length === 3 ? [...h].map(x => x + x).join('') : h; return [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16) || 0); };
+async function rcDrawMap(c, r, note, drive){      // drive: only the way, which turns from white to the theme's colour as the battle goes on
   const b = { map: r.mapRaw, wg: r.wg, gameplay: r.modeRaw }, info = mapInfo(b), gp = info && info.g && info.g[r.modeRaw]; let box = (gp && gp.b) || (info && info.b);
   const pic = await mapPictureFor(b, box || [-500, -500, 500, 500], gp).catch(() => ({})); if (!c.isConnected) return;
   const paint = (route) => {
@@ -6797,13 +6799,13 @@ async function rcDrawMap(c, r, note, drive){      // drive: only the way, which 
     g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; for (let i = 1; i < 10; i++) { g.beginPath(); g.moveTo(W * i / 10, 0); g.lineTo(W * i / 10, H); g.moveTo(0, H * i / 10); g.lineTo(W, H * i / 10); g.stroke(); }
     if (!route || route.path.length < 2) return;
     const line = (w, s) => { g.lineWidth = w; g.strokeStyle = s; g.lineJoin = g.lineCap = 'round'; g.beginPath(); route.path.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); };
-    line(6, 'rgba(0,0,0,.6)');
-    if (drive) { const P = route.path, t0 = P[0][2], t1 = P[P.length - 1][2] - t0 || 1; g.lineWidth = 2.5; for (let i = 1; i < P.length; i++) { const k = (P[i][2] - t0) / t1; g.strokeStyle = `rgb(255,${Math.round(255 - 110 * k)},${Math.round(255 - 255 * k)})`; g.beginPath(); g.moveTo(X(P[i - 1][0]), Y(P[i - 1][1])); g.lineTo(X(P[i][0]), Y(P[i][1])); g.stroke(); } } else line(2.5, '#fff');
-    if (!drive) for (const h of route.hits) { g.beginPath(); g.arc(X(h.p[0]), Y(h.p[1]), 3 + Math.sqrt(h.amt) / 5.5, 0, 7); g.fillStyle = 'rgba(255,176,32,.5)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
+    const accent = rcHex('--brass'); line(6, 'rgba(0,0,0,.6)');
+    if (drive) { const P = route.path, t0 = P[0][2], t1 = P[P.length - 1][2] - t0 || 1; g.lineWidth = 2.5; for (let i = 1; i < P.length; i++) { const k = (P[i][2] - t0) / t1; g.strokeStyle = `rgb(${accent.map(v => Math.round(255 + (v - 255) * k)).join()})`; g.beginPath(); g.moveTo(X(P[i - 1][0]), Y(P[i - 1][1])); g.lineTo(X(P[i][0]), Y(P[i][1])); g.stroke(); } } else line(2.5, '#fff');
+    if (!drive) for (const h of route.hits) { g.beginPath(); g.arc(X(h.p[0]), Y(h.p[1]), 3 + Math.sqrt(h.amt) / 5.5, 0, 7); g.fillStyle = `rgba(${accent.join()},.6)`; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.75)'; g.stroke(); }
     const a = route.path[0], z = route.path[route.path.length - 1], dot = (p, s) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5.5, 0, 7); g.fillStyle = s; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); };
     dot(a, '#fff');
-    if (route.died) { const x = X(z[0]), y = Y(z[1]); for (const [w, s] of [[7, '#000'], [3.5, '#ff5340']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } } else dot(z, '#7fd88a');
-    note.innerHTML = `<span><i style="background:#fff"></i>start</span>${drive ? '<span><i class="way"></i>your way, from start to finish</span>' : '<span><i style="background:#ffb020"></i>where you dealt damage from</span>'}<span>${route.died ? '<i style="background:#ff5340"></i>destroyed' : '<i style="background:#7fd88a"></i>end of the battle'}</span>`;
+    if (route.died) { const x = X(z[0]), y = Y(z[1]); for (const [w, s] of [[7, '#000'], [3.5, rcCss('--loss')]]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x - 6, y - 6); g.lineTo(x + 6, y + 6); g.moveTo(x + 6, y - 6); g.lineTo(x - 6, y + 6); g.stroke(); } } else dot(z, rcCss('--win'));
+    note.innerHTML = `<span><i style="background:#fff"></i>start</span>${drive ? '<span><i class="way"></i>your way, from start to finish</span>' : '<span><i style="background:var(--brass)"></i>where you dealt damage from</span>'}<span>${route.died ? '<i style="background:var(--loss)"></i>destroyed' : '<i style="background:var(--win)"></i>end of the battle'}</span>`;
   };
   paint(null); const route = await rcRoute(r); if (!c.isConnected) return;
   if (route) paint(route); else note.textContent = 'Select your game folder in this visit to see the route you drove.';
@@ -6822,9 +6824,9 @@ function rcRecord(nav, best, sentence, key, extra){
     draw: (el) => { rcDrawMap(el.querySelector('.mm'), r, el.querySelector('.mmk')); rcBattleMore(el, r, key); } };
 }
 // What the key number was made of, how it grew, the shooting, and where it put you among the others
-const RC_PARTS = ['#d9ad3c', '#4f9bd9', '#58b08a', '#d07a4a', '#a884dd', '#8fa0a8'];
+const RC_PARTS = ['var(--brass)', 'var(--olive)', 'color-mix(in oklab,var(--brass) 50%,var(--text))', 'var(--brass-dim)', 'color-mix(in oklab,var(--olive) 50%,var(--text))', 'color-mix(in oklab,var(--brass) 45%,var(--bg))', 'var(--text-faint)'];     // all from the theme
 async function rcBattleMore(el, r, key){
-  const made = el.querySelector('.made'), more = el.querySelector('.more'), x = r.rx || {}, bar = (title, parts) => { parts = parts.filter(p => p[1] > 0); const all = parts.reduce((a, p) => a + p[1], 0); return all && parts.length ? `<h3>${title}</h3><div class="rc-bar">${parts.map((p, i) => `<i style="flex:${p[1]};background:${RC_PARTS[i % 6]}" title="${escapeHtml(p[0])}: ${rcN(p[1])}"></i>`).join('')}</div><ul class="rc-parts">${parts.map((p, i) => `<li><i style="background:${RC_PARTS[i % 6]}"></i>${escapeHtml(p[0])}<b>${rcN(p[1])}</b>${p[2] ? `<small>${p[2]}</small>` : ''}</li>`).join('')}</ul>` : ''; };
+  const made = el.querySelector('.made'), more = el.querySelector('.more'), x = r.rx || {}, bar = (title, parts) => { parts = parts.filter(p => p[1] > 0); const all = parts.reduce((a, p) => a + p[1], 0); return all && parts.length ? `<h3>${title}</h3><div class="rc-bar">${parts.map((p, i) => `<i style="flex:${p[1]};background:${RC_PARTS[i % 7]}" title="${escapeHtml(p[0])}: ${rcN(p[1])}"></i>`).join('')}</div><ul class="rc-parts">${parts.map((p, i) => `<li><i style="background:${RC_PARTS[i % 7]}"></i>${escapeHtml(p[0])}<b>${rcN(p[1])}</b>${p[2] ? `<small>${p[2]}</small>` : ''}</li>`).join('')}</ul>` : ''; };
   const help = () => bar('How you helped', [['Spotting', x.ra || 0], ['Tracks and modules', x.tr || 0], ['Stun', x.st || 0]]);
   if (key === 'assist') made.innerHTML = help();
   const k = rcKeyOf(r); if (!detailCache.has(k)) await loadDetail(k); const d = detailCache.get(k); if (!el.isConnected || !more.isConnected) return;
@@ -6843,7 +6845,7 @@ async function rcBattleMore(el, r, key){
 // The number growing through the battle
 function rcGrow(ev, end, name){
   if (!ev || ev.length < 2 || !end) return ''; let sum = 0; const all = ev.reduce((a, e) => a + e.amt, 0), W = 1000, H = 92, X = (t) => t / end * W, Y = (v) => H - v / all * (H - 6); let d = `M0 ${H}`, dots = ''; for (const e of ev) { d += `L${X(e.t).toFixed(1)} ${Y(sum).toFixed(1)}`; sum += e.amt; d += `L${X(e.t).toFixed(1)} ${Y(sum).toFixed(1)}`; } d += `L${W} ${Y(sum).toFixed(1)}`; let ticks = ''; const step = end > 600 ? 180 : end > 300 ? 120 : 60; for (let t = 0; t <= end; t += step) ticks += `<span style="left:${t / end * 100}%">${mmss(t)}</span>`;
-  const big = ev.reduce((a, e) => e.amt > a.amt ? e : a, ev[0]); return `<h3>How the ${name} added up</h3><div class="rc-grow"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${name} over the battle"><path class="a" d="${d}L${W} ${H}Z"/><path class="l" d="${d}"/></svg><div>${ticks}</div></div><p class="rc-note">The biggest single step was ${rcN(big.amt)}, ${mmss(big.t)} into the battle.</p>`;
+  return `<h3>How the ${name} added up</h3><div class="rc-grow"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${name} over the battle"><path class="a" d="${d}L${W} ${H}Z"/><path class="l" d="${d}"/></svg><div>${ticks}</div></div>`;
 }
 
 // Every map at its place on a scale, so the best and the worst are seen against all the others
@@ -6864,7 +6866,6 @@ function rcMapScale(maps, val, avg, fmt, step, tip = (m) => `${fmt(val(m))} in $
 
 function buildRecap(all, name, year, tests){
   const C = [], rnd = all.filter(isRandomBattle), full = rnd.filter(r => r.hasResult), ons = all.filter(r => isOnslaught(r) && !/^Onslaught ./.test(r.modeDisplay)), missing = rnd.filter(r => !rcOutcome(r)).length;
-  const cover = (n, what) => n < rnd.length ? `<p class="rc-note">${what} ${rcN(n)} of your ${rcN(rnd.length)} random battles. Replays you left early have no battle results in them.</p>` : '';
   let card = null;
 
   if (rnd.length) {
@@ -6874,7 +6875,7 @@ function buildRecap(all, name, year, tests){
     C.push({ nav: 'Battles', title: `You fought ${rcPlural(rnd.length, 'random battle')} in ${year} and won ${rcN(wr.w)} of them.`,
       html: `<p>That's a win rate of <b>${rcPct(wr.wr)}</b>${life.n ? `, with <b>${hours < 10 ? hours.toFixed(1) : rcN(hours)} hours</b> alive on the battlefield` : ''}. Every mark below is one battle.</p>
         <div class="rc-draw rc-field"><ol>${RC_MONTHS.map(m => `<li>${m}</li>`).join('')}</ol><canvas></canvas><ol>${months.map(l => `<li>${l.length ? `<b>${rcN(l.length)}</b><span>${rcPct(rcWinRate(l).wr)}</span>` : ''}</li>`).join('')}</ol></div>
-        <div class="rc-keyline"><span><i style="background:var(--win)"></i>won</span><span><i style="border:2px solid var(--loss);box-sizing:border-box"></i>lost</span>${missing ? `<span><i style="background:var(--text-faint);width:6px;height:6px"></i>result not known (${rcN(missing)}, not in the win rate)</span>` : ''}</div>${tests ? `<p class="rc-note">${rcPlural(tests, 'battle')} on the common test server ${tests === 1 ? 'is' : 'are'} left out.</p>` : ''}`,
+        <div class="rc-keyline"><span><i style="background:var(--win)"></i>won</span><span><i style="border:2px solid var(--loss);box-sizing:border-box"></i>lost</span>${missing ? `<span><i style="background:var(--text-faint);width:6px;height:6px"></i>result not known (${rcN(missing)}, not in the win rate)</span>` : ''}</div>`,
       draw: (el) => rcDotField(el.querySelector('canvas'), months) });
 
     /* 2. favourite tank */
@@ -6893,15 +6894,15 @@ function buildRecap(all, name, year, tests){
       const parts = [['Damage you dealt', dmg.t, RC_COL.dmg], ['Assistance by spotting', rad, RC_COL.spot], ['Assistance by tracking', trk, RC_COL.track], ...(oth ? [['Other assistance', oth, RC_COL.other, 'stuns, or not split by the replay']] : []), ['Blocked by your armour', blk.t, RC_COL.block]], sum = parts.reduce((a, p) => a + p[1], 0) || 1;
       const cells = parts.map(p => { const x = p[1] / sum * 100; return { n: Math.floor(x), f: x % 1, p }; }); let left = 100 - cells.reduce((a, c) => a + c.n, 0); for (const c of [...cells].sort((a, b) => b.f - a.f)) if (left-- > 0) c.n++;
       C.push({ nav: 'Damage', tall: 690, title: `You dealt ${rcBig(dmg.t)} damage and made another ${rcBig(ast.t)} possible for your team.`,
-        html: `<div class="rc-draw rc-side"><div>${rcGrid(`<div class="rc-waffle">${cells.map(c => `<i style="background:${c.p[2]}"></i>`.repeat(c.n)).join('')}</div>`)}<p class="rc-note" style="margin-left:20px;max-width:38ch">Each square is 1% of everything you dealt, assisted with and blocked.</p></div>
-          <div><table class="rc-table"><thead><tr><th></th><th>In the year</th><th>Per battle</th></tr></thead><tbody>${parts.map(p => `<tr><td><i class="rc-sq" style="background:${p[2]}"></i>${p[0]}${p[3] ? `<small>${p[3]}</small>` : ''}</td><td class="main">${rcN(p[1])}</td><td>${rcN(p[1] / n)}</td></tr>`).join('')}<tr><td>Tanks destroyed</td><td class="main">${rcN(rcSum(full, r => r.kills).t)}</td><td>${rcSum(full, r => r.kills).avg.toFixed(2)}</td></tr><tr><td>Battles</td><td class="main">${rcN(rnd.length)}</td><td></td></tr></tbody></table>${cover(n, 'Totals cover')}</div></div>` });
+        html: `<div class="rc-draw rc-side"><div>${rcGrid(`<div class="rc-waffle">${cells.map(c => `<i style="background:${c.p[2]}"></i>`.repeat(c.n)).join('')}</div>`)}<p class="rc-note" style="margin-left:20px;max-width:38ch">Each square is 1% of the total.</p></div>
+          <div><table class="rc-table"><thead><tr><th></th><th>In the year</th><th>Per battle</th></tr></thead><tbody>${parts.map(p => `<tr><td><i class="rc-sq" style="background:${p[2]}"></i>${p[0]}${p[3] ? `<small>${p[3]}</small>` : ''}</td><td class="main">${rcN(p[1])}</td><td>${rcN(p[1] / n)}</td></tr>`).join('')}<tr><td>Tanks destroyed</td><td class="main">${rcN(rcSum(full, r => r.kills).t)}</td><td>${rcSum(full, r => r.kills).avg.toFixed(2)}</td></tr><tr><td>Battles</td><td class="main">${rcN(rnd.length)}</td><td></td></tr></tbody></table></div></div>` });
       /* 4-7. record battles */
       const useX = useWnx();
       const bd = rcMax(full, r => r.damage), ba = rcMax(full, r => r.damageAssisted), bb = rcMax(full, r => r.damageBlocked), rate = useX ? battleWnx : battleWn8, unit = useX ? 'WNX' : 'WN8', br = rcMax(full, r => { const x = rate(r); return x && x.v; });
       if (bd && bd.v) C.push(rcRecord('Best damage', bd, (v, at) => `Your most damage in one battle was ${v}, in ${at}.`, 'damage'));
       if (ba && ba.v) C.push(rcRecord('Best assistance', ba, (v, at) => `You helped your team to ${v} damage in one battle, in ${at}.`, 'assist'));
       if (bb && bb.v) C.push(rcRecord('Best blocked', bb, (v, at) => `Your armour stopped ${v} damage in one battle, in ${at}.`, 'blocked'));
-      if (br) C.push(rcRecord('Best ' + unit, br, (v, at) => `Your best battle by ${unit} was worth ${v}, in ${at}.`, unit.toLowerCase(), rate(br.r).est ? `There are no expected values for this tank, so its ${unit} is an estimate from tanks of the same tier and class.` : ''));
+      if (br) C.push(rcRecord('Best ' + unit, br, (v, at) => `Your best battle by ${unit} was worth ${v}, in ${at}.`, unit.toLowerCase()));
     }
     /* 8. distance */
     const way = rcSum(full, r => r.rx && r.rx.m), km = way.t / 1000;
@@ -6911,7 +6912,7 @@ function buildRecap(all, name, year, tests){
         html: `<p class="rc-avgkm">That's <b>${(km / way.n).toFixed(1)} km</b> in an average battle.</p>
           <div class="rc-draw rc-dist"><div class="m">${rcGrid('<canvas class="mm"></canvas>')}<div class="rc-keyline mmk" style="margin-left:20px;max-width:430px"></div></div>
           <div class="b"><h3>Longest drive in one battle</h3><p class="far"><b>${(far.v / 1000).toFixed(1)} km</b><span>${escapeHtml(far.r.vehicleDisplay)} on ${escapeHtml(rcMapName(far.r.mapDisplay))}, ${rcDay(far.r.dateTimeSort)}</span></p><button class="btn small" data-watch="${escapeHtml(rcKeyOf(far.r))}">Watch in 3D</button></div>
-          <div class="t"><h3>${byTank.length > 1 ? 'Tanks that drove the most' : 'The tank that drove the most'}</h3><ol class="rc-drove">${byTank.map(t => `<li><span>${escapeHtml(t[0])}<small>${rcPlural(t[2], 'battle')}</small></span><b>${t[1] < 10 ? t[1].toFixed(1) : rcN(t[1])} km</b><i style="width:${(t[1] / byTank[0][1] * 100).toFixed(1)}%"></i></li>`).join('')}</ol></div></div>${cover(way.n, 'Distance covers')}`,
+          <div class="t"><h3>${byTank.length > 1 ? 'Tanks that drove the most' : 'The tank that drove the most'}</h3><ol class="rc-drove">${byTank.map(t => `<li><span>${escapeHtml(t[0])}<small>${rcPlural(t[2], 'battle')}</small></span><b>${t[1] < 10 ? t[1].toFixed(1) : rcN(t[1])} km</b><i style="width:${(t[1] / byTank[0][1] * 100).toFixed(1)}%"></i></li>`).join('')}</ol></div></div>`,
         draw: (el) => rcDrawMap(el.querySelector('.mm'), far.r, el.querySelector('.mmk'), true) });
     }
     /* 9-10. maps */
@@ -6931,9 +6932,9 @@ function buildRecap(all, name, year, tests){
       const span = Math.max(1, hi - lo), step = [1, 2, 5, 10, 20, 50, 100, 200, 250, 500, 1000, 2000].find(s => span / s <= 5) || 5000, lines = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) lines.push([v, (v > 0 ? '+' : '') + rcN(v || 0), v === 0]);
       const seg = (s, col) => (X, Y) => s.runs.slice(0, 12).map(x => { const a = idx.get(x.list[0]), z = a + x.list.length - 1, y0 = Y(a ? bal[a - 1].v : 0), y1 = Y(bal[z].v), xa = X(Math.max(0, a - 1)), xz = X(z); return `<path d="M${xa} ${y0}L${xz} ${y1}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="${(xa + xz) / 2}" cy="${(y0 + y1) / 2}" r="11" fill="none" stroke="${col}" stroke-width="2"/>`; }).join('');
       const run = (s, word, col) => { const last = s.runs[s.runs.length - 1].list; return `<div><h3 style="border-color:${col}">${s.n === 1 ? `1 ${word}` : `${s.n} ${word === 'win' ? 'wins' : 'losses'} in a row`}</h3><p>${rcRunDates(s)}</p><ol>${last.slice(0, 16).map(r => `<li><b>${escapeHtml(r.vehicleDisplay)}</b>${escapeHtml(rcMapName(r.mapDisplay))}</li>`).join('')}</ol>${last.length > 16 ? `<p class="rc-note">And ${last.length - 16} more.</p>` : ''}</div>`; };
-      C.push({ nav: 'Streaks', tall: 720, mark: [...sw.runs, ...sl.runs].slice(0, 12).map(rcSpan), title: sw.n && sl.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row. Your worst was ${rcPlural(sl.n, 'loss', 'losses')}.` : sw.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row.` : `Your longest run was ${rcPlural(sl.n, 'loss', 'losses')}.`,
-        html: `<p>The line goes up with every win and down with every loss. You ended the year at <b>${sumUp > 0 ? '+' : ''}${rcN(sumUp)}</b>.</p><div class="rc-draw">${rcLine([{ pts: bal }], { min: lo, max: hi, lines, height: 230, label: 'Wins minus losses, battle by battle', extra: (X, Y) => (sl.n ? seg(sl, 'var(--loss)')(X, Y) : '') + (sw.n ? seg(sw, 'var(--win)')(X, Y) : '') })}</div>
-          <div class="rc-runs">${sw.n ? run(sw, 'win', 'var(--win)') : ''}${sl.n ? run(sl, 'loss', 'var(--loss)') : ''}</div>${missing ? '<p class="rc-note">A battle with no known result ends a streak, because it could have gone either way.</p>' : ''}` });
+      const long = Math.ceil(Math.min(16, Math.max(sw.n, sl.n)) / 2), flat = long > 4 ? 185 : 230; C.push({ nav: 'Streaks', tall: 590 + long * 44 - (230 - flat) * 1.2 + (Math.max(sw.n, sl.n) > 16 ? 30 : 0), mark: [...sw.runs, ...sl.runs].slice(0, 12).map(rcSpan), title: sw.n && sl.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row. Your worst was ${rcPlural(sl.n, 'loss', 'losses')}.` : sw.n ? `Your best run was ${rcPlural(sw.n, 'win')} in a row.` : `Your longest run was ${rcPlural(sl.n, 'loss', 'losses')}.`,
+        html: `<p>The line goes up with every win and down with every loss. You ended the year at <b>${sumUp > 0 ? '+' : ''}${rcN(sumUp)}</b>.</p><div class="rc-draw">${rcLine([{ pts: bal }], { min: lo, max: hi, lines, height: flat, label: 'Wins minus losses, battle by battle', extra: (X, Y) => (sl.n ? seg(sl, 'var(--loss)')(X, Y) : '') + (sw.n ? seg(sw, 'var(--win)')(X, Y) : '') })}</div>
+          <div class="rc-runs">${sw.n ? run(sw, 'win', 'var(--win)') : ''}${sl.n ? run(sl, 'loss', 'var(--loss)') : ''}</div>` });
     }
     /* 12. marks of excellence */
     const marked = tanks.map(([n, l]) => [n, l.filter(r => r.rx && r.rx.mk > 0)]).filter(x => x[1].length), fm = marked.find(x => x[0] === favName) || marked[0], { earned, most } = rcMarks(name, year);
@@ -6943,16 +6944,14 @@ function buildRecap(all, name, year, tests){
       C.push({ nav: 'Marks', mark: earned.length ? earned.slice(0, 40).map(e => [e.t, e.t]) : null, title: a === z ? `Your ${escapeHtml(fm[0])} ended the year where it began, at ${z}% on its marks of excellence.` : `Your ${escapeHtml(fm[0])} went from ${a}% to ${z}% on its marks of excellence.`,
         html: `<p>Its best was <b>${hi.v}%</b>, on ${rcDay(hi.r.dateTimeSort)}. ${earned.length ? `Marks you earned this year: ${earned.slice(0, 12).map(e => `<b>${escapeHtml(e.n)}</b> (${ord(e.k)}, ${rcDay(e.t, true)})`).join(', ')}${earned.length > 12 ? `, and ${earned.length - 12} more` : ''}.` : ''}</p>
           <div class="rc-draw rc-guns"><span class="hd"></span><span class="hd">${[[65, '1st'], [85, '2nd'], [95, '3rd']].map(x => `<em style="left:${x[0]}%">${x[1]}</em>`).join('')}</span><span class="hd"></span><span class="hd sp">Battle by battle</span>
-          ${marked.slice(0, 8).map(([n, l]) => { const s = l[0].rx.mk, e = l[l.length - 1].rx.mk, g = most(l), top = Math.max(...l.map(r => r.rx.mk)); return `<span>${escapeHtml(n)}</span><span class="rc-gun" data-tip="${escapeHtml(`${n}\nFrom ${s}% to ${e}%, best ${top}%\n${g ? rcPlural(g, 'mark') + ' on the gun' : 'No marks yet'}`)}"><span class="tube" style="width:${Math.max(2, e)}%">${[...Array(g)].map((_, i) => `<i style="right:${20 + i * 9}px"></i>`).join('')}</span><span class="was" style="left:${s}%"></span></span><span class="num"><span>${s === e ? e + '%' : `${s}% to ${e}%`}${top > s && top > e ? `<small>best ${top}%</small>` : ''}</span></span><span class="sp">${spark(l)}</span>`; }).join('')}</div>
-          <p class="rc-note">Each barrel is as long as the tank's percentage at the end of the year, with a ring for every mark it has earned. The coloured line is where it started.</p>` });
+          ${marked.slice(0, 8).map(([n, l]) => { const s = l[0].rx.mk, e = l[l.length - 1].rx.mk, g = most(l), top = Math.max(...l.map(r => r.rx.mk)); return `<span>${escapeHtml(n)}</span><span class="rc-gun" data-tip="${escapeHtml(`${n}\nFrom ${s}% to ${e}%, best ${top}%\n${g ? rcPlural(g, 'mark') + ' on the gun' : 'No marks yet'}`)}"><span class="tube" style="width:${Math.max(2, e)}%">${[...Array(g)].map((_, i) => `<i style="right:${20 + i * 9}px"></i>`).join('')}</span><span class="was" style="left:${s}%"></span></span><span class="num"><span>${s === e ? e + '%' : `${s}% to ${e}%`}${top > s && top > e ? `<small>best ${top}%</small>` : ''}</span></span><span class="sp">${spark(l)}</span>`; }).join('')}</div>` });
     }
     /* 13. credits */
     const paid = full.filter(r => r.rx && r.rx.c != null), sumOf = (l, k) => rcSum(l, r => r.rx[k]).t;
     if (paid.length) {
       const kinds = [['Repairs', 'rp'], ['Shells', 'ld'], ['Consumables', 'eq'], ['Directives', 'bs']].filter(x => sumOf(paid, x[1])), line = (l) => { const inc = sumOf(l, 'c'), out = kinds.map(k => sumOf(l, k[1])), spent = out.reduce((a, b) => a + b, 0); return { inc, out, spent, net: inc - spent }; }, T = line(paid), sg = (v) => (v < 0 ? '−' : '') + rcN(Math.abs(v));
       C.push({ nav: 'Credits', title: T.net >= 0 ? `You earned ${rcBig(T.inc)} credits, spent ${rcBig(T.spent)} and kept ${rcBig(T.net)}.` : `You earned ${rcBig(T.inc)} credits and spent ${rcBig(T.spent)}, ${rcBig(-T.net)} more than you made.`,
-        html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>${year}</th><th>Battles</th><th>Earned</th>${kinds.map(k => `<th>${k[0]}</th>`).join('')}<th>Spent</th><th>Kept</th></tr></thead><tbody>${RC_MONTHS.map((m, i) => { const l = paid.filter(r => new Date(r.dateTimeSort).getMonth() === i); if (!l.length) return ''; const x = line(l); return `<tr><td>${m}</td><td>${rcN(l.length)}</td><td>${rcN(x.inc)}</td>${x.out.map(v => `<td>${rcN(v)}</td>`).join('')}<td>${rcN(x.spent)}</td><td class="main"${x.net < 0 ? ' style="color:var(--loss)"' : ''}>${sg(x.net)}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${rcN(paid.length)}</td><td>${rcN(T.inc)}</td>${T.out.map(v => `<td>${rcN(v)}</td>`).join('')}<td>${rcN(T.spent)}</td><td>${sg(T.net)}</td></tr></tfoot></table></div>
-          <p class="rc-note">Earnings include premium bonuses and mission credits paid with the battle. On average you kept ${sg(T.net / paid.length)} per battle.</p>${cover(paid.length, 'Credits cover')}` });
+        html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>${year}</th><th>Battles</th><th>Earned</th>${kinds.map(k => `<th>${k[0]}</th>`).join('')}<th>Spent</th><th>Kept</th></tr></thead><tbody>${RC_MONTHS.map((m, i) => { const l = paid.filter(r => new Date(r.dateTimeSort).getMonth() === i); if (!l.length) return ''; const x = line(l); return `<tr><td>${m}</td><td>${rcN(l.length)}</td><td>${rcN(x.inc)}</td>${x.out.map(v => `<td>${rcN(v)}</td>`).join('')}<td>${rcN(x.spent)}</td><td class="main"${x.net < 0 ? ' style="color:var(--loss)"' : ''}>${sg(x.net)}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${rcN(paid.length)}</td><td>${rcN(T.inc)}</td>${T.out.map(v => `<td>${rcN(v)}</td>`).join('')}<td>${rcN(T.spent)}</td><td>${sg(T.net)}</td></tr></tfoot></table></div>` });
     }
     /* last: the card */
     const fl = rcSum(favFull, r => r.rx && r.rx.l), w8 = totalRating(fav), fb = rcMax(favFull, r => r.damage), fm2 = fav.filter(r => r.rx && r.rx.mk > 0), surv = favFull.filter(r => r.survived === true).length, fk = rcSum(favFull, r => r.rx && r.rx.m);
@@ -6969,10 +6968,10 @@ function buildRecap(all, name, year, tests){
     const seasons = rcGroup(ons, r => onsSeasonOf(r).id).map(([, l]) => ({ ...onsSeasonOf(l[0]), l, scale: onsScale(l, onsSeasonOf(l[0]).from, onsSeasonOf(l[0]).end) })).sort((a, b) => a.from - b.from), label = (x) => x.name;
     const cell = (x) => x.n ? `<td><span style="color:var(--text)">${rcN(x.t)}</span><small>${rcN(x.avg)} per battle</small></td>` : '<td>–</td>', row = (n, x) => `<tr><td>${n}</td><td>${rcN(x.n)}</td><td>${rcPct(x.wr)}</td>${cell(x.d)}${cell(x.a)}${cell(x.b)}</tr>`, known = seasons.filter(s => s.from).length;
     C.push({ nav: 'Onslaught', tape: 'ons', title: `You played ${rcPlural(ons.length, 'Onslaught battle')}${known > 1 ? ` over ${known} seasons` : ''}${T.wr == null ? '' : ` and won ${rcPct(T.wr)}`}.`,
-      html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Won</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.map(s => row(`${label(s)}${s.from ? `<small>${onsSpan(s)}</small>` : ''}`, tot(s.l))).join('')}</tbody>${seasons.length > 1 ? `<tfoot>${row('Whole year', T)}</tfoot>` : ''}</table></div>${of.length < ons.length ? `<p class="rc-note">Damage, assistance and blocked cover the ${rcN(of.length)} battles with results in the replay.</p>` : ''}` });
+      html: `<div class="rc-draw rc-scroll"><table class="rc-table"><thead><tr><th>Season</th><th>Battles</th><th>Won</th><th>Damage</th><th>Assistance</th><th>Blocked</th></tr></thead><tbody>${seasons.map(s => row(`${label(s)}${s.from ? `<small>${onsSpan(s)}</small>` : ''}`, tot(s.l))).join('')}</tbody>${seasons.length > 1 ? `<tfoot>${row('Whole year', T)}</tfoot>` : ''}</table></div>` });
     /* tanks by points gained */
     const byPts = rcGroup(ons, r => r.vehicleDisplay).map(([n, l]) => { const p = rcSum(l, onsPoints), t = tot(l); return { n, l, p, t, pr: rcSum(l, onsPrestige) }; }).filter(x => x.p.n).sort((a, b) => b.p.t - a.p.t || b.l.length - a.l.length).slice(0, 5);
-    if (byPts.length) { const c = C[C.length - 1]; c.tall = 330 + seasons.length * 48 + 250; c.html += `<h3 class="rc-h">Your top tanks by points gained</h3><ol class="rc-gain">${byPts.map((x, i) => { const f = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`, one = onsNamed(x.l); return `<li><div class="pic">${rcPic(rcTank(one).pic, '')}</div><b>${escapeHtml(x.n)}</b><strong class="${onsTone(x.p.t)}">${onsSign(x.p.t)}</strong><dl>${f('Battles', rcN(x.l.length))}${f('Won', x.t.wr == null ? '–' : rcPct(x.t.wr))}${f('Damage', x.t.d.n ? rcN(x.t.d.avg) : '–')}${f('Prestige', x.pr.n ? rcN(x.pr.avg) : '–')}</dl></li>`; }).join('')}</ol><p class="rc-note">Damage and prestige are averages per battle.</p>`; }
+    if (byPts.length) { const c = C[C.length - 1]; c.tall = 520 + seasons.length * 48; c.html += `<h3 class="rc-h">Your top tanks by points gained</h3><ol class="rc-gain">${byPts.map((x, i) => { const f = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`, one = onsNamed(x.l); return `<li><div class="pic">${rcPic(rcTank(one).pic, '')}</div><b>${escapeHtml(x.n)}</b><strong class="${onsTone(x.p.t)}">${onsSign(x.p.t)}</strong><dl>${f('Battles', rcN(x.l.length))}${f('Won', x.t.wr == null ? '–' : rcPct(x.t.wr))}${f('Avg damage', x.t.d.n ? rcN(x.t.d.avg) : '–')}${f('Avg prestige', x.pr.n ? rcN(x.pr.avg) : '–')}</dl></li>`; }).join('')}</ol>`; }
     /* 15. best rank */
     const ranked = seasons.map(x => ({ ...x, l: x.l.filter(onsRated) })).filter(x => x.l.length), rk = ranked.flatMap(x => x.l);
     if (rk.length) {
@@ -6982,14 +6981,13 @@ function buildRecap(all, name, year, tests){
       const graph = ([, xs]) => {
         const v = vals(xs.flatMap(x => x.l)), first = xs.find(x => x.scale.first), scale = { ...xs.reduce((a, x) => x.scale.divided && !a.divided ? x.scale : a, xs[0].scale), first: first ? first.scale.first : null, end: xs.length === 1 ? xs[0].scale.end : undefined, legend: xs.length === 1 ? xs[0].scale.legend : gameOf(xs[0].l[0]) === 'wg' ? ONS_LEGEND_WG : ONS_LEGEND }, goal = first ? first.scale.first.v : scale.legend && Math.max(...v) >= scale.champion ? scale.legend : 0;
         const lo = Math.min(...v), hi = Math.max(...v, goal), pad = Math.max(20, (hi - lo) * .04), count = xs.reduce((n, x) => n + x.l.length, 0), gap = xs.length > 1 ? Math.max(1, Math.round(count * .02)) : 0;
-        const flags = (X, Y) => { let i = 0, o = ''; for (const x of xs) { const f = x.scale.first; if (f && x.l.includes(f.r)) { const px = X(i + x.l.indexOf(f.r)), py = Y(f.v), one = legends.length === 1; o += `${one ? `<line x1="${px}" x2="${px}" y1="${py}" y2="${py + 46}" stroke="${ONS_RANK_COL[1]}"/>` : ''}<circle cx="${px}" cy="${py}" r="4.5" fill="${ONS_RANK_COL[1]}"/><text x="${one ? px + (px > 500 ? -7 : 7) : px > 160 ? px - 7 : Math.max(px, 126)}" y="${one ? py + 46 : py - 9}" text-anchor="${one ? px > 500 ? 'end' : 'start' : px > 160 ? 'end' : 'middle'}" style="fill:var(--text)">${one ? 'Legend on ' : ''}${rcDay(f.t, true)}${one ? ` at ${rcN(f.v)}` : ''}</text>`; } i += x.l.length + gap; } return o; };
+        const flags = (X, Y) => { let i = 0, o = ''; for (const x of xs) { const f = x.scale.first; if (f && x.l.includes(f.r)) { const px = X(i + x.l.indexOf(f.r)), py = Y(f.v), one = legends.length === 1; o += `${one ? `<line x1="${px}" x2="${px}" y1="${py}" y2="${py + 46}" stroke="var(--brass)"/>` : ''}<circle cx="${px}" cy="${py}" r="4.5" fill="var(--brass)"/><text x="${one ? px + (px > 500 ? -7 : 7) : px > 160 ? px - 7 : Math.max(px, 126)}" y="${one ? py + 46 : py - 9}" text-anchor="${one ? px > 500 ? 'end' : 'start' : px > 160 ? 'end' : 'middle'}" style="fill:var(--text)">${one ? 'Legend on ' : ''}${rcDay(f.t, true)}${one ? ` at ${rcN(f.v)}` : ''}</text>`; } i += x.l.length + gap; } return o; };
         return `<div class="rc-draw">${rcLine(xs.map(x => ({ name: label(x), pts: x.l.map(r => { const f = onsFloorAt(x.scale.floors, onsBefore(r)); return { v: onsBefore(r), tip: `${rcDay(r.dateTimeSort)}\n${r.c7[2] === 1 ? 'Legend' : onsTitle(x.scale, f.r, f.d)}, ${rcN(onsBefore(r))} points` }; }) })), { min: Math.max(0, lo - pad), max: hi + pad, lines: onsLines(scale, lo - pad, hi + pad, (hi - lo) * .065).map(l => [l.v, l.r === 1 && l.text === 'Legend, about' ? 'Legend ~' + rcN(l.v) : l.text, l.strong]), left: 104, label: 'Onslaught points, battle by battle', extra: flags })}</div>`;
       };
       C.push({ nav: 'Onslaught rank', tape: 'ons', mark: [[peak.r.dateTimeSort, peak.r.dateTimeSort]], title: `Your highest Onslaught rank was ${onsTitle(best.x.scale, best.rank, best.div)}.`,
         html: `<p>You first reached it on ${rcDay(best.r.dateTimeSort)}, in ${escapeHtml(best.x.name)}. Your most points were <b>${rcN(peak.v)}</b>, on ${rcDay(peak.r.dateTimeSort)}.</p>
           ${rk.length > 1 ? rcGroup(ranked, x => x.scale.id).map(graph).join('') : ''}
-          ${legends.length > 1 ? `<p>Legend: ${legends.map(x => `${rcDay(x.scale.first.t)} at <b>${rcN(x.scale.first.v)}</b> points in ${escapeHtml(x.name)}`).join('; ')}.</p>` : ''}
-          <p class="rc-note">The line is your points, battle by battle. Ranks stand at the points they start from.${legends.length ? ' Legend has no fixed limit, so it is marked where your replays first show you with it.' : ranked.some(x => x.scale.legend) ? ` Legend goes to the top players above Champion, ${(() => { const e = ranked.filter(x => x.scale.end); return e.length ? `by the end of the season from ${e.map(x => `${rcN(x.scale.end)} points in ${escapeHtml(x.name)}`).join(', ')}` : `usually from about ${rcN(ranked[0].scale.legend || ONS_LEGEND)} points`; })()}.` : ''}</p>` });
+          ${legends.length > 1 ? `<p>Legend: ${legends.map(x => `${rcDay(x.scale.first.t)} at <b>${rcN(x.scale.first.v)}</b> points in ${escapeHtml(x.name)}`).join('; ')}.</p>` : ''}` });
     }
   }
   if (card) C.push(card);
